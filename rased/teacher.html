@@ -1344,8 +1344,8 @@ body{
     </div>
     <table aria-label="سجل غياب ومتابعة الدرجات"><colgroup><col style="width:4%"><col style="width:21%"></colgroup><colgroup span="5" style="width:3%"></colgroup><colgroup span="5" style="width:3%"></colgroup><colgroup span="5" style="width:3%"></colgroup><colgroup span="4" style="width:7.5%"></colgroup><thead id="rfHead"></thead><tbody id="rfRows"></tbody></table>
     <footer class="rf-footer" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3mm;text-align:center;padding-top:1mm;font-size:9pt;line-height:1.15">
-      <div>المعلم<br><span style="display:inline-block;width:29mm;border-bottom:1px solid currentColor">&nbsp;</span></div>
-      <div>المشرف<br><span style="display:inline-block;width:29mm;border-bottom:1px solid currentColor">&nbsp;</span></div>
+      <div>المعلم<br><span id="rfTeacher"></span></div>
+      <div>المشرف<br><span id="rfSupervisor"></span></div>
       <div>المشرف العام<br>أحمد سمير</div>
       <div>مدير المدرسة<br>عبد العزيز القحطاني</div>
     </footer><div class="rf-credit">تصميم محمد عامر أحمد</div>
@@ -5407,7 +5407,7 @@ window.openLabDistribution=function(){if(!currentTeacher||!currentUsername||rase
 </script>
 
 
-<script src="teacher-followup-register.js?v=20261129-9"></script>
+<script src="teacher-followup-register.js?v=20261129-10"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 </script>
