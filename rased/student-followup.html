@@ -507,13 +507,21 @@ function buildStudentReport(){
  const section=(title,headers,rows,empty)=>'<section class="student-report-section"><h3>'+title+'</h3>'+(rows.length?
   '<div class="scroll"><table class="student-report-table"><thead><tr>'+headers.map(label=>'<th scope="col">'+esc(label)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':
   '<p class="student-report-empty">'+empty+'</p>')+'</section>';
- const dailyLabel=(lesson,field,yes,no)=>lesson.status==='غائب'?'غائب':lesson[field]==='yes'?yes:lesson[field]==='no'?no:'لم يُرصد';
- const lessonRows=lessons.map(lesson=>'<tr>'+cell(lesson.date)+cell(lesson.period)+cell(lesson.subject)+cell(lesson.status)
-  +cell(dailyLabel(lesson,'participation','شارك','لم يشارك'))+cell(dailyLabel(lesson,'homework','سلّم','لم يسلّم'))+'</tr>');
+ const exceptions=new Map();
+ for(const lesson of lessons){
+  if(lesson.status==='غائب'||(lesson.participation!=='no'&&lesson.homework!=='no'))continue;
+  const date=lesson.date||'—',subject=lesson.subject||'مادة غير محددة';
+  const day=exceptions.get(date)||{participation:new Set(),homework:new Set()};
+  if(lesson.participation==='no')day.participation.add(subject);
+  if(lesson.homework==='no')day.homework.add(subject);
+  exceptions.set(date,day);
+ }
+ const exceptionRows=[...exceptions].map(([date,day])=>'<tr>'+cell(date)+cell([...day.participation].join('، ')||'—')
+  +cell([...day.homework].join('، ')||'—')+'</tr>');
  const noteRows=notes.map(note=>'<tr>'+cell(note.date)+cell(note.category)+(role==='teacher'?'':cell(note.teacherName))+cell(note.details||'—')+'</tr>');
  const noteHeaders=role==='teacher'?['التاريخ','الملاحظة','التفاصيل']:['التاريخ','الملاحظة','المعلم','التفاصيل'];
  content.innerHTML='<div class="student-report-shell"><div class="student-report-heading">'+esc(student.name||'—')+'</div><div class="student-report-profile">'+esc(profile)+'</div><div class="student-report-stats">'+summary+'</div>'
-  +section('الحضور والمشاركة والواجب',['التاريخ','الحصة','المادة','الحضور','المشاركة','الواجب'],lessonRows,'لا توجد حصص محفوظة.')
+  +section('أيام عدم المشاركة أو تسليم الواجب',['التاريخ','لم يشارك في','لم يسلّم واجب'],exceptionRows,'لا توجد حالات عدم مشاركة أو عدم تسليم مسجلة.')
   +section('الملاحظات',noteHeaders,noteRows,'لا توجد ملاحظات مسجلة.')+'</div>';
 }
 function printStudentReport(){if(!el("student").value)return;document.body.classList.add("printing-report");window.print();setTimeout(()=>document.body.classList.remove("printing-report"),1200)}
