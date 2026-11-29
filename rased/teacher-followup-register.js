@@ -48,11 +48,11 @@
         const key=str(entry.code);
         if(!key)return;
         const record=records.get(key)||{marks:[],participation:[],homework:[],scores:[]};
-        if(record.marks[dayIndex]!=='✗'){
-          if(entry.status==='غائب')record.marks[dayIndex]='✗';
+        if(record.marks[dayIndex]!=='غ'){
+          if(entry.status==='غائب')record.marks[dayIndex]='غ';
           else if(entry.status==='حاضر')record.marks[dayIndex]='✓';
         }
-        if(record.marks[dayIndex]==='✗'){
+        if(record.marks[dayIndex]==='غ'){
           record.participation[dayIndex]='غ';
           record.homework[dayIndex]='غ';
         }else{
