@@ -1,4 +1,4 @@
-/* Additive, session-only teacher register. Official grading/attendance are never written. */
+/* Additive teacher register with browser-local drafts. Official grading/attendance are never written. */
 (function(root,factory){
   const api=factory();
   if(typeof module==='object'&&module.exports)module.exports=api;
@@ -27,14 +27,40 @@
   const weeklyGroups=['الغياب','المشاركة','الواجب'];
   const weeklyLabels=weeklyGroups.flatMap(group=>days.map(day=>group+' '+day));
 
+  function newDraft(){
+    return {
+      labels:Array.from({length:followupColumnCount},(_,i)=>'متابعة '+(i+1)),
+      totals:Array(followupColumnCount).fill(''),
+      weeklyGrades:['',''],
+      values:Object.create(null)
+    };
+  }
+  function readDraft(storageKey){
+    const draft=newDraft();
+    const raw=localStorage.getItem(storageKey);
+    let saved;
+    try{saved=JSON.parse(raw);}
+    catch(e){return draft;}
+    if(!saved||typeof saved!=='object')return draft;
+    for(const field of ['labels','totals','weeklyGrades']){
+      if(Array.isArray(saved[field])){
+        draft[field]=draft[field].map((fallback,i)=>typeof saved[field][i]==='string'?saved[field][i]:fallback);
+      }
+    }
+    for(const [studentId,row] of Object.entries(saved.values||{})){
+      if(Array.isArray(row))draft.values[studentId]=row;
+    }
+    return draft;
+  }
+
   function mount({db,getContext}){
     const $=id=>document.getElementById('rf'+id), panel=$('Panel');
     if(!panel||panel.dataset.mounted)return;
     panel.dataset.mounted='true';
     let epoch=0, active=null, context=null, subjects=[], supervisorNames=[], attributionReady=false;
-    const drafts=new Map();
+    const drafts=new Map(),unsaved=new Set();
     const selection=()=>({grade:$('Grade').value,section:$('Section').value,subjectId:$('Subject').value});
-    const key=s=>JSON.stringify([s.grade,s.section,s.subjectId]);
+    const key=s=>'rased:teacher-followup:v1:'+JSON.stringify([norm(context.email),s.grade,s.section,s.subjectId]);
     function message(v){$('Status').textContent=v;}
     function fill(id,values,prompt){
       const select=$(id), old=select.value;
@@ -62,7 +88,21 @@
       input.maxLength=max;input.setAttribute('aria-label',label);input.autocomplete='off';
       input.addEventListener('input',()=>oninput(input.value));return input;
     }
-    function render(draft){
+    function render(draft,storageKey){
+      const edit=(value,label,update,max)=>editable(value,label,next=>{
+        if(active!==draft||norm(getContext()?.email)!==norm(context.email))return;
+        update(draft,next);
+        try{
+          const saved=unsaved.has(storageKey)?draft:readDraft(storageKey);
+          if(saved!==draft)update(saved,next);
+          const {labels,totals,weeklyGrades,values}=saved;
+          localStorage.setItem(storageKey,JSON.stringify({labels,totals,weeklyGrades,values}));
+          if(unsaved.delete(storageKey))message('تم حفظ المدخلات في هذا المتصفح.');
+        }catch(e){
+          unsaved.add(storageKey);
+          message('تعذر الحفظ في هذا المتصفح. مدخلاتك الحالية متاحة إلى أن تغادر الصفحة.');
+        }
+      },max);
       $('Head').replaceChildren();$('Rows').replaceChildren();
       const row1=document.createElement('tr'), row2=document.createElement('tr');
       const serial=document.createElement('th');serial.rowSpan=2;serial.className='rf-index';serial.scope='col';serial.textContent='م';row1.append(serial);
@@ -72,7 +112,7 @@
         heading.colSpan=days.length;heading.scope='colgroup';heading.textContent=group;
         if(index>0)heading.classList.add('rf-group-start');
         if(index>0){
-          const grade=editable(draft.weeklyGrades[index-1],'الدرجة النهائية — '+group,value=>draft.weeklyGrades[index-1]=value,12);
+          const grade=edit(draft.weeklyGrades[index-1],'الدرجة النهائية — '+group,(target,value)=>target.weeklyGrades[index-1]=value,12);
           grade.style.display='inline-block';grade.style.width='4em';grade.placeholder='—';
           heading.append(' | الدرجة: ',grade);
         }
@@ -85,18 +125,21 @@
       });
       for(let i=0;i<draft.labels.length;i++){
         const th=document.createElement('th');th.rowSpan=2;th.scope='col';th.classList.add('rf-group-start');
-        th.append(editable(draft.labels[i],'عنوان المتابعة '+(i+1),v=>draft.labels[i]=v,60));
-        const total=editable(draft.totals[i],'الدرجة النهائية للمتابعة '+(i+1),v=>draft.totals[i]=v,12);total.className='rf-total';total.placeholder='الدرجة';th.append(total);row1.append(th);
+        th.append(edit(draft.labels[i],'عنوان المتابعة '+(i+1),(target,value)=>target.labels[i]=value,60));
+        const total=edit(draft.totals[i],'الدرجة النهائية للمتابعة '+(i+1),(target,value)=>target.totals[i]=value,12);total.className='rf-total';total.placeholder='الدرجة';th.append(total);row1.append(th);
       }
       $('Head').append(row1,row2);
       const columns=[...weeklyLabels,...draft.labels.map((_,index)=>'متابعة '+(index+1))];
       draft.students.forEach(student=>{
         const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;const serial=document.createElement('td');serial.className='rf-index';serial.textContent=student.serial;tr.append(serial,name);
-        const values=draft.values[student.id]||(draft.values[student.id]=Array(columns.length).fill(''));
+        const values=draft.values[student.id]||[];
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
           if(index>=weeklyLabels.length||(index>0&&index%days.length===0))td.classList.add('rf-group-start');
-          td.append(editable(values[index],student.name+' — '+label,value=>values[index]=value,20));
+          td.append(edit(values[index],student.name+' — '+label,(target,value)=>{
+            const row=target.values[student.id]||(target.values[student.id]=[]);
+            row[index]=value;
+          },20));
           tr.append(td);
         });
         $('Rows').append(tr);
@@ -114,9 +157,12 @@
         const snap=await db.collection('students').where('grade','==',a.grade).get();
         if(token!==epoch)return;
         const students=roster(snap.docs.map(d=>({...d.data(),id:d.id})),s);
-        let draft=drafts.get(key(s));
-        if(!draft){draft={labels:Array.from({length:followupColumnCount},(_,i)=>'متابعة '+(i+1)),totals:Array(followupColumnCount).fill(''),weeklyGrades:['',''],values:{}};drafts.set(key(s),draft);}
-        draft.students=students;active=draft;render(draft);
+        const storageKey=key(s);
+        let draft;
+        try{draft=unsaved.has(storageKey)?drafts.get(storageKey):readDraft(storageKey); }
+        catch(e){draft=drafts.get(storageKey)||newDraft();}
+        drafts.set(storageKey,draft);
+        draft.students=students;active=draft;render(draft,storageKey);
         message(students.length?'تم تحميل طلاب الفصل. يمكنك تعديل العناوين والدرجات وخانات الغياب.':'لا يوجد طلاب في الفصل المختار.');
       }catch(e){if(token===epoch)message('تعذر تحميل الطلاب. أعد الاختيار للمحاولة مرة أخرى.');}
     }
@@ -126,6 +172,7 @@
       if(!next||next.role!=='teacher'||!next.email){message('الخدمة متاحة للمعلم بعد تسجيل الدخول.');return;}
       if(opening)return;
       if(readyAccount===next.email){meta();return;}
+      ++epoch;active=null;$('Print').disabled=true;$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';
       opening=true;context=next;attributionReady=false;message('جارٍ تحميل الإسنادات والمشرف المسؤول…');
       try{
         const [sub,users,legacy]=await Promise.all([db.collection('subjects').get(),db.collection('users').where('role','==','supervisor').get(),db.collection('supervisors').get()]);
@@ -138,7 +185,7 @@
     ['Grade','Section','Subject'].forEach(id=>$(id).addEventListener('change',()=>{filters();load();}));
     $('Reload').addEventListener('click',()=>{if(readyAccount)load();else open();});
     $('Print').addEventListener('click',async()=>{
-      if(!active||!active.students.length||!allowed(context.assignments,selection())||!attributionReady)return;
+      if(!active||!active.students.length||norm(getContext()?.email)!==norm(context.email)||!allowed(context.assignments,selection())||!attributionReady)return;
       $('Print').disabled=true;
       const frame=document.createElement('iframe');frame.title='معاينة طباعة سجل المتابعة';frame.className='rf-print-frame';frame.style.width='281mm';document.body.append(frame);
       try{
