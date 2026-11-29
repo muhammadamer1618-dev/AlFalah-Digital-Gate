@@ -1333,7 +1333,7 @@ body{
     <button type="button" id="rfPrintBlank" disabled>طباعة سجل مفرغ</button>
   </div>
   <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
-  <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. تُسحب بيانات المادة المختارة من متابعة الطالب للأسبوع المحدد. في المشاركة والواجب: ✓ درجتان، ✗ لم يشارك أو لم يسلّم، غ غائب. السجل المفرغ يطبع الأسماء والخانات فارغة.</p>
+  <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. تُسحب المشاركة والواجب والحضور للأسبوع المحدد، ودرجات الأنشطة والتطبيقات والاختبار من الرصد المستقل للمادة. في المشاركة والواجب: ✓ درجتان، ✗ لم يشارك أو لم يسلّم، غ غائب. السجل المفرغ يطبع الأسماء والخانات فارغة.</p>
   <div class="rf-scroll"><article id="rfSheet" class="rf-sheet">
     <div class="rf-header"><img class="rf-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم" style="width:39mm;height:21mm"><div class="rf-heading"><div>مدارس الفلاح الأهلية</div><h2>سجل غياب ومتابعة الدرجات</h2><div id="rfMeta" class="rf-meta"></div></div><img src="logo.jpeg" alt="شعار مدارس الفلاح الأهلية" style="width:39mm;height:21mm"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:3mm">
@@ -5368,7 +5368,7 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 
 <script>window.RasedWorkspaceInfo=function(){const list=typeof assignments!=="undefined"?assignments:[];return {name:typeof currentTeacher!=="undefined"?currentTeacher?.name:"",metrics:[{label:"المواد المسندة",value:new Set(list.map(a=>String(a.subjectId))).size},{label:"الفصول المسندة",value:new Set(list.map(a=>String(a.grade)+"|"+String(a.section))).size},{label:"الإسنادات التدريسية",value:list.length}]};};</script>
 
-<script src="teacher-followup-register.js?v=20261129-12"></script>
+<script src="teacher-followup-register.js?v=20261129-13"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 </script>
