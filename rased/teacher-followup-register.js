@@ -91,6 +91,13 @@
   function attendanceMarks(sessions,dates,scope){
     return new Map([...weeklyRecords(sessions,dates,scope)].map(([key,record])=>[key,record.marks]));
   }
+  function omitInactivePrintColumns(sheet){
+    const omitted=sheet.querySelectorAll('thead [data-rf-print-excluded]').length;
+    if(!omitted)return;
+    const components=sheet.querySelector('table > colgroup:last-of-type');
+    components.span-=omitted;
+    sheet.querySelectorAll('[data-rf-print-excluded]').forEach(cell=>cell.remove());
+  }
   function newDraft(){
     return {
       labels:Array.from({length:followupColumnCount},(_,i)=>'متابعة '+(i+1)),
@@ -223,6 +230,7 @@
         const th=document.createElement('th');th.rowSpan=2;th.scope='col';th.classList.add('rf-group-start');
         if(linked){
           th.textContent=componentLabels[i];
+          if(i<scoreKeys.length&&!enabled[i])th.dataset.rfPrintExcluded='';
           const max=document.createElement('span');max.className='rf-total';max.textContent=i===scoreKeys.length?maxTotal:enabled[i]?componentMax[i]:'غير مفعّل';th.append(max);row1.append(th);
           continue;
         }
@@ -240,6 +248,8 @@
         const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...summary.selected,summary.total];
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
+          const componentIndex=index-weeklyLabels.length;
+          if(linked&&componentIndex>=0&&componentIndex<scoreKeys.length&&!enabled[componentIndex])td.dataset.rfPrintExcluded='';
           if(index>=weeklyLabels.length||(index>0&&index%days.length===0))td.classList.add('rf-group-start');
           const imported=linked?sourced[index]:undefined;
           const managed=linked&&index>=days.length;
@@ -341,6 +351,7 @@
         const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-3',document.baseURI).href;
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
         const snapshot=doc.importNode($('Sheet'),true);
+        omitInactivePrintColumns(snapshot);
         if(blank)snapshot.querySelectorAll('tbody input').forEach(input=>input.value='');
         snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;if(input.readOnly)span.style.fontWeight='bold';span.textContent=input.value||(input.placeholder==='—'?'—':'');input.replaceWith(span);});
         const rows=[...snapshot.querySelector('tbody').rows];
