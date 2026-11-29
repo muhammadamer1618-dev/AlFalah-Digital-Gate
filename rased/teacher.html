@@ -1175,6 +1175,7 @@ body{
 <link rel="stylesheet" href="rased-workspace.css?v=20261127-1">
 <script defer src="rased-workspace.js?v=20261127-1"></script>
 <script src="rased-logout.js?v=20261127-1"></script>
+<link rel="stylesheet" href="teacher-followup-register.css?v=20261129-1">
 </head>
 
 <body data-rased-workspace="teacher">
@@ -1217,6 +1218,7 @@ body{
 
   <div class="dashboard-section-title">الخدمات الرئيسية</div>
   <div class="teacher-dashboard-grid teacher-dashboard-main">
+    <button class="dashboard-tool dashboard-tool-primary" data-feature="followupRegister" onclick="showTeacherFeature('followupRegister',this);teacherFollowupRegister.open()"><span class="dashboard-tool-icon">📋</span><span class="dashboard-tool-text"><strong>إنشاء سجل متابعة</strong><small>سجل غياب ومتابعة الدرجات قابل للتحرير والطباعة</small></span><span class="dashboard-tool-arrow">←</span></button>
     <button class="dashboard-tool dashboard-tool-primary" onclick="location.href='remote-learning.html'"><span class="dashboard-tool-icon">🎓</span><span class="dashboard-tool-text"><strong>التعلّم عن بُعد</strong><small>نشر الحصص ومتابعة حضور الطلاب</small></span><span class="dashboard-tool-arrow">←</span></button>
     <button class="dashboard-tool dashboard-tool-primary" onclick="location.href='blank-grade-sheet.html'"><span class="dashboard-tool-icon">🗒️</span><span class="dashboard-tool-text"><strong>إصدار كشف درجات فارغ</strong><small>كشف مرن بأعمدة حسب اختيار المعلم للطباعة</small></span><span class="dashboard-tool-arrow">←</span></button>
     <button class="dashboard-tool dashboard-tool-primary" onclick="location.href='grade-improvement.html'"><span class="dashboard-tool-icon">📈</span><span class="dashboard-tool-text"><strong>تحسين الدرجات</strong><small>اعتماد الدرجة الأعلى وحفظ جميع المحاولات</small></span><span class="dashboard-tool-arrow">←</span></button>
@@ -1320,6 +1322,23 @@ body{
 <!-- =====================================================
      SELECT TEST
 ===================================================== -->
+
+<section id="rfPanel" class="card teacher-feature-panel" aria-label="إنشاء سجل متابعة">
+  <div class="rf-controls">
+    <label>الصف<select id="rfGrade" disabled><option value="">اختر الصف</option></select></label>
+    <label>الفصل والشعبة<select id="rfSection" disabled><option value="">اختر الفصل والشعبة</option></select></label>
+    <label>المادة<select id="rfSubject" disabled><option value="">اختر المادة</option></select></label>
+    <button type="button" id="rfReload">تحديث الطلاب</button>
+    <button type="button" id="rfPrint" disabled>معاينة وطباعة السجل</button>
+  </div>
+  <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
+  <p class="rf-note">تُحفظ مدخلاتك أثناء بقاء الصفحة مفتوحة فقط. اطبع السجل قبل مغادرتها. هذا السجل مستقل عن الرصد الرسمي.</p>
+  <div class="rf-scroll"><article id="rfSheet">
+    <div class="rf-header"><img src="logo.jpeg" alt="شعار مدارس الفلاح الأهلية"><div class="rf-heading"><div>مدارس الفلاح الأهلية</div><h2>سجل غياب ومتابعة الدرجات</h2><div id="rfMeta" class="rf-meta"></div></div><img class="rf-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم"></div>
+    <p id="rfCount"></p><table aria-label="سجل غياب ومتابعة الدرجات"><colgroup><col style="width:24%"><col span="5" style="width:4%"><col span="7" style="width:8%"></colgroup><thead id="rfHead"></thead><tbody id="rfRows"></tbody></table>
+    <footer class="rf-footer"><span id="rfTeacher"></span><span id="rfSupervisor"></span></footer><div class="rf-credit">تصميم محمد عامر أحمد</div>
+  </article></div>
+</section>
 
 <div id="gradingSelectorCard" class="card selector-card teacher-feature-panel grading-feature-panel">
 
@@ -5189,11 +5208,13 @@ document.addEventListener("keydown",function(e){
 
 <script id="teacherDashboardBehavior">
 (function(){
-  const titles={grading:"رصد الدرجات",progress:"عرض مستوى الطالب",messages:"سجل رسائل أولياء الأمور"};
+  const titles={followupRegister:"إنشاء سجل متابعة",grading:"رصد الدرجات",progress:"عرض مستوى الطالب",messages:"سجل رسائل أولياء الأمور"};
   window.showTeacherFeature=function(feature,button){
     document.querySelectorAll(".teacher-feature-panel").forEach(el=>el.classList.remove("feature-visible"));
     document.querySelectorAll(".dashboard-tool[data-feature]").forEach(el=>el.classList.remove("active"));
-    if(feature==="grading"){
+    if(feature==="followupRegister"){
+      document.getElementById("rfPanel")?.classList.add("feature-visible");
+    }else if(feature==="grading"){
       document.querySelectorAll(".grading-feature-panel").forEach(el=>el.classList.add("feature-visible"));
     }else if(feature==="progress"){
       document.getElementById("studentProgressSection")?.classList.add("feature-visible");
@@ -5373,6 +5394,11 @@ window.openLabDistribution=function(){if(!currentTeacher||!currentUsername||rase
 })();
 </script>
 
+
+<script src="teacher-followup-register.js?v=20261129-1"></script>
+<script>
+const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
+</script>
 
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
