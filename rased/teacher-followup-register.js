@@ -22,6 +22,10 @@
     }
     return result;
   }
+  const days=['أ','ن','ث','ر','خ'];
+  const weeklyGroups=['الغياب','المشاركة','الواجب'];
+  const weeklyLabels=weeklyGroups.flatMap(group=>days.map(day=>group+' '+day));
+
   function mount({db,getContext}){
     const $=id=>document.getElementById('rf'+id), panel=$('Panel');
     if(!panel||panel.dataset.mounted)return;
@@ -62,20 +66,34 @@
       const row1=document.createElement('tr'), row2=document.createElement('tr');
       const serial=document.createElement('th');serial.rowSpan=2;serial.className='rf-index';serial.scope='col';serial.textContent='م';row1.append(serial);
       const name=document.createElement('th');name.rowSpan=2;name.className='rf-name';name.scope='col';name.textContent='اسم الطالب';row1.append(name);
-      const absence=document.createElement('th');absence.colSpan=5;absence.scope='colgroup';absence.textContent='الغياب';row1.append(absence);
+      weeklyGroups.forEach((group,index)=>{
+        const heading=document.createElement('th');
+        heading.colSpan=days.length;heading.scope='colgroup';heading.textContent=group;
+        if(index>0){
+          const grade=editable(draft.weeklyGrades[index-1],'الدرجة النهائية — '+group,value=>draft.weeklyGrades[index-1]=value,12);
+          grade.style.display='inline-block';grade.style.width='4em';grade.placeholder='—';
+          heading.append(' | الدرجة: ',grade);
+        }
+        row1.append(heading);
+        days.forEach(day=>{
+          const th=document.createElement('th');th.scope='col';th.textContent=day;row2.append(th);
+        });
+      });
       for(let i=0;i<7;i++){
         const th=document.createElement('th');th.rowSpan=2;th.scope='col';
         th.append(editable(draft.labels[i],'عنوان المتابعة '+(i+1),v=>draft.labels[i]=v,60));
         const total=editable(draft.totals[i],'الدرجة النهائية للمتابعة '+(i+1),v=>draft.totals[i]=v,12);total.className='rf-total';total.placeholder='الدرجة';th.append(total);row1.append(th);
       }
-      ['أ','ن','ث','ر','خ'].forEach(day=>{const th=document.createElement('th');th.scope='col';th.textContent=day;row2.append(th);});
       $('Head').append(row1,row2);
+      const columns=[...weeklyLabels,...draft.labels.map((_,index)=>'متابعة '+(index+1))];
       draft.students.forEach(student=>{
         const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;const serial=document.createElement('td');serial.className='rf-index';serial.textContent=student.serial;tr.append(serial,name);
-        const values=draft.values[student.id]||(draft.values[student.id]=Array(12).fill(''));
-        for(let i=0;i<12;i++){
-          const td=document.createElement('td');td.append(editable(values[i],student.name+' — '+(i<5?'غياب '+['أ','ن','ث','ر','خ'][i]:'متابعة '+(i-4)),v=>values[i]=v,20));tr.append(td);
-        }
+        const values=draft.values[student.id]||(draft.values[student.id]=Array(columns.length).fill(''));
+        columns.forEach((label,index)=>{
+          const td=document.createElement('td');
+          td.append(editable(values[index],student.name+' — '+label,value=>values[index]=value,20));
+          tr.append(td);
+        });
         $('Rows').append(tr);
       });
       $('Count').textContent='عدد الطلاب: '+draft.students.length;
@@ -92,7 +110,7 @@
         if(token!==epoch)return;
         const students=roster(snap.docs.map(d=>({...d.data(),id:d.id})),s);
         let draft=drafts.get(key(s));
-        if(!draft){draft={labels:Array.from({length:7},(_,i)=>'متابعة '+(i+1)),totals:Array(7).fill(''),values:{}};drafts.set(key(s),draft);}
+        if(!draft){draft={labels:Array.from({length:7},(_,i)=>'متابعة '+(i+1)),totals:Array(7).fill(''),weeklyGrades:['',''],values:{}};drafts.set(key(s),draft);}
         draft.students=students;active=draft;render(draft);
         message(students.length?'تم تحميل طلاب الفصل. يمكنك تعديل العناوين والدرجات وخانات الغياب.':'لا يوجد طلاب في الفصل المختار.');
       }catch(e){if(token===epoch)message('تعذر تحميل الطلاب. أعد الاختيار للمحاولة مرة أخرى.');}
@@ -124,7 +142,7 @@
         const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-3',document.baseURI).href;
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
         const snapshot=doc.importNode($('Sheet'),true);
-        snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;span.textContent=input.value;input.replaceWith(span);});
+        snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;span.textContent=input.value||(input.placeholder==='—'?'—':'');input.replaceWith(span);});
         const rows=[...snapshot.querySelector('tbody').rows];
         const groups=pages(rows);
         groups.forEach((group,index)=>{
@@ -137,19 +155,26 @@
         });
         await cssReady;
         // Apply the same print rules during measurement, inside the isolated frame only.
+        const printLayout=`
+          .rf-sheet{padding-inline:2mm}
+          .rf-sheet table{border:1px solid #536d62}
+        `;
+        const printStyle=doc.createElement('style');
+        printStyle.textContent='@media print{'+printLayout+'}';
+        doc.head.append(printStyle);
         const measurementStyle=doc.createElement('style');
-        measurementStyle.textContent=[...css.sheet.cssRules].filter(rule=>rule.media?.mediaText==='print').map(rule=>[...rule.cssRules].map(x=>x.cssText).join('\n')).join('\n');
+        measurementStyle.textContent=[...css.sheet.cssRules].filter(rule=>rule.media?.mediaText==='print').map(rule=>[...rule.cssRules].map(x=>x.cssText).join('\n')).join('\n')+printLayout;
         doc.head.append(measurementStyle);
         await Promise.all([...doc.images].map(img=>img.decode()));
         if(doc.fonts)await doc.fonts.ready;
         // Keep each group together. Fit unusually tall content to the table's print area.
         const tableHeight=150*96/25.4;
         doc.querySelectorAll('.rf-sheet table').forEach(table=>{
-          const height=table.getBoundingClientRect().height;
+          const {height,width}=table.getBoundingClientRect();
           if(height>tableHeight+1){
             const scale=tableHeight/height;
             table.style.zoom=scale;
-            table.style.width=(100/scale)+'%';
+            table.style.width=(width/scale)+'px';
             table.style.height=(150/scale)+'mm';
           }
         });
