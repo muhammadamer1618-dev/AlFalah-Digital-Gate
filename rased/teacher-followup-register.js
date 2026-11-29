@@ -27,6 +27,28 @@
   const weeklyGroups=['الغياب','المشاركة','الواجب'];
   const weeklyLabels=weeklyGroups.flatMap(group=>days.map(day=>group+' '+day));
 
+  function weekDates(selectedDate){
+    const start=new Date(selectedDate+'T00:00:00Z');
+    if(!Number.isFinite(start.getTime()))return [];
+    start.setUTCDate(start.getUTCDate()-start.getUTCDay());
+    return days.map((_,index)=>new Date(start.getTime()+index*86400000).toISOString().slice(0,10));
+  }
+  function attendanceMarks(sessions,dates,scope){
+    const marks=new Map();
+    sessions.forEach(session=>{
+      const dayIndex=dates.indexOf(session.date);
+      if(dayIndex<0||norm(session.teacherEmail)!==norm(scope.email)||!allowed([session],scope))return;
+      (session.entries||[]).forEach(({code,status})=>{
+        if(status!=='حاضر'&&status!=='غائب')return;
+        const key=str(code);
+        if(!key)return;
+        const row=marks.get(key)||[];
+        if(row[dayIndex]!=='✗')row[dayIndex]=status==='غائب'?'✗':'✓';
+        marks.set(key,row);
+      });
+    });
+    return marks;
+  }
   function newDraft(){
     return {
       labels:Array.from({length:followupColumnCount},(_,i)=>'متابعة '+(i+1)),
@@ -59,6 +81,19 @@
     panel.dataset.mounted='true';
     let epoch=0, active=null, context=null, subjects=[], supervisorNames=[], attributionReady=false;
     const drafts=new Map(),unsaved=new Set();
+    const week=$('Week'), weekRange=$('WeekRange');
+    if(week)week.value=weekDates(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Riyadh'}))[0];
+    function selectedWeek(){
+      const dates=weekDates(week?.value||'');
+      if(week&&dates.length)week.value=dates[0];
+      if(weekRange)weekRange.textContent=dates.length?dates[0]+' إلى '+dates[days.length-1]:'';
+      return dates;
+    }
+    function setPrintDisabled(disabled){
+      $('Print').disabled=disabled;
+      if($('PrintBlank'))$('PrintBlank').disabled=disabled;
+    }
+    selectedWeek();
     const selection=()=>({grade:$('Grade').value,section:$('Section').value,subjectId:$('Subject').value});
     const key=s=>'rased:teacher-followup:v1:'+JSON.stringify([norm(context.email),s.grade,s.section,s.subjectId]);
     function message(v){$('Status').textContent=v;}
@@ -89,7 +124,7 @@
       input.maxLength=max;input.setAttribute('aria-label',label);input.autocomplete='off';
       input.addEventListener('input',()=>oninput(input.value));return input;
     }
-    function render(draft,storageKey){
+    function render(draft,storageKey,marks){
       const edit=(value,label,update,max)=>editable(value,label,next=>{
         if(active!==draft||norm(getContext()?.email)!==norm(context.email))return;
         update(draft,next);
@@ -134,28 +169,41 @@
       draft.students.forEach(student=>{
         const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;const serial=document.createElement('td');serial.className='rf-index';serial.textContent=student.serial;tr.append(serial,name);
         const values=draft.values[student.id]||[];
+        const studentMarks=marks.get(str(student.code||student.id))||[];
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
           if(index>=weeklyLabels.length||(index>0&&index%days.length===0))td.classList.add('rf-group-start');
-          td.append(edit(values[index],student.name+' — '+label,(target,value)=>{
+          const attendance=index<days.length?studentMarks[index]:undefined;
+          const field=edit(attendance??values[index],student.name+' — '+label,(target,value)=>{
             const row=target.values[student.id]||(target.values[student.id]=[]);
             row[index]=value;
-          },20));
+          },20);
+          if(attendance){
+            field.readOnly=true;
+            field.title='من سجل الحضور والغياب المحفوظ';
+            field.style.fontWeight='bold';
+          }
+          td.append(field);
           tr.append(td);
         });
         $('Rows').append(tr);
       });
       $('Count').textContent='عدد الطلاب: '+draft.students.length;
-      $('Print').disabled=!draft.students.length||!attributionReady;
+      setPrintDisabled(!draft.students.length||!attributionReady);
     }
     async function load(){
-      const token=++epoch,s=selection();active=null;$('Print').disabled=true;$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';meta();
+      const token=++epoch,s=selection(),dates=selectedWeek();active=null;setPrintDisabled(true);$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';meta();
       if(!allowed(context?.assignments||[],s)){message('اختر الصف والفصل والشعبة والمادة من إسناداتك.');return;}
       message('جارٍ تحميل أسماء الطلاب…');
       try{
         // Use original assignment value for Firestore's type-sensitive query.
         const a=context.assignments.find(a=>allowed([a],s));
-        const snap=await db.collection('students').where('grade','==',a.grade).get();
+        const email=norm(context.email);
+        const [snap,attendance]=await Promise.all([
+          db.collection('students').where('grade','==',a.grade).get(),
+          dates.length?db.collection('studentClassAttendance').where('teacherEmail','==',email).get()
+            .then(result=>result.docs.map(doc=>doc.data())).catch(()=>null):Promise.resolve([])
+        ]);
         if(token!==epoch)return;
         const students=roster(snap.docs.map(d=>({...d.data(),id:d.id})),s);
         const storageKey=key(s);
@@ -163,8 +211,12 @@
         try{draft=unsaved.has(storageKey)?drafts.get(storageKey):readDraft(storageKey); }
         catch(e){draft=drafts.get(storageKey)||newDraft();}
         drafts.set(storageKey,draft);
-        draft.students=students;active=draft;render(draft,storageKey);
-        message(students.length?'تم تحميل طلاب الفصل. يمكنك تعديل العناوين والدرجات وخانات الغياب.':'لا يوجد طلاب في الفصل المختار.');
+        const marks=attendanceMarks(attendance||[],dates,{...s,email});
+        draft.students=students;active=draft;render(draft,storageKey,marks);
+        if(!students.length)message('لا يوجد طلاب في الفصل المختار.');
+        else if(attendance===null)message('تعذر تحميل الحضور. يمكنك الطباعة أو الضغط على تحديث للمحاولة مرة أخرى.');
+        else if(dates.length&&!marks.size)message('لا توجد علامات حضور أو غياب محفوظة للمادة في هذا الأسبوع.');
+        else message('تم تحميل السجل. ✓ حاضر، ✗ غائب.');
       }catch(e){if(token===epoch)message('تعذر تحميل الطلاب. أعد الاختيار للمحاولة مرة أخرى.');}
     }
     let opening=false,readyAccount='';
@@ -173,7 +225,7 @@
       if(!next||next.role!=='teacher'||!next.email){message('الخدمة متاحة للمعلم بعد تسجيل الدخول.');return;}
       if(opening)return;
       if(readyAccount===next.email){meta();return;}
-      ++epoch;active=null;$('Print').disabled=true;$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';
+      ++epoch;active=null;setPrintDisabled(true);$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';
       opening=true;context=next;attributionReady=false;message('جارٍ تحميل الإسنادات والمشرف المسؤول…');
       try{
         const [sub,users,legacy]=await Promise.all([
@@ -189,9 +241,10 @@
     }
     ['Grade','Section','Subject'].forEach(id=>$(id).addEventListener('change',()=>{filters();load();}));
     $('Reload').addEventListener('click',()=>{if(readyAccount)load();else open();});
-    $('Print').addEventListener('click',async()=>{
+    if(week)week.addEventListener('change',load);
+    async function printRegister(blank){
       if(!active||!active.students.length||norm(getContext()?.email)!==norm(context.email)||!allowed(context.assignments,selection())||!attributionReady)return;
-      $('Print').disabled=true;
+      setPrintDisabled(true);
       const frame=document.createElement('iframe');frame.title='معاينة طباعة سجل المتابعة';frame.className='rf-print-frame';frame.style.width='281mm';document.body.append(frame);
       try{
         const doc=frame.contentDocument;doc.documentElement.lang='ar';doc.documentElement.dir='rtl';
@@ -199,7 +252,8 @@
         const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-3',document.baseURI).href;
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
         const snapshot=doc.importNode($('Sheet'),true);
-        snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;span.textContent=input.value||(input.placeholder==='—'?'—':'');input.replaceWith(span);});
+        if(blank)snapshot.querySelectorAll('tbody input').forEach(input=>input.value='');
+        snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;if(input.readOnly)span.style.fontWeight='bold';span.textContent=input.value||(input.placeholder==='—'?'—':'');input.replaceWith(span);});
         const rows=[...snapshot.querySelector('tbody').rows];
         const groups=pages(rows);
         groups.forEach((group,index)=>{
@@ -240,9 +294,11 @@
         frame.contentWindow.addEventListener('afterprint',()=>setTimeout(()=>frame.remove(),500),{once:true});
         frame.contentWindow.focus();frame.contentWindow.print();
       }catch(e){frame.remove();message('تعذر تجهيز الطباعة. تحقق من تحميل الشعارات ثم حاول مجددًا.');}
-      finally{$('Print').disabled=false;}
-    });
+      finally{setPrintDisabled(!active?.students.length||!attributionReady);}
+    }
+    $('Print').addEventListener('click',()=>printRegister(false));
+    if($('PrintBlank'))$('PrintBlank').addEventListener('click',()=>printRegister(true));
     return {open};
   }
-  return {allowed,roster,supervisors,text,pages,mount};
+  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,mount};
 });
