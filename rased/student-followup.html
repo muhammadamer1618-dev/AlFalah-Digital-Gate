@@ -35,7 +35,7 @@ body.printing-attendance #attStats{margin:8px 0}
 .attendance-history-table select{min-width:5em}
 .attendance-history-table button.attDaily{min-width:2.6em;margin:0;padding:4px 8px;font-weight:bold}
 .attDaily[data-value="yes"]{background:#17714b}.attDaily[data-value="no"]{background:#9e352e}
-#componentScores[hidden],.attDaily[hidden],.attAbsentMark[hidden]{display:none!important}
+#componentScores[hidden],#componentImport[hidden],.attDaily[hidden],.attAbsentMark[hidden]{display:none!important}
 @media print{
  body.printing-attendance header{background:#fff!important;color:#174536!important;border-bottom:2px solid #b59a62!important;box-shadow:none!important;padding:5px!important}
  body.printing-attendance header img{width:54px!important;height:54px!important;object-fit:contain}
@@ -161,9 +161,14 @@ body.printing-report .scroll{overflow:visible!important}
 </div><p id="attMsg" class="msg">اختر الصف والفصل لعرض الحضور.</p>
 <section class="attendance-history-panel no-print" id="componentScores" hidden>
  <h3>رصد الأنشطة والتطبيقات والاختبار</h3>
- <p>تُسجل مرة واحدة للمادة والشعبة، ويمكن تعديلها من هنا.</p>
+ <p>اختر الفترة وحدّد الأسبوع الذي تظهر فيه الدرجات في سجل المتابعة.</p>
+ <div class="grid">
+  <label>الفترة <select id="componentPeriod"><option value="first">الفترة الأولى</option><option value="second">الفترة الثانية</option></select></label>
+  <label>أسبوع ظهور الدرجات <select id="componentWeek"><option value="">اختر الأسبوع</option></select></label>
+ </div>
  <p id="componentScope"></p>
  <div class="scroll"><table class="attendance-history-table"><thead><tr><th>م</th><th>اسم الطالب</th><th>الأنشطة (١٠)</th><th>التطبيقات (١٠)</th><th>الاختبار (٢٠)</th></tr></thead><tbody id="componentRows"></tbody></table></div>
+ <button type="button" id="componentImport" onclick="importComponentScores()" hidden>استيراد درجات الرصد السابق</button>
  <button type="button" id="componentSave" onclick="saveComponentScores()" disabled>حفظ الدرجات</button>
  <button type="button" onclick="closeComponentScores()">إغلاق</button>
  <p id="componentMessage" role="status"></p>
@@ -448,8 +453,10 @@ let componentEditor=null,componentRequest=0;
 function componentSelection(){
  const grade=el('attGrade').value,section=el('attSection').value,subjectId=el('attSubject').value;
  if(role!=='teacher'||!grade||!section||!subjectId||!scope.some(a=>String(a.grade)===grade&&String(a.section)===section&&String(a.subjectId)===subjectId))return null;
- const id='registerScores|'+[account,grade,section,subjectId].map(encodeURIComponent).join('|');
- return {id,grade,section,subjectId};
+ const period=el('componentPeriod').value;
+ if(period!=='first'&&period!=='second')return null;
+ const oldId='registerScores|'+[account,grade,section,subjectId].map(encodeURIComponent).join('|');
+ return {id:oldId+'|'+period,oldId,grade,section,subjectId,period};
 }
 function closeComponentScores(){
  componentRequest++;componentEditor=null;el('componentScores').hidden=true;el('componentSave').disabled=true;
@@ -470,12 +477,16 @@ async function openComponentScores(){
  if(!selection){el('attMsg').textContent='اختر الصف والفصل والمادة قبل فتح رصد الدرجات.';return;}
  closeComponentScores();const token=componentRequest;
  el('componentScores').hidden=false;el('componentRows').replaceChildren();
+ el('componentWeek').value='';el('componentImport').hidden=true;
  el('componentScope').textContent=selection.grade+' / '+selection.section+' — '+el('attSubject').selectedOptions[0].textContent;
  el('componentMessage').textContent='جارٍ تحميل الدرجات…';
  try{
   const doc=await db.collection('studentClassAttendance').doc(selection.id).get();
   if(token!==componentRequest||componentSelection()?.id!==selection.id)return;
-  const previous=doc.exists?new Map((doc.data().scores||[]).map(row=>[String(row.code),row])):previousComponentScores(selection);
+  const saved=doc.exists?doc.data():null;
+  const previous=new Map((saved?.scores||[]).map(row=>[String(row.code),row]));
+  el('componentWeek').value=String(saved?.displayWeek||'');
+  el('componentImport').hidden=!!saved;
   const roster=students.filter(x=>String(x.grade)===selection.grade&&String(x.section)===selection.section).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   componentEditor={selection,previous,roster};
   el('componentRows').innerHTML=roster.map((student,index)=>{
@@ -486,6 +497,26 @@ async function openComponentScores(){
   el('componentSave').disabled=!roster.length;
   el('componentMessage').textContent=roster.length?'':'لا يوجد طلاب في الفصل المختار.';
  }catch(e){if(token===componentRequest)el('componentMessage').textContent='تعذر تحميل الدرجات. أعد فتح الكشف للمحاولة.';}
+}
+async function importComponentScores(){
+ const editor=componentEditor;
+ if(!editor||el('componentImport').disabled||componentSelection()?.id!==editor.selection.id)return;
+ el('componentImport').disabled=true;
+ try{
+  const old=await db.collection('studentClassAttendance').doc(editor.selection.oldId).get();
+  if(componentEditor!==editor)return;
+  const scores=old.exists?new Map((old.data().scores||[]).map(row=>[String(row.code),row])):previousComponentScores(editor.selection);
+  let copied=0;
+  [...el('componentRows').rows].forEach((row,index)=>{
+   const previous=scores.get(editor.roster[index].code);
+   for(const input of row.querySelectorAll('input')){
+    const value=previous?.[input.dataset.field];
+    if(input.value===''&&typeof value==='number'){input.value=String(value);copied++;}
+   }
+  });
+  el('componentMessage').textContent=copied?'تم تعبئة الدرجات السابقة. راجعها واختر الأسبوع قبل الحفظ.':'لا توجد درجات سابقة لإضافتها إلى الخانات الفارغة.';
+ }catch(e){if(componentEditor===editor)el('componentMessage').textContent='تعذر استيراد الدرجات السابقة.';}
+ finally{el('componentImport').disabled=false;}
 }
 async function saveComponentScores(){
  const editor=componentEditor;
@@ -501,11 +532,13 @@ async function saveComponentScores(){
   }
   scores.set(code,values);
  }
- const {id,grade,section,subjectId}=editor.selection;
+ const {id,grade,section,subjectId,period}=editor.selection;
+ const displayWeek=Number(el('componentWeek').value);
+ if(!Number.isInteger(displayWeek)||displayWeek<1||displayWeek>18){el('componentMessage').textContent='اختر أسبوع ظهور الدرجات أولًا.';el('componentWeek').focus();return;}
  el('componentSave').disabled=true;
  try{
-  await db.collection('studentClassAttendance').doc(id).set({recordType:'registerScores',teacherEmail:account,teacherName,grade,section,subjectId,entries:[],scores:[...scores.values()],updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  if(componentEditor===editor){editor.previous=scores;el('componentMessage').textContent='تم حفظ الدرجات.';}
+  await db.collection('studentClassAttendance').doc(id).set({recordType:'registerScores',teacherEmail:account,teacherName,grade,section,subjectId,period,displayWeek,entries:[],scores:[...scores.values()],updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(componentEditor===editor){editor.previous=scores;el('componentImport').hidden=true;el('componentMessage').textContent='تم حفظ درجات الفترة للأسبوع '+displayWeek+'.';}
  }catch(e){if(componentEditor===editor)el('componentMessage').textContent='تعذر حفظ الدرجات. حاول مرة أخرى.';}
  finally{if(componentEditor===editor)el('componentSave').disabled=false;}
 }
@@ -587,6 +620,9 @@ navigation.forEach(button=>button.addEventListener('click',()=>{
  workspace.dataset.activeView=button.dataset.openFollowup;
  navigation.forEach(link=>link.setAttribute('aria-pressed',String(link===button)));
 }));
+const scoreWeekFormat=new Intl.NumberFormat('ar-SA');
+for(let week=1;week<=18;week++)el('componentWeek').add(new Option(scoreWeekFormat.format(week),String(week)));
+el('componentPeriod').addEventListener('change',openComponentScores);
 el('reportSearch').addEventListener('input',refreshReportStudents);
 el('reportStudent').addEventListener('change',buildStudentReport);
 el("grade").addEventListener("change",refresh);el("section").addEventListener("change",refresh);el("student").addEventListener("change",render);
