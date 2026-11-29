@@ -123,7 +123,13 @@ body.printing-report .scroll{overflow:visible!important}
 @media(max-width:650px){#attendance>.grid{grid-template-columns:1fr}}
 @media print{.followup-zone-title,.followup-section-divider{display:none!important}#attendance{border:0!important;background:#fff!important}}
 </style>
-</head><body><header><img src="logo.jpeg" alt="شعار المدرسة"><h1>منظومة متابعة الطالب</h1><div>مدارس الفلاح الأهلية — راصد</div></header><main><a class="btn no-print" id="back" href="teacher.html">العودة</a><div class="followup-zone-title no-print"><span>📝 القسم الأول</span><strong>متابعة الطلاب وتسجيل الملاحظات</strong><small>اختيارات هذا القسم تخص الملاحظات والتقرير الفردي فقط، ولا تؤثر في تسجيل الحضور.</small></div><section class="card"><h2 id="heading">متابعة الطالب</h2><div class="msg" id="msg">جارٍ تحميل الصلاحيات والبيانات…</div><div class="grid"><label>الصف<select id="grade"><option value="">اختر الصف</option></select></label><label>الفصل<select id="section"><option value="">اختر الفصل</option></select></label><label>الطالب<select id="student"><option value="">جميع الطلاب</option></select></label></div></section><section class="card no-print hidden" id="editor"><h2>تسجيل ملاحظة جديدة</h2><div class="grid"><label>تصنيف الملاحظة<select id="kind"><option value="غير سلوكية">غير سلوكية</option><option value="سلوكية">سلوكية</option></select></label><label>نوع الملاحظة<select id="category"></select></label><label>المادة<select id="noteSubject"><option value="">اختر المادة</option></select></label><label>التاريخ<input id="date" type="date"></label></div><label>تفاصيل إضافية (اختياري)<textarea id="details" placeholder="تفاصيل الموقف أو الإجراء المتخذ"></textarea></label><button id="save">تسجيل الملاحظة</button><button id="cancelEdit" class="hidden" onclick="cancelEdit()">إلغاء التعديل</button></section><div class="followup-section-divider no-print" aria-hidden="true"><span>قسم مستقل تمامًا</span></div><div class="followup-zone-title attendance-zone-title no-print"><span>📅 القسم الثاني</span><strong>تسجيل الحضور والغياب</strong><small>اختر صف الحصة وفصلها هنا بشكل مستقل؛ لست بحاجة لاختيار أي شيء من قسم الملاحظات أعلاه.</small></div><section class="card" id="attendance"><h2>📅 حضور وغياب الحصة</h2><div class="grid"><label>الصف<select id="attGrade"><option value="">اختر الصف</option></select></label><label>الفصل<select id="attSection"><option value="">اختر الفصل</option></select></label><label>المادة<select id="attSubject"><option value="">اختر المادة</option></select></label><label>تاريخ الحصة<input type="date" id="attDate"></label><label>رقم الحصة<select id="attPeriod"><option value="1">الحصة 1</option><option value="2">الحصة 2</option><option value="3">الحصة 3</option><option value="4">الحصة 4</option><option value="5">الحصة 5</option><option value="6">الحصة 6</option><option value="7">الحصة 7</option><option value="8">الحصة 8</option></select></label></div><div class="no-print" id="attEditor"><button onclick="loadAttendance()">فتح كشف الحصة</button><button id="attAllPresent" class="att-bulk-button" type="button" onclick="setAllAttendanceStatuses('حاضر')" disabled>✓ الكل حاضر</button><button id="attAllAbsent" class="att-bulk-button att-bulk-absent" type="button" onclick="setAllAttendanceStatuses('غائب')" disabled>✕ الكل غائب</button><button id="attSave" onclick="saveAttendance()" disabled>حفظ الحضور والمشاركة والواجب</button><button type="button" onclick="openComponentScores()">فتح رصد الأنشطة والتطبيقات والاختبار</button><button onclick="printAttendance()">🖨️ طباعة الغياب والحضور</button></div><p id="attMsg" class="msg">اختر الصف والفصل لعرض الحضور.</p>
+</head><body><header><img src="logo.jpeg" alt="شعار المدرسة"><h1>منظومة متابعة الطالب</h1><div>مدارس الفلاح الأهلية — راصد</div></header><main><a class="btn no-print" id="back" href="teacher.html">العودة</a><div class="followup-zone-title no-print"><span>📝 القسم الأول</span><strong>متابعة الطلاب وتسجيل الملاحظات</strong><small>اختيارات هذا القسم تخص الملاحظات والتقرير الفردي فقط، ولا تؤثر في تسجيل الحضور.</small></div><section class="card"><h2 id="heading">متابعة الطالب</h2><div class="msg" id="msg">جارٍ تحميل الصلاحيات والبيانات…</div><div class="grid"><label>الصف<select id="grade"><option value="">اختر الصف</option></select></label><label>الفصل<select id="section"><option value="">اختر الفصل</option></select></label><label>الطالب<select id="student"><option value="">جميع الطلاب</option></select></label></div></section><section class="card no-print hidden" id="editor"><h2>تسجيل ملاحظة جديدة</h2><div class="grid"><label>تصنيف الملاحظة<select id="kind"><option value="غير سلوكية">غير سلوكية</option><option value="سلوكية">سلوكية</option></select></label><label>نوع الملاحظة<select id="category"></select></label><label>المادة<select id="noteSubject"><option value="">اختر المادة</option></select></label><label>التاريخ<input id="date" type="date"></label></div><label>تفاصيل إضافية (اختياري)<textarea id="details" placeholder="تفاصيل الموقف أو الإجراء المتخذ"></textarea></label><button id="save">تسجيل الملاحظة</button><button id="cancelEdit" class="hidden" onclick="cancelEdit()">إلغاء التعديل</button></section><div class="followup-section-divider no-print" aria-hidden="true"><span>قسم مستقل تمامًا</span></div><div class="followup-zone-title attendance-zone-title no-print"><span>📅 القسم الثاني</span><strong>تسجيل الحضور والغياب</strong><small>اختر صف الحصة وفصلها هنا بشكل مستقل؛ لست بحاجة لاختيار أي شيء من قسم الملاحظات أعلاه.</small></div><section class="card" id="attendance"><h2>📅 حضور وغياب الحصة</h2><div class="grid"><label>الصف<select id="attGrade"><option value="">اختر الصف</option></select></label><label>الفصل<select id="attSection"><option value="">اختر الفصل</option></select></label><label>المادة<select id="attSubject"><option value="">اختر المادة</option></select></label><label>تاريخ الحصة<input type="date" id="attDate"></label><label>رقم الحصة<select id="attPeriod"><option value="1">الحصة 1</option><option value="2">الحصة 2</option><option value="3">الحصة 3</option><option value="4">الحصة 4</option><option value="5">الحصة 5</option><option value="6">الحصة 6</option><option value="7">الحصة 7</option><option value="8">الحصة 8</option></select></label></div><div class="no-print" id="attEditor"><button onclick="loadAttendance()">فتح كشف الحصة</button><button id="attAllPresent" class="att-bulk-button" type="button" onclick="setAllAttendanceStatuses('حاضر')" disabled>✓ الكل حاضر</button><button id="attAllAbsent" class="att-bulk-button att-bulk-absent" type="button" onclick="setAllAttendanceStatuses('غائب')" disabled>✕ الكل غائب</button><button id="attSave" onclick="saveAttendance()" disabled>حفظ الحضور والمشاركة والواجب</button><button type="button" onclick="openComponentScores()">فتح رصد الأنشطة والتطبيقات والاختبار</button><button onclick="printAttendance()">🖨️ طباعة الغياب والحضور</button></div><div id="attPastEditor" class="attendance-history-controls no-print" style="display:none">
+ <label>تاريخ الحصة السابقة<select id="attPastDate"><option value="">اختر التاريخ</option></select></label>
+ <label>الحصة والفصل والمادة<select id="attPastSession"><option value="">اختر الحصة</option></select></label>
+ <button type="button" id="attPastOpen">تعديل الحصة المحفوظة</button>
+ <label id="attPastSubjectBox" style="display:none">المادة عند الحفظ<select id="attPastSubject"></select></label>
+ <button type="button" id="attPastSave" style="display:none">حفظ تعديل الحصة</button>
+</div><p id="attMsg" class="msg">اختر الصف والفصل لعرض الحضور.</p>
 <section class="attendance-history-panel no-print" id="componentScores" hidden>
  <h3>رصد الأنشطة والتطبيقات والاختبار</h3>
  <p>تُسجل مرة واحدة للمادة والشعبة، ويمكن تعديلها من هنا.</p>
@@ -177,6 +183,7 @@ function render(){buildStudentReport();const data=records.filter(visible),agg=ne
 let attendanceSessions=[],currentAttendance=null;
 const statuses=["حاضر","غائب","متأخر","مستأذن"];
 function resetAttendanceEditor(){
+ setPastMode(false);
  currentAttendance=null;el("attSave").disabled=true;setAttendanceBulkButtons(false);
 }
 function refreshAttendanceClasses(preserve=true){
@@ -229,6 +236,7 @@ function selectLatestAttendanceDate(){
 }
 function showAllAttendanceDates(){el("attHistoryDate").value="";showAttendanceSummary()}
 function showAttendanceSummary(){
+ refreshPastDates();
  const g=el("attGrade").value,c=el("attSection").value,selector=el("attHistoryDate");
  const docs=attendanceFilteredSessions();
  const available=[...new Set(docs.map(x=>String(x.date||"").trim()).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
@@ -267,7 +275,81 @@ function showAttendanceSummary(){
   return '<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td class="'+statusClass+'">'+esc(x.status)+'</td>'+dailySummary(x)+'</tr>';
  }).join("")||'<tr><td colspan="5">لا توجد سجلات حضور محفوظة للتاريخ والحالة المحددين</td></tr>';
 }
-function sessionKey(){return [account,el("attGrade").value,el("attSection").value,el("attSubject").value,el("attDate").value,el("attPeriod").value].map(x=>encodeURIComponent(String(x))).join("_")}
+function attendanceKey(grade,section,subjectId,date,period){
+ return [account,grade,section,subjectId,date,period].map(x=>encodeURIComponent(String(x))).join('_');
+}
+function sessionKey(){return attendanceKey(...['attGrade','attSection','attSubject','attDate','attPeriod'].map(id=>el(id).value));}
+let editingPastAttendance=false;
+function setPastMode(enabled){
+ editingPastAttendance=enabled;
+ el('attPastSubjectBox').style.display=enabled?'':'none';
+ el('attPastSave').style.display=enabled?'':'none';
+ el('attPastSave').disabled=!enabled;
+}
+function refreshPastDates(){
+ if(role!=='teacher')return;
+ el('attPastEditor').style.display='';
+ const dates=[...new Set(attendanceSessions.filter(x=>norm(x.teacherEmail)===account).map(x=>x.date).filter(Boolean))].sort().reverse();
+ fill('attPastDate',dates,'اختر التاريخ');refreshPastSessions();
+}
+function refreshPastSessions(){
+ const list=attendanceSessions.filter(x=>x.date===el('attPastDate').value&&norm(x.teacherEmail)===account)
+  .sort((a,b)=>Number(a.period)-Number(b.period)||String(a.section).localeCompare(String(b.section),'ar'));
+ const select=el('attPastSession'),old=select.value;
+ select.replaceChildren(new Option('اختر الحصة',''));
+ list.forEach(x=>select.add(new Option('الحصة '+x.period+' | '+x.grade+' / '+x.section+' | '+(x.subjectName||allSubjectNames[x.subjectId]||x.subjectId),x.id)));
+ if(list.some(x=>x.id===old))select.value=old;
+}
+function pastSubjectChoices(saved){
+ const choices=new Map([[String(saved.subjectId),saved.subjectName||allSubjectNames[saved.subjectId]||saved.subjectId]]);
+ scope.filter(x=>String(x.grade)===String(saved.grade)&&String(x.section)===String(saved.section)&&x.subjectId)
+  .forEach(x=>choices.set(String(x.subjectId),x.subjectName||allSubjectNames[x.subjectId]||x.subjectId));
+ return choices;
+}
+function openPastAttendance(){
+ const saved=attendanceSessions.find(x=>x.id===el('attPastSession').value&&norm(x.teacherEmail)===account);
+ if(role!=='teacher'||!saved){el('attMsg').textContent='اختر التاريخ والحصة المحفوظة أولًا.';return;}
+ const subject=el('attPastSubject');subject.replaceChildren(...[...pastSubjectChoices(saved)].map(([id,name])=>new Option(name,id)));subject.value=String(saved.subjectId);
+ currentAttendance={...saved,entries:(saved.entries||[]).map(entry=>({...entry}))};
+ setPastMode(true);renderAttendanceEditor(currentAttendance);
+ el('attSave').disabled=true;el('attPastSave').disabled=!currentAttendance.entries.length;
+ el('attMsg').textContent='عدّل الحضور والمشاركة والواجب، واختر المادة التي تريد حفظ الحصة تحتها.';
+}
+async function savePastAttendance(){
+ const lesson=currentAttendance,button=el('attPastSave');
+ if(role!=='teacher'||!editingPastAttendance||!lesson||button.disabled||norm(lesson.teacherEmail)!==account)return;
+ const subjectId=el('attPastSubject').value,subjectName=pastSubjectChoices(lesson).get(subjectId);
+ if(!subjectName)return;
+ const controls=[...el('attRows').querySelectorAll('.attStatus')];
+ if(controls.length!==lesson.entries.length)return;
+ const entries=lesson.entries.map((entry,index)=>{
+  const status=controls[index],edited={...entry,status:status.value};
+  status.closest('tr').querySelectorAll('.attDaily').forEach(field=>{edited[field.dataset.field]=field.dataset.value||null;});
+  return edited;
+ });
+ const moved=String(lesson.subjectId)!==subjectId;
+ const id=moved?attendanceKey(lesson.grade,lesson.section,subjectId,lesson.date,lesson.period):lesson.id;
+ const collection=db.collection('studentClassAttendance'),source=collection.doc(lesson.id),destination=collection.doc(id);
+ button.disabled=true;
+ try{
+  await db.runTransaction(async transaction=>{
+   const original=await transaction.get(source);
+   if(!original.exists||norm(original.data().teacherEmail)!==account)throw Error('الحصة الأصلية غير متاحة. حدّث الصفحة.');
+   const data=original.data();
+   if(lesson.updatedAt?.isEqual&&!lesson.updatedAt.isEqual(data.updatedAt))throw Error('تغيرت الحصة بعد فتحها. حدّث الصفحة وافتحها مرة أخرى.');
+   if(moved&&(await transaction.get(destination)).exists)throw Error('توجد حصة محفوظة بالفعل لهذه المادة في نفس التاريخ والفصل ورقم الحصة. افتحها للتعديل.');
+   transaction.set(destination,{...data,subjectId,subjectName,entries,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   if(moved)transaction.delete(source);
+  });
+  const updated={...lesson,id,subjectId,subjectName,entries};delete updated.updatedAt;
+  attendanceSessions=attendanceSessions.map(item=>item.id===lesson.id?updated:item);
+  if(currentAttendance===lesson){
+   resetAttendanceEditor();el('attHistoryDate').value=lesson.date;showAttendanceSummary();el('attPastSession').value=id;
+   el('attMsg').textContent='تم حفظ الحصة تحت مادة '+subjectName+'.';
+  }
+  buildStudentReport();
+ }catch(e){if(currentAttendance===lesson){el('attMsg').textContent='تعذر حفظ التعديل: '+e.message;button.disabled=false;}}
+}
 function setAttendanceBulkButtons(enabled){
  ["attAllPresent","attAllAbsent"].forEach(id=>{const btn=el(id);if(btn)btn.disabled=!enabled});
 }
@@ -377,8 +459,14 @@ async function saveComponentScores(){
  }catch(e){if(componentEditor===editor)el('componentMessage').textContent='تعذر حفظ الدرجات. حاول مرة أخرى.';}
  finally{if(componentEditor===editor)el('componentSave').disabled=false;}
 }
-function loadAttendance(){if(role!=="teacher")return;const g=el("attGrade").value,c=el("attSection").value,subjectId=el("attSubject").value,date=el("attDate").value,period=el("attPeriod").value;if(!g||!c||!subjectId||!date||!scope.some(x=>String(x.grade)===g&&String(x.section)===c&&String(x.subjectId)===subjectId)){el("attMsg").textContent="اختر الصف والفصل والمادة والتاريخ أولًا.";return}const id=sessionKey(),previous=attendanceSessions.find(x=>x.id===id);const previousEntries=new Map((previous?.entries||[]).map(x=>[String(x.code),x]));const roster=students.filter(x=>String(x.grade)===g&&String(x.section)===c).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));const opt=[...el("attSubject").options].find(x=>x.value===subjectId);currentAttendance={id,grade:g,section:c,subjectId,subjectName:opt?.text||subjectId,date,period,entries:roster.map(x=>({status:"حاضر",...previousEntries.get(x.code),code:x.code,name:x.name}))};el("attRows").innerHTML=currentAttendance.entries.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td><select class="attStatus" data-index="'+i+'">'+statuses.map(v=>'<option '+(x.status===v?'selected':'')+'>'+v+'</option>').join("")+'</select></td>'+dailyEditor(x)+'</tr>').join("");bindDailyButtons();el('attRows').querySelectorAll('.attStatus').forEach(status=>{showDailyStatus(status);status.addEventListener('change',()=>showDailyStatus(status));});el("attPrintHeading").innerHTML='<table class="attendance-meta-table"><tbody><tr><th>التاريخ</th><td>'+esc(date)+'</td><th>الصف والفصل</th><td>'+esc(g+" / "+c)+'</td></tr><tr><th>اسم المعلم</th><td>'+esc(teacherName)+'</td><th>المادة</th><td>'+esc(currentAttendance.subjectName)+'</td></tr><tr><th>رقم الحصة</th><td>الحصة '+esc(period)+'</td><th>نوع الكشف</th><td>تسجيل الحضور</td></tr></tbody></table>';el("attSave").disabled=!roster.length;setAttendanceBulkButtons(roster.length>0);el("attMsg").textContent=previous?"تم فتح الحضور المحفوظ لهذه الحصة للتعديل.":"جميع الطلاب حاضرون افتراضيًا. عدّل الحالات ثم اضغط حفظ الحضور والغياب."}
-async function saveAttendance(){if(role!=="teacher"||!currentAttendance)return;const a=currentAttendance;if(a.id!==sessionKey()){el("attMsg").textContent="تغير اختيار الحصة، افتح الكشف مرة أخرى قبل الحفظ.";return}const items=[...document.querySelectorAll(".attStatus")];if(items.length!==a.entries.length)return;items.forEach((node,i)=>{
+function loadAttendance(){if(role!=="teacher")return;const g=el("attGrade").value,c=el("attSection").value,subjectId=el("attSubject").value,date=el("attDate").value,period=el("attPeriod").value;if(!g||!c||!subjectId||!date||!scope.some(x=>String(x.grade)===g&&String(x.section)===c&&String(x.subjectId)===subjectId)){el("attMsg").textContent="اختر الصف والفصل والمادة والتاريخ أولًا.";return}const id=sessionKey(),previous=attendanceSessions.find(x=>x.id===id);const previousEntries=new Map((previous?.entries||[]).map(x=>[String(x.code),x]));const roster=students.filter(x=>String(x.grade)===g&&String(x.section)===c).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));const opt=[...el("attSubject").options].find(x=>x.value===subjectId);currentAttendance={id,grade:g,section:c,subjectId,subjectName:opt?.text||subjectId,date,period,entries:roster.map(x=>({status:"حاضر",...previousEntries.get(x.code),code:x.code,name:x.name}))};setPastMode(false);renderAttendanceEditor(currentAttendance);
+ el('attMsg').textContent=previous?'تم فتح الحضور المحفوظ لهذه الحصة للتعديل.':'جميع الطلاب حاضرون افتراضيًا. عدّل الحالات ثم احفظ الحصة.';
+}
+function renderAttendanceEditor(a){
+ const {date,grade:g,section:c,period}=a;
+ el('attRows').innerHTML=a.entries.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td><select class="attStatus" data-index="'+i+'">'+statuses.map(v=>'<option '+(x.status===v?'selected':'')+'>'+v+'</option>').join("")+'</select></td>'+dailyEditor(x)+'</tr>').join("");bindDailyButtons();el('attRows').querySelectorAll('.attStatus').forEach(status=>{showDailyStatus(status);status.addEventListener('change',()=>showDailyStatus(status));});el("attPrintHeading").innerHTML='<table class="attendance-meta-table"><tbody><tr><th>التاريخ</th><td>'+esc(date)+'</td><th>الصف والفصل</th><td>'+esc(g+" / "+c)+'</td></tr><tr><th>اسم المعلم</th><td>'+esc(teacherName)+'</td><th>المادة</th><td>'+esc(currentAttendance.subjectName)+'</td></tr><tr><th>رقم الحصة</th><td>الحصة '+esc(period)+'</td><th>نوع الكشف</th><td>تسجيل الحضور</td></tr></tbody></table>';el("attSave").disabled=!a.entries.length;setAttendanceBulkButtons(a.entries.length>0);
+}
+async function saveAttendance(){if(role!=="teacher"||!currentAttendance||editingPastAttendance)return;const a=currentAttendance;if(a.id!==sessionKey()){el("attMsg").textContent="تغير اختيار الحصة، افتح الكشف مرة أخرى قبل الحفظ.";return}const items=[...document.querySelectorAll(".attStatus")];if(items.length!==a.entries.length)return;items.forEach((node,i)=>{
  const entry=a.entries[i];entry.status=node.value;
  node.closest('tr').querySelectorAll('.attDaily').forEach(button=>{entry[button.dataset.field]=button.dataset.value||null;});
 });el("attSave").disabled=true;try{const doc={...a,teacherEmail:account,teacherName,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};delete doc.id;await db.collection("studentClassAttendance").doc(a.id).set(doc);const i=attendanceSessions.findIndex(x=>x.id===a.id);if(i>=0)attendanceSessions[i]={...a,teacherEmail:account,teacherName};else attendanceSessions.push({...a,teacherEmail:account,teacherName});el("attMsg").textContent="✓ تم حفظ حضور الحصة والمشاركة والواجب";currentAttendance=null;el("attSave").disabled=true;setAttendanceBulkButtons(false);el("attHistoryDate").value=a.date;showAttendanceSummary();buildStudentReport()}catch(e){el("attMsg").textContent="تعذر حفظ الحضور: "+e.message;el("attSave").disabled=false}}
@@ -411,8 +499,12 @@ function printFollowup(){document.body.classList.add("printing-followup");window
 async function init(){try{role=norm(sessionStorage.getItem("currentUserRole")||localStorage.getItem("currentUserRole"));account=norm(sessionStorage.getItem("currentUserEmail")||localStorage.getItem("currentUserEmail")||sessionStorage.getItem("currentUser")||localStorage.getItem("currentUser"));if(!["teacher","supervisor","student_counselor"].includes(role)||!account)throw Error("الحساب غير مصرح له بالدخول");const u=await db.collection("users").doc(account).get();if(!u.exists||norm(u.data().role)!==role)throw Error("تعذر التحقق من الحساب");if(role==="supervisor"&&u.data().permissions?.studentFollowupView!==true)throw Error("لم يمنحك الأدمن صلاحية متابعة الطلاب");teacherName=u.data().name||account;if(role==="supervisor"){const allowed=new Set((u.data().assignedTeacherEmails||[]).map(norm));const legacy=await db.collection("supervisors").doc(account).get();if(legacy.exists)(legacy.data().teachers||[]).forEach(x=>allowed.add(norm(x)));scope=[...allowed].filter(Boolean)}if(role==="teacher"){const t=await db.collection("teachers").doc(account).get();if(!t.exists)throw Error("بيانات المعلم غير موجودة");scope=(t.data().assignments||[]).filter(x=>x.grade&&x.section);el("editor").classList.remove("hidden");el("heading").textContent="متابعة طلاب المعلم";el("back").href="teacher.html"}else if(role==="supervisor"){el("heading").textContent="ملخص متابعة الطلاب للمشرف";el("back").href="supervisor-dashboard.html"}else{el("heading").textContent="متابعة ملاحظات المعلمين — الموجه الطلابي";el("back").href="student-counselor.html"}const [ss,rs,ats,subs]=await Promise.all([db.collection("students").get(),db.collection("studentFollowupEvents").get(),db.collection("studentClassAttendance").get(),db.collection("subjects").get()]);allSubjectNames=Object.fromEntries(subs.docs.map(d=>[d.id,d.data().name||d.id]));students=ss.docs.map(d=>({...d.data(),code:String(d.data().code||d.id)}));records=rs.docs.map(d=>({...d.data(),id:d.id})).filter(x=>role==="teacher"?norm(x.teacherEmail)===account:role==="supervisor"?scope.includes(norm(x.teacherEmail)):true);if(role==="supervisor"){const allowedCodes=new Set(records.map(x=>String(x.studentCode)));students=students.filter(x=>allowedCodes.has(x.code));}attendanceSessions=ats.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.recordType!=="registerScores").filter(x=>role==="teacher"?norm(x.teacherEmail)===account:role==="supervisor"?scope.includes(norm(x.teacherEmail)):true);if(role!=="teacher"){el("attEditor").classList.add("hidden");el("attSubject").parentElement.classList.add("hidden");el("attDate").parentElement.classList.add("hidden");el("attPeriod").parentElement.classList.add("hidden");el("attMsg").textContent="ملخص حضور وغياب الحصص المحفوظة";}else{el("attDate").value=new Date().toLocaleDateString("en-CA")}categories();el("date").value=new Date().toLocaleDateString("en-CA");refresh();refreshAttendanceClasses(false);msg("الملاحظات والحضور قسمان مستقلان؛ اختر صف الحصة من قسم الحضور نفسه.")}catch(e){msg("تعذر تحميل المتابعة: "+e.message);el("editor").classList.add("hidden")}}
 async function save(){const code=el("student").value,st=students.find(x=>x.code===code),g=el("grade").value,s=el("section").value,category=el("category").value;if(role!=="teacher"||!st||!category||!g||!s||!scoped(g,s)||st.grade!==g||st.section!==s)return msg("اختر الصف والفصل والطالب ونوع الملاحظة أولًا.");el("save").disabled=true;try{const data={studentCode:code,studentName:st.name,grade:g,section:s,kind:el("kind").value,category,subjectId:el("noteSubject").value,subjectName:el("noteSubject").selectedOptions[0]?.textContent||"",date:el("date").value||new Date().toLocaleDateString("en-CA"),details:el("details").value.trim(),teacherEmail:account,teacherName,...(!editingId?{createdAt:firebase.firestore.FieldValue.serverTimestamp()}:{})};if(editingId){const old=records.find(x=>x.id===editingId);if(!old||norm(old.teacherEmail)!==account)throw Error("لا تملك تعديل هذه الملاحظة");await db.collection("studentFollowupEvents").doc(editingId).update({...data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});records=records.map(x=>x.id===editingId?{...x,...data}:x);cancelEdit();msg("تم تعديل الملاحظة بنجاح.");}else{const doc=await db.collection("studentFollowupEvents").add(data);records.push({...data,id:doc.id});el("details").value="";msg("تم تسجيل الملاحظة وتحديث تكرارها بنجاح.");}render();}catch(e){msg("تعذر الحفظ: "+e.message)}finally{el("save").disabled=false}}
 el("grade").addEventListener("change",refresh);el("section").addEventListener("change",refresh);el("student").addEventListener("change",render);
+el('attPastDate').addEventListener('change',()=>{if(editingPastAttendance){resetAttendanceEditor();showAttendanceSummary();}else refreshPastSessions();});
+el('attPastSession').addEventListener('change',()=>{if(editingPastAttendance){resetAttendanceEditor();showAttendanceSummary();}});
+el('attPastOpen').addEventListener('click',openPastAttendance);
+el('attPastSave').addEventListener('click',savePastAttendance);
 ['attGrade','attSection','attSubject'].forEach(id=>el(id).addEventListener('change',closeComponentScores));
-el("attGrade").addEventListener("change",attendanceGradeChanged);el("attSection").addEventListener("change",attendanceSectionChanged);["attSubject","attDate","attPeriod"].forEach(id=>el(id).addEventListener("change",()=>{currentAttendance=null;el("attSave").disabled=true;setAttendanceBulkButtons(false);showAttendanceSummary()}));el("kind").addEventListener("change",categories);el("save").addEventListener("click",save);init();
+el("attGrade").addEventListener("change",attendanceGradeChanged);el("attSection").addEventListener("change",attendanceSectionChanged);["attSubject","attDate","attPeriod"].forEach(id=>el(id).addEventListener("change",()=>{setPastMode(false);currentAttendance=null;el("attSave").disabled=true;setAttendanceBulkButtons(false);showAttendanceSummary()}));el("kind").addEventListener("change",categories);el("save").addEventListener("click",save);init();
 </script>
 
 <script src="rased-portal-back.js?v=20261031-universal1"></script>
