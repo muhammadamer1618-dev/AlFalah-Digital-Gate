@@ -36,10 +36,15 @@
     start.setUTCDate(start.getUTCDate()-start.getUTCDay());
     return days.map((_,index)=>new Date(start.getTime()+index*86400000).toISOString().slice(0,10));
   }
-  function weeklyRecords(sessions,dates,scope){
+  function matchingComponentScores(sessions,scope,period,weekNumber){
+    if(!['first','second'].includes(period)||!Number.isInteger(weekNumber)||weekNumber<1||weekNumber>18)return undefined;
+    return sessions.find(session=>session.recordType==='registerScores'&&session.period===period&&session.displayWeek===weekNumber
+      &&norm(session.teacherEmail)===norm(scope.email)&&allowed([session],scope));
+  }
+  function weeklyRecords(sessions,dates,scope,period,weekNumber){
     const records=new Map();
     const scoped=sessions.filter(session=>norm(session.teacherEmail)===norm(scope.email)&&allowed([session],scope));
-    const independent=scoped.find(session=>session.recordType==='registerScores');
+    const independent=dates.length?matchingComponentScores(scoped,scope,period,weekNumber):undefined;
     const ordered=scoped.filter(session=>session.recordType!=='registerScores'&&session.date)
       .sort((a,b)=>a.date.localeCompare(b.date)||Number(a.period)-Number(b.period));
     ordered.filter(session=>dates.includes(session.date)).forEach(session=>{
@@ -63,7 +68,7 @@
         records.set(key,record);
       });
     });
-    const scoreRows=independent?(independent.scores||[]):ordered.flatMap(session=>session.entries||[]);
+    const scoreRows=independent?.scores||[];
     scoreRows.forEach(entry=>{
       const key=str(entry.code);
       if(!key)return;
@@ -131,6 +136,7 @@
     let epoch=0, active=null, context=null, subjects=[], supervisorNames=[], attributionReady=false;
     const drafts=new Map(),unsaved=new Set();
     const week=$('Week'), weekRange=$('WeekRange'), options=$('ScoreOptions');
+    const period=$('Period'), weekNumber=$('WeekNumber');
     const switches=options?[...options.querySelectorAll('input[type="checkbox"]')]:[];
     const weeklySettings=new Map();
     function readSettings(settingsKey){
@@ -183,8 +189,8 @@
       input.maxLength=max;input.setAttribute('aria-label',label);input.autocomplete='off';
       input.addEventListener('input',()=>oninput(input.value));return input;
     }
-    function render(draft,storageKey,records,linked,enabled){
-      if(options)options.disabled=!linked;
+    function render(draft,storageKey,records,linked,enabled,hasComponentScores){
+      if(options)options.disabled=!hasComponentScores;
       switches.forEach((field,index)=>field.checked=enabled[index]);
       const maxTotal=enabledScoreSummary(undefined,undefined,[],enabled).max;
       const edit=(value,label,update,max)=>editable(value,label,next=>{
@@ -298,20 +304,22 @@
         try{draft=unsaved.has(storageKey)?drafts.get(storageKey):readDraft(storageKey); }
         catch(e){draft=drafts.get(storageKey)||newDraft();}
         drafts.set(storageKey,draft);
-        const records=weeklyRecords(attendance||[],dates,{...s,email});
-        const settingsKey=storageKey+':score-options:'+dates[0];
-        const linked=dates.length>0;
-        const enabled=readSettings(settingsKey);
+        const linked=dates.length>0,scoreScope={...s,email};
+        const periodId=period?.value,displayWeek=Number(weekNumber?.value);
+        const hasComponentScores=linked&&!!matchingComponentScores(attendance||[],scoreScope,periodId,displayWeek);
+        const records=weeklyRecords(attendance||[],dates,scoreScope,periodId,displayWeek);
+        const settingsKey=storageKey+':score-options:'+dates[0]+':'+periodId+':'+displayWeek;
+        const enabled=hasComponentScores?readSettings(settingsKey):scoreKeys.map(()=>false);
         draft.students=students;active=draft;
         switches.forEach(field=>field.onchange=()=>{
-          if(active!==draft||!linked||norm(getContext()?.email)!==norm(context.email))return;
+          if(active!==draft||!hasComponentScores||norm(getContext()?.email)!==norm(context.email))return;
           const next=switches.map(control=>control.checked);
           weeklySettings.set(settingsKey,next);
           try{localStorage.setItem(settingsKey,JSON.stringify(next));}
           catch(e){message('تعذر حفظ تفعيل البنود في هذا المتصفح. سيُطبق الاختيار في الصفحة الحالية.');}
-          render(draft,storageKey,records,linked,next);
+          render(draft,storageKey,records,linked,next,hasComponentScores);
         });
-        render(draft,storageKey,records,linked,enabled);
+        render(draft,storageKey,records,linked,enabled,hasComponentScores);
         if(!students.length)message('لا يوجد طلاب في الفصل المختار.');
         else if(attendance===null)message('تعذر تحميل الحضور. يمكنك الطباعة أو الضغط على تحديث للمحاولة مرة أخرى.');
         else if(dates.length&&!records.size)message('لا توجد بيانات متابعة محفوظة للمادة في هذا الأسبوع.');
@@ -340,7 +348,7 @@
     }
     ['Grade','Section','Subject'].forEach(id=>$(id).addEventListener('change',()=>{filters();load();}));
     $('Reload').addEventListener('click',()=>{if(readyAccount)load();else open();});
-    if(week)week.addEventListener('change',load);
+    [week,period,weekNumber].forEach(field=>field?.addEventListener('change',load));
     async function printRegister(blank){
       if(!active||!active.students.length||norm(getContext()?.email)!==norm(context.email)||!allowed(context.assignments,selection())||!attributionReady)return;
       setPrintDisabled(true);
@@ -400,5 +408,5 @@
     if($('PrintBlank'))$('PrintBlank').addEventListener('click',()=>printRegister(true));
     return {open};
   }
-  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,weeklyScore,totalScore,enabledScoreSummary,mount};
+  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,matchingComponentScores,weeklyScore,totalScore,enabledScoreSummary,mount};
 });
