@@ -1332,7 +1332,7 @@ body{
     <button type="button" id="rfPrint" disabled>معاينة وطباعة السجل</button>
   </div>
   <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
-  <p class="rf-note">تُحفظ مدخلاتك أثناء بقاء الصفحة مفتوحة فقط. اطبع السجل قبل مغادرتها. هذا السجل مستقل عن الرصد الرسمي.</p>
+  <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. هذا السجل مستقل عن الرصد الرسمي.</p>
   <div class="rf-scroll"><article id="rfSheet" class="rf-sheet">
     <div class="rf-header"><img class="rf-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم" style="width:39mm;height:21mm"><div class="rf-heading"><div>مدارس الفلاح الأهلية</div><h2>سجل غياب ومتابعة الدرجات</h2><div id="rfMeta" class="rf-meta"></div></div><img src="logo.jpeg" alt="شعار مدارس الفلاح الأهلية" style="width:39mm;height:21mm"></div>
     <p id="rfCount" class="rf-count"></p><table aria-label="سجل غياب ومتابعة الدرجات"><colgroup><col style="width:4%"><col style="width:21%"></colgroup><colgroup span="5" style="width:3%"></colgroup><colgroup span="5" style="width:3%"></colgroup><colgroup span="5" style="width:3%"></colgroup><colgroup span="4" style="width:7.5%"></colgroup><thead id="rfHead"></thead><tbody id="rfRows"></tbody></table>
@@ -5395,7 +5395,7 @@ window.openLabDistribution=function(){if(!currentTeacher||!currentUsername||rase
 </script>
 
 
-<script src="teacher-followup-register.js?v=20261129-7"></script>
+<script src="teacher-followup-register.js?v=20261129-8"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 </script>
