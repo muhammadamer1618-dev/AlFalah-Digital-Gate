@@ -84,6 +84,10 @@
   function totalScore(scores){
     return scores.some(score=>score!==undefined)?Math.round(scores.reduce((total,score)=>total+(score??0),0)*100)/100:undefined;
   }
+  function enabledScoreSummary(participation,homework,scores,enabled){
+    const selected=scoreKeys.map((_,index)=>enabled[index]?scores[index]:undefined);
+    return {selected,max:20+enabled.reduce((sum,on,index)=>sum+(on?componentMax[index]:0),0),total:totalScore([participation,homework,...selected])};
+  }
   function attendanceMarks(sessions,dates,scope){
     return new Map([...weeklyRecords(sessions,dates,scope)].map(([key,record])=>[key,record.marks]));
   }
@@ -119,7 +123,17 @@
     panel.dataset.mounted='true';
     let epoch=0, active=null, context=null, subjects=[], supervisorNames=[], attributionReady=false;
     const drafts=new Map(),unsaved=new Set();
-    const week=$('Week'), weekRange=$('WeekRange');
+    const week=$('Week'), weekRange=$('WeekRange'), options=$('ScoreOptions');
+    const switches=options?[...options.querySelectorAll('input[type="checkbox"]')]:[];
+    const weeklySettings=new Map();
+    function readSettings(settingsKey){
+      if(weeklySettings.has(settingsKey))return weeklySettings.get(settingsKey);
+      try{
+        const value=JSON.parse(localStorage.getItem(settingsKey));
+        if(Array.isArray(value)&&value.length===scoreKeys.length&&value.every(item=>typeof item==='boolean'))return value;
+      }catch(e){/* Use defaults when browser storage is unavailable. */}
+      return scoreKeys.map(()=>true);
+    }
     if(week)week.value=weekDates(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Riyadh'}))[0];
     function selectedWeek(){
       const dates=weekDates(week?.value||'');
@@ -162,7 +176,10 @@
       input.maxLength=max;input.setAttribute('aria-label',label);input.autocomplete='off';
       input.addEventListener('input',()=>oninput(input.value));return input;
     }
-    function render(draft,storageKey,records,linked){
+    function render(draft,storageKey,records,linked,enabled){
+      if(options)options.disabled=!linked;
+      switches.forEach((field,index)=>field.checked=enabled[index]);
+      const maxTotal=enabledScoreSummary(undefined,undefined,[],enabled).max;
       const edit=(value,label,update,max)=>editable(value,label,next=>{
         if(active!==draft||norm(getContext()?.email)!==norm(context.email))return;
         update(draft,next);
@@ -206,7 +223,7 @@
         const th=document.createElement('th');th.rowSpan=2;th.scope='col';th.classList.add('rf-group-start');
         if(linked){
           th.textContent=componentLabels[i];
-          const max=document.createElement('span');max.className='rf-total';max.textContent=componentMax[i];th.append(max);row1.append(th);
+          const max=document.createElement('span');max.className='rf-total';max.textContent=i===scoreKeys.length?maxTotal:enabled[i]?componentMax[i]:'غير مفعّل';th.append(max);row1.append(th);
           continue;
         }
         th.append(edit(draft.labels[i],'عنوان المتابعة '+(i+1),(target,value)=>target.labels[i]=value,60));
@@ -219,8 +236,8 @@
         const values=draft.values[student.id]||[];
         const record=records.get(str(student.code||student.id))||{marks:[],participation:[],homework:[],scores:[]};
         const participationScore=weeklyScore(record.participation),homeworkScore=weeklyScore(record.homework);
-        const finalScore=totalScore([participationScore,homeworkScore,...record.scores]);
-        const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...scoreKeys.map((_,i)=>record.scores[i]),finalScore];
+        const summary=enabledScoreSummary(participationScore,homeworkScore,record.scores,enabled);
+        const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...summary.selected,summary.total];
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
           if(index>=weeklyLabels.length||(index>0&&index%days.length===0))td.classList.add('rf-group-start');
@@ -252,7 +269,7 @@
       setPrintDisabled(!draft.students.length||!attributionReady);
     }
     async function load(){
-      const token=++epoch,s=selection(),dates=selectedWeek();active=null;setPrintDisabled(true);$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';meta();
+      const token=++epoch,s=selection(),dates=selectedWeek();active=null;if(options)options.disabled=true;setPrintDisabled(true);$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';meta();
       if(!allowed(context?.assignments||[],s)){message('اختر الصف والفصل والشعبة والمادة من إسناداتك.');return;}
       message('جارٍ تحميل أسماء الطلاب…');
       try{
@@ -272,7 +289,19 @@
         catch(e){draft=drafts.get(storageKey)||newDraft();}
         drafts.set(storageKey,draft);
         const records=weeklyRecords(attendance||[],dates,{...s,email});
-        draft.students=students;active=draft;render(draft,storageKey,records,dates.length>0);
+        const settingsKey=storageKey+':score-options:'+dates[0];
+        const linked=dates.length>0;
+        const enabled=readSettings(settingsKey);
+        draft.students=students;active=draft;
+        switches.forEach(field=>field.onchange=()=>{
+          if(active!==draft||!linked||norm(getContext()?.email)!==norm(context.email))return;
+          const next=switches.map(control=>control.checked);
+          weeklySettings.set(settingsKey,next);
+          try{localStorage.setItem(settingsKey,JSON.stringify(next));}
+          catch(e){message('تعذر حفظ تفعيل البنود في هذا المتصفح. سيُطبق الاختيار في الصفحة الحالية.');}
+          render(draft,storageKey,records,linked,next);
+        });
+        render(draft,storageKey,records,linked,enabled);
         if(!students.length)message('لا يوجد طلاب في الفصل المختار.');
         else if(attendance===null)message('تعذر تحميل الحضور. يمكنك الطباعة أو الضغط على تحديث للمحاولة مرة أخرى.');
         else if(dates.length&&!records.size)message('لا توجد بيانات متابعة محفوظة للمادة في هذا الأسبوع.');
@@ -360,5 +389,5 @@
     if($('PrintBlank'))$('PrintBlank').addEventListener('click',()=>printRegister(true));
     return {open};
   }
-  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,weeklyScore,totalScore,mount};
+  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,weeklyScore,totalScore,enabledScoreSummary,mount};
 });
