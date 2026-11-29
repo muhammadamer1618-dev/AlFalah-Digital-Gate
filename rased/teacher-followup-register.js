@@ -26,6 +26,9 @@
   const days=['أ','ن','ث','ر','خ'];
   const weeklyGroups=['الغياب','المشاركة','الواجب'];
   const weeklyLabels=weeklyGroups.flatMap(group=>days.map(day=>group+' '+day));
+  const componentLabels=['الأنشطة','التطبيقات','الاختبار','المجموع'];
+  const componentMax=[10,10,20,60];
+  const scoreKeys=['activities','applications','exam'];
 
   function weekDates(selectedDate){
     const start=new Date(selectedDate+'T00:00:00Z');
@@ -33,21 +36,45 @@
     start.setUTCDate(start.getUTCDate()-start.getUTCDay());
     return days.map((_,index)=>new Date(start.getTime()+index*86400000).toISOString().slice(0,10));
   }
-  function attendanceMarks(sessions,dates,scope){
-    const marks=new Map();
-    sessions.forEach(session=>{
+  function weeklyRecords(sessions,dates,scope){
+    const records=new Map();
+    const ordered=sessions.filter(session=>dates.includes(session.date)&&norm(session.teacherEmail)===norm(scope.email)&&allowed([session],scope))
+      .sort((a,b)=>a.date.localeCompare(b.date)||Number(a.period)-Number(b.period));
+    ordered.forEach(session=>{
       const dayIndex=dates.indexOf(session.date);
-      if(dayIndex<0||norm(session.teacherEmail)!==norm(scope.email)||!allowed([session],scope))return;
-      (session.entries||[]).forEach(({code,status})=>{
-        if(status!=='حاضر'&&status!=='غائب')return;
-        const key=str(code);
+      (session.entries||[]).forEach(entry=>{
+        const key=str(entry.code);
         if(!key)return;
-        const row=marks.get(key)||[];
-        if(row[dayIndex]!=='✗')row[dayIndex]=status==='غائب'?'✗':'✓';
-        marks.set(key,row);
+        const record=records.get(key)||{marks:[],participation:[],homework:[],scores:[]};
+        if(record.marks[dayIndex]!=='✗'){
+          if(entry.status==='غائب')record.marks[dayIndex]='✗';
+          else if(entry.status==='حاضر')record.marks[dayIndex]='✓';
+        }
+        if(record.marks[dayIndex]==='✗'){
+          record.participation[dayIndex]='غ';
+          record.homework[dayIndex]='غ';
+        }else{
+          for(const field of ['participation','homework']){
+            if(entry[field]==='yes'||entry[field]==='no')record[field][dayIndex]=entry[field]==='yes'?'✓':'✗';
+          }
+        }
+        scoreKeys.forEach((field,index)=>{
+          const value=entry[field];
+          if(typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=componentMax[index])record.scores[index]=value;
+        });
+        records.set(key,record);
       });
     });
-    return marks;
+    return records;
+  }
+  function weeklyScore(marks){
+    return marks.some(Boolean)?marks.filter(mark=>mark==='✓').length*2:undefined;
+  }
+  function totalScore(scores){
+    return scores.some(score=>score!==undefined)?Math.round(scores.reduce((total,score)=>total+(score??0),0)*100)/100:undefined;
+  }
+  function attendanceMarks(sessions,dates,scope){
+    return new Map([...weeklyRecords(sessions,dates,scope)].map(([key,record])=>[key,record.marks]));
   }
   function newDraft(){
     return {
@@ -124,7 +151,7 @@
       input.maxLength=max;input.setAttribute('aria-label',label);input.autocomplete='off';
       input.addEventListener('input',()=>oninput(input.value));return input;
     }
-    function render(draft,storageKey,marks){
+    function render(draft,storageKey,records,linked){
       const edit=(value,label,update,max)=>editable(value,label,next=>{
         if(active!==draft||norm(getContext()?.email)!==norm(context.email))return;
         update(draft,next);
@@ -147,12 +174,17 @@
         const heading=document.createElement('th');
         heading.colSpan=days.length;heading.scope='colgroup';heading.textContent=group;
         if(index>0)heading.classList.add('rf-group-start');
-        if(index>0){
+        if(index>0&&linked)heading.append(' | من ١٠');
+        if(index>0&&!linked){
           const grade=edit(draft.weeklyGrades[index-1],'الدرجة النهائية — '+group,(target,value)=>target.weeklyGrades[index-1]=value,12);
           grade.style.display='inline-block';grade.style.width='4em';grade.placeholder='—';
           heading.append(' | الدرجة: ',grade);
         }
         row1.append(heading);
+        if(index>0){
+          const points=document.createElement('th');points.rowSpan=2;points.scope='col';points.textContent='الدرجة';
+          row1.append(points);
+        }
         days.forEach((day,dayIndex)=>{
           const th=document.createElement('th');th.scope='col';th.textContent=day;
           if(index>0&&dayIndex===0)th.classList.add('rf-group-start');
@@ -161,6 +193,11 @@
       });
       for(let i=0;i<draft.labels.length;i++){
         const th=document.createElement('th');th.rowSpan=2;th.scope='col';th.classList.add('rf-group-start');
+        if(linked){
+          th.textContent=componentLabels[i];
+          const max=document.createElement('span');max.className='rf-total';max.textContent=componentMax[i];th.append(max);row1.append(th);
+          continue;
+        }
         th.append(edit(draft.labels[i],'عنوان المتابعة '+(i+1),(target,value)=>target.labels[i]=value,60));
         const total=edit(draft.totals[i],'الدرجة النهائية للمتابعة '+(i+1),(target,value)=>target.totals[i]=value,12);total.className='rf-total';total.placeholder='الدرجة';th.append(total);row1.append(th);
       }
@@ -169,22 +206,34 @@
       draft.students.forEach(student=>{
         const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;const serial=document.createElement('td');serial.className='rf-index';serial.textContent=student.serial;tr.append(serial,name);
         const values=draft.values[student.id]||[];
-        const studentMarks=marks.get(str(student.code||student.id))||[];
+        const record=records.get(str(student.code||student.id))||{marks:[],participation:[],homework:[],scores:[]};
+        const participationScore=weeklyScore(record.participation),homeworkScore=weeklyScore(record.homework);
+        const finalScore=totalScore([participationScore,homeworkScore,...record.scores]);
+        const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...scoreKeys.map((_,i)=>record.scores[i]),finalScore];
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
           if(index>=weeklyLabels.length||(index>0&&index%days.length===0))td.classList.add('rf-group-start');
-          const attendance=index<days.length?studentMarks[index]:undefined;
-          const field=edit(attendance??values[index],student.name+' — '+label,(target,value)=>{
+          const imported=linked?sourced[index]:undefined;
+          const managed=linked&&index>=days.length;
+          const field=edit(imported===undefined?(managed?'':values[index]):String(imported),student.name+' — '+label,(target,value)=>{
             const row=target.values[student.id]||(target.values[student.id]=[]);
             row[index]=value;
           },20);
-          if(attendance){
+          if(managed||imported!==undefined){
             field.readOnly=true;
-            field.title='من سجل الحضور والغياب المحفوظ';
+            field.title='من بيانات متابعة الطالب للأسبوع المحدد';
             field.style.fontWeight='bold';
           }
           td.append(field);
           tr.append(td);
+          if(index===2*days.length-1||index===3*days.length-1){
+            const points=document.createElement('td');
+            const score=index===2*days.length-1?participationScore:homeworkScore;
+            const value=document.createElement('input');value.type='text';value.readOnly=true;
+            value.value=linked&&score!==undefined?String(score):'';
+            value.setAttribute('aria-label','درجة '+(index===2*days.length-1?'المشاركة':'الواجب')+' — '+student.name);
+            points.append(value);tr.append(points);
+          }
         });
         $('Rows').append(tr);
       });
@@ -211,12 +260,12 @@
         try{draft=unsaved.has(storageKey)?drafts.get(storageKey):readDraft(storageKey); }
         catch(e){draft=drafts.get(storageKey)||newDraft();}
         drafts.set(storageKey,draft);
-        const marks=attendanceMarks(attendance||[],dates,{...s,email});
-        draft.students=students;active=draft;render(draft,storageKey,marks);
+        const records=weeklyRecords(attendance||[],dates,{...s,email});
+        draft.students=students;active=draft;render(draft,storageKey,records,dates.length>0);
         if(!students.length)message('لا يوجد طلاب في الفصل المختار.');
         else if(attendance===null)message('تعذر تحميل الحضور. يمكنك الطباعة أو الضغط على تحديث للمحاولة مرة أخرى.');
-        else if(dates.length&&!marks.size)message('لا توجد علامات حضور أو غياب محفوظة للمادة في هذا الأسبوع.');
-        else message('تم تحميل السجل. ✓ حاضر، ✗ غائب.');
+        else if(dates.length&&!records.size)message('لا توجد بيانات متابعة محفوظة للمادة في هذا الأسبوع.');
+        else message('تم تحميل بيانات الأسبوع من متابعة الطالب.');
       }catch(e){if(token===epoch)message('تعذر تحميل الطلاب. أعد الاختيار للمحاولة مرة أخرى.');}
     }
     let opening=false,readyAccount='';
@@ -300,5 +349,5 @@
     if($('PrintBlank'))$('PrintBlank').addEventListener('click',()=>printRegister(true));
     return {open};
   }
-  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,mount};
+  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,weeklyScore,totalScore,mount};
 });
