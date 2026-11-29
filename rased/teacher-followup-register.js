@@ -16,10 +16,9 @@
     return [...found.values()];
   }
   function pages(students){
-    const pageCount=Math.ceil(students.length/30),result=[];
-    for(let i=0,start=0;i<pageCount;i++){
-      const size=Math.ceil((students.length-start)/(pageCount-i));
-      result.push(students.slice(start,start+size));start+=size;
+    const studentsPerPage=25, result=[];
+    for(let start=0;start<students.length;start+=studentsPerPage){
+      result.push(students.slice(start,start+studentsPerPage));
     }
     return result;
   }
@@ -118,7 +117,7 @@
     $('Print').addEventListener('click',async()=>{
       if(!active||!active.students.length||!allowed(context.assignments,selection())||!attributionReady)return;
       $('Print').disabled=true;
-      const frame=document.createElement('iframe');frame.title='معاينة طباعة سجل المتابعة';frame.className='rf-print-frame';document.body.append(frame);
+      const frame=document.createElement('iframe');frame.title='معاينة طباعة سجل المتابعة';frame.className='rf-print-frame';frame.style.width='281mm';document.body.append(frame);
       try{
         const doc=frame.contentDocument;doc.documentElement.lang='ar';doc.documentElement.dir='rtl';
         const title=doc.createElement('title');title.textContent='سجل غياب ومتابعة الدرجات';doc.head.append(title);
@@ -126,9 +125,8 @@
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
         const snapshot=doc.importNode($('Sheet'),true);
         snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;span.textContent=input.value;input.replaceWith(span);});
-        const rows=[...snapshot.querySelector('tbody').rows];let groups=pages(rows);
-        function renderPages(){
-        doc.body.replaceChildren();
+        const rows=[...snapshot.querySelector('tbody').rows];
+        const groups=pages(rows);
         groups.forEach((group,index)=>{
           const sheet=snapshot.cloneNode(true);sheet.hidden=false;
           sheet.removeAttribute('id');sheet.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
@@ -137,8 +135,6 @@
           sheet.querySelectorAll('img').forEach(img=>img.src=new URL(img.getAttribute('src'),document.baseURI).href);
           doc.body.append(sheet);
         });
-        }
-        renderPages();
         await cssReady;
         // Apply the same print rules during measurement, inside the isolated frame only.
         const measurementStyle=doc.createElement('style');
@@ -146,20 +142,17 @@
         doc.head.append(measurementStyle);
         await Promise.all([...doc.images].map(img=>img.decode()));
         if(doc.fonts)await doc.fonts.ready;
-        // CSS table heights are minimums: split any page whose real content needs more room.
-        const tableBudget=150*96/25.4;
-        for(let attempt=0;attempt<6;attempt++){
-          const sheets=[...doc.body.children];let changed=false;
-          groups=groups.flatMap((group,index)=>{
-            if(sheets[index].querySelector('table').getBoundingClientRect().height>tableBudget+1&&group.length>1){
-              changed=true;const middle=Math.ceil(group.length/2);return [group.slice(0,middle),group.slice(middle)];
-            }
-            return [group];
-          });
-          if(!changed)break;
-          renderPages();
-        }
-        await Promise.all([...doc.images].map(img=>img.decode()));
+        // Keep each group together. Fit unusually tall content to the table's print area.
+        const tableHeight=150*96/25.4;
+        doc.querySelectorAll('.rf-sheet table').forEach(table=>{
+          const height=table.getBoundingClientRect().height;
+          if(height>tableHeight+1){
+            const scale=tableHeight/height;
+            table.style.zoom=scale;
+            table.style.width=(100/scale)+'%';
+            table.style.height=(150/scale)+'mm';
+          }
+        });
         // No script strings or user HTML enter the print document.
         frame.contentWindow.addEventListener('afterprint',()=>setTimeout(()=>frame.remove(),500),{once:true});
         frame.contentWindow.focus();frame.contentWindow.print();
