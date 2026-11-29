@@ -16,7 +16,7 @@
   }
   if(role==='teacher'){
    if(/تطوير|مهني|ملفات|رفع ملف/.test(t))return 'development';
-   if(/رسايل|رسائل|متابعة الطالب|مستوي|زيارات|تحليل/.test(t))return 'followup';
+   if(target==='followupRegister'||/رسايل|رسائل|متابعة الطالب|مستوي|زيارات|تحليل/.test(t))return 'followup';
    return 'education';
   }
   if(/تحليل|مقارنة|حالة الرصد|اوايل|اوائل|الارشيف|تقرير الطالب/.test(t))return 'reports';
