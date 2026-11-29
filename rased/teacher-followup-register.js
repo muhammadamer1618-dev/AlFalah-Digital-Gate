@@ -22,6 +22,7 @@
     }
     return result;
   }
+  const followupColumnCount=4;
   const days=['أ','ن','ث','ر','خ'];
   const weeklyGroups=['الغياب','المشاركة','الواجب'];
   const weeklyLabels=weeklyGroups.flatMap(group=>days.map(day=>group+' '+day));
@@ -79,7 +80,7 @@
           const th=document.createElement('th');th.scope='col';th.textContent=day;row2.append(th);
         });
       });
-      for(let i=0;i<7;i++){
+      for(let i=0;i<draft.labels.length;i++){
         const th=document.createElement('th');th.rowSpan=2;th.scope='col';
         th.append(editable(draft.labels[i],'عنوان المتابعة '+(i+1),v=>draft.labels[i]=v,60));
         const total=editable(draft.totals[i],'الدرجة النهائية للمتابعة '+(i+1),v=>draft.totals[i]=v,12);total.className='rf-total';total.placeholder='الدرجة';th.append(total);row1.append(th);
@@ -110,7 +111,7 @@
         if(token!==epoch)return;
         const students=roster(snap.docs.map(d=>({...d.data(),id:d.id})),s);
         let draft=drafts.get(key(s));
-        if(!draft){draft={labels:Array.from({length:7},(_,i)=>'متابعة '+(i+1)),totals:Array(7).fill(''),weeklyGrades:['',''],values:{}};drafts.set(key(s),draft);}
+        if(!draft){draft={labels:Array.from({length:followupColumnCount},(_,i)=>'متابعة '+(i+1)),totals:Array(followupColumnCount).fill(''),weeklyGrades:['',''],values:{}};drafts.set(key(s),draft);}
         draft.students=students;active=draft;render(draft);
         message(students.length?'تم تحميل طلاب الفصل. يمكنك تعديل العناوين والدرجات وخانات الغياب.':'لا يوجد طلاب في الفصل المختار.');
       }catch(e){if(token===epoch)message('تعذر تحميل الطلاب. أعد الاختيار للمحاولة مرة أخرى.');}
