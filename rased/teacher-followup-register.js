@@ -70,18 +70,21 @@
       weeklyGroups.forEach((group,index)=>{
         const heading=document.createElement('th');
         heading.colSpan=days.length;heading.scope='colgroup';heading.textContent=group;
+        if(index>0)heading.classList.add('rf-group-start');
         if(index>0){
           const grade=editable(draft.weeklyGrades[index-1],'الدرجة النهائية — '+group,value=>draft.weeklyGrades[index-1]=value,12);
           grade.style.display='inline-block';grade.style.width='4em';grade.placeholder='—';
           heading.append(' | الدرجة: ',grade);
         }
         row1.append(heading);
-        days.forEach(day=>{
-          const th=document.createElement('th');th.scope='col';th.textContent=day;row2.append(th);
+        days.forEach((day,dayIndex)=>{
+          const th=document.createElement('th');th.scope='col';th.textContent=day;
+          if(index>0&&dayIndex===0)th.classList.add('rf-group-start');
+          row2.append(th);
         });
       });
       for(let i=0;i<draft.labels.length;i++){
-        const th=document.createElement('th');th.rowSpan=2;th.scope='col';
+        const th=document.createElement('th');th.rowSpan=2;th.scope='col';th.classList.add('rf-group-start');
         th.append(editable(draft.labels[i],'عنوان المتابعة '+(i+1),v=>draft.labels[i]=v,60));
         const total=editable(draft.totals[i],'الدرجة النهائية للمتابعة '+(i+1),v=>draft.totals[i]=v,12);total.className='rf-total';total.placeholder='الدرجة';th.append(total);row1.append(th);
       }
@@ -92,6 +95,7 @@
         const values=draft.values[student.id]||(draft.values[student.id]=Array(columns.length).fill(''));
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
+          if(index>=weeklyLabels.length||(index>0&&index%days.length===0))td.classList.add('rf-group-start');
           td.append(editable(values[index],student.name+' — '+label,value=>values[index]=value,20));
           tr.append(td);
         });
@@ -159,6 +163,7 @@
         const printLayout=`
           .rf-sheet{padding-inline:2mm}
           .rf-sheet table{border:1px solid #536d62}
+          .rf-sheet table .rf-group-start{border-inline-start:2px solid #263b32}
         `;
         const printStyle=doc.createElement('style');
         printStyle.textContent='@media print{'+printLayout+'}';
