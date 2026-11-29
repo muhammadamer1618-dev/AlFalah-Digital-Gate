@@ -1327,6 +1327,8 @@ body{
     <label>الصف<select id="rfGrade" disabled><option value="">اختر الصف</option></select></label>
     <label>الفصل والشعبة<select id="rfSection" disabled><option value="">اختر الفصل والشعبة</option></select></label>
     <label>المادة<select id="rfSubject" disabled><option value="">اختر المادة</option></select></label>
+    <label>الفترة <select id="rfPeriod"><option value="">اختر الفترة</option><option value="first">الفترة الأولى</option><option value="second">الفترة الثانية</option></select></label>
+    <label>رقم الأسبوع <select id="rfWeekNumber"><option value="">اختر الأسبوع</option></select></label>
     <label>بداية الأسبوع <input type="date" id="rfWeek" aria-describedby="rfWeekRange"><small id="rfWeekRange" style="display:block;margin-top:4px"></small></label>
     <button type="button" id="rfReload">تحديث الطلاب والحضور</button>
     <button type="button" id="rfPrint" disabled>معاينة وطباعة السجل</button>
@@ -1345,8 +1347,9 @@ body{
     <div style="display:flex;align-items:center;justify-content:space-between;gap:3mm">
       <p id="rfCount" class="rf-count"></p>
       <div style="display:flex;gap:6mm;white-space:nowrap;font-size:9pt">
-        <span>الأسبوع (&emsp;&emsp;)</span>
-        <span>التاريخ&emsp;&emsp;/&emsp;&emsp;/&emsp;&emsp;٢٠م</span>
+        <span id="rfSheetPeriod"></span>
+        <span id="rfSheetWeek"></span>
+        <span id="rfSheetDates"></span>
       </div>
     </div>
     <table aria-label="سجل غياب ومتابعة الدرجات"><colgroup><col style="width:4%"><col style="width:21%"></colgroup><colgroup span="5" style="width:2.65%"></colgroup><colgroup span="5" style="width:2.65%"></colgroup><colgroup><col style="width:4%"></colgroup><colgroup span="5" style="width:2.65%"></colgroup><colgroup><col style="width:4%"></colgroup><colgroup span="4" style="width:6.8125%"></colgroup><thead id="rfHead"></thead><tbody id="rfRows"></tbody></table>
@@ -5377,6 +5380,28 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 <script src="teacher-followup-register.js?v=20261129-16"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
+{
+  const weekDate=document.getElementById('rfWeek');
+  const weekNumber=document.getElementById('rfWeekNumber');
+  const period=document.getElementById('rfPeriod');
+  const numberFormat=new Intl.NumberFormat('ar-SA');
+  for(let number=1;number<=18;number++)weekNumber.add(new Option(numberFormat.format(number),String(number)));
+  function updateRegisterHeading(){
+    document.getElementById('rfSheetPeriod').textContent=period.value?period.selectedOptions[0].textContent:'';
+    document.getElementById('rfSheetWeek').textContent=weekNumber.value?'الأسبوع '+numberFormat.format(Number(weekNumber.value)):'';
+    const dates=RasedFollowupRegister.weekDates(weekDate.value);
+    const target=document.getElementById('rfSheetDates');
+    target.replaceChildren();
+    if(dates.length){
+      const start=document.createElement('bdi'),end=document.createElement('bdi');
+      start.dir='ltr';end.dir='ltr';
+      start.textContent=dates[0];end.textContent=dates[dates.length-1];
+      target.append('من ',start,' إلى ',end);
+    }
+  }
+  [weekDate,weekNumber,period].forEach(field=>field.addEventListener('change',updateRegisterHeading));
+  updateRegisterHeading();
+}
 </script>
 
 <!-- alfalah-designer-credit:start -->
