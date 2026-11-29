@@ -38,9 +38,11 @@
   }
   function weeklyRecords(sessions,dates,scope){
     const records=new Map();
-    const ordered=sessions.filter(session=>dates.includes(session.date)&&norm(session.teacherEmail)===norm(scope.email)&&allowed([session],scope))
+    const scoped=sessions.filter(session=>norm(session.teacherEmail)===norm(scope.email)&&allowed([session],scope));
+    const independent=scoped.find(session=>session.recordType==='registerScores');
+    const ordered=scoped.filter(session=>session.recordType!=='registerScores'&&session.date)
       .sort((a,b)=>a.date.localeCompare(b.date)||Number(a.period)-Number(b.period));
-    ordered.forEach(session=>{
+    ordered.filter(session=>dates.includes(session.date)).forEach(session=>{
       const dayIndex=dates.indexOf(session.date);
       (session.entries||[]).forEach(entry=>{
         const key=str(entry.code);
@@ -58,11 +60,20 @@
             if(entry[field]==='yes'||entry[field]==='no')record[field][dayIndex]=entry[field]==='yes'?'✓':'✗';
           }
         }
-        scoreKeys.forEach((field,index)=>{
-          const value=entry[field];
-          if(typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=componentMax[index])record.scores[index]=value;
-        });
         records.set(key,record);
+      });
+    });
+    const scoreRows=independent?(independent.scores||[]):ordered.flatMap(session=>session.entries||[]);
+    scoreRows.forEach(entry=>{
+      const key=str(entry.code);
+      if(!key)return;
+      const record=records.get(key)||{marks:[],participation:[],homework:[],scores:[]};
+      scoreKeys.forEach((field,index)=>{
+        const value=entry[field];
+        if(typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=componentMax[index]){
+          record.scores[index]=value;
+          records.set(key,record);
+        }
       });
     });
     return records;
