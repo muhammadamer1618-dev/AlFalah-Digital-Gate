@@ -9770,8 +9770,8 @@ function setAllSupervisorPermissions(checked){
 document.querySelectorAll(".supervisor-permission-check").forEach(box=>box.checked=!!checked);
 }
 
-async function loadSupervisors(){
-const snap=await db.collection("users").get();
+async function loadSupervisors(sharedUsers){
+const snap=await (sharedUsers||db.collection("users").get());
 supervisors=[];
 snap.forEach(doc=>{
 const data=doc.data()||{};
@@ -9999,9 +9999,9 @@ await loadSupervisors();
    حسابات الموجه الطلابي
 ========================================= */
 
-async function loadStudentCounselors(){
+async function loadStudentCounselors(sharedUsers){
 
-const snap=await db.collection("users").get();
+const snap=await (sharedUsers||db.collection("users").get());
 
 studentCounselors=[];
 
@@ -10165,9 +10165,9 @@ await loadStudentCounselors();
    حسابات رواد النشاط
 ========================================= */
 
-async function loadActivityLeaders(){
+async function loadActivityLeaders(sharedUsers){
 
-const snap=await db.collection("users").get();
+const snap=await (sharedUsers||db.collection("users").get());
 
 activityLeaders=[];
 
@@ -11212,15 +11212,16 @@ buildAllClassGrids();
 
 try{
 
+const sharedUsers=db.collection("users").get();
 await Promise.all([
 
 loadStudents(),
 loadSubjects(),
 loadTeachers(),
 loadTests(),
-loadSupervisors(),
-loadStudentCounselors(),
-loadActivityLeaders()
+loadSupervisors(sharedUsers),
+loadStudentCounselors(sharedUsers),
+loadActivityLeaders(sharedUsers)
 
 ]);
 
