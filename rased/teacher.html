@@ -1175,7 +1175,7 @@ body{
 <link rel="stylesheet" href="rased-workspace.css?v=20261127-1">
 <script defer src="rased-workspace.js?v=20261127-1"></script>
 <script src="rased-logout.js?v=20261127-1"></script>
-<link rel="stylesheet" href="teacher-followup-register.css?v=20261129-2">
+<link rel="stylesheet" href="teacher-followup-register.css?v=20261129-3">
 </head>
 
 <body data-rased-workspace="teacher">
@@ -1333,9 +1333,9 @@ body{
   </div>
   <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
   <p class="rf-note">تُحفظ مدخلاتك أثناء بقاء الصفحة مفتوحة فقط. اطبع السجل قبل مغادرتها. هذا السجل مستقل عن الرصد الرسمي.</p>
-  <div class="rf-scroll"><article id="rfSheet">
+  <div class="rf-scroll"><article id="rfSheet" class="rf-sheet">
     <div class="rf-header"><img src="logo.jpeg" alt="شعار مدارس الفلاح الأهلية"><div class="rf-heading"><div>مدارس الفلاح الأهلية</div><h2>سجل غياب ومتابعة الدرجات</h2><div id="rfMeta" class="rf-meta"></div></div><img class="rf-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم"></div>
-    <p id="rfCount"></p><table aria-label="سجل غياب ومتابعة الدرجات"><colgroup><col style="width:4%"><col style="width:20%"><col span="5" style="width:4%"><col span="7" style="width:8%"></colgroup><thead id="rfHead"></thead><tbody id="rfRows"></tbody></table>
+    <p id="rfCount" class="rf-count"></p><table aria-label="سجل غياب ومتابعة الدرجات"><colgroup><col style="width:4%"><col style="width:24%"><col span="5" style="width:4%"><col span="7" style="width:7.42857%"></colgroup><thead id="rfHead"></thead><tbody id="rfRows"></tbody></table>
     <footer class="rf-footer"><span id="rfTeacher"></span><span id="rfSupervisor"></span></footer><div class="rf-credit">تصميم محمد عامر أحمد</div>
   </article></div>
 </section>
@@ -5395,7 +5395,7 @@ window.openLabDistribution=function(){if(!currentTeacher||!currentUsername||rase
 </script>
 
 
-<script src="teacher-followup-register.js?v=20261129-2"></script>
+<script src="teacher-followup-register.js?v=20261129-3"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 </script>

@@ -15,6 +15,14 @@
     legacy.filter(x=>(x.teachers||[]).some(e=>norm(e)===account)).forEach(x=>{if(!found.has(norm(x.id)))found.set(norm(x.id),str(users.find(u=>norm(u.id)===norm(x.id))?.name)||str(x.name)||str(x.id));});
     return [...found.values()];
   }
+  function pages(students){
+    const pageCount=Math.ceil(students.length/30),result=[];
+    for(let i=0,start=0;i<pageCount;i++){
+      const size=Math.ceil((students.length-start)/(pageCount-i));
+      result.push(students.slice(start,start+size));start+=size;
+    }
+    return result;
+  }
   function mount({db,getContext}){
     const $=id=>document.getElementById('rf'+id), panel=$('Panel');
     if(!panel||panel.dataset.mounted)return;
@@ -114,15 +122,44 @@
       try{
         const doc=frame.contentDocument;doc.documentElement.lang='ar';doc.documentElement.dir='rtl';
         const title=doc.createElement('title');title.textContent='سجل غياب ومتابعة الدرجات';doc.head.append(title);
-        const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-2',document.baseURI).href;
+        const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-3',document.baseURI).href;
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
-        const sheet=doc.importNode($('Sheet'),true);sheet.hidden=false;
-        sheet.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;span.textContent=input.value;input.replaceWith(span);});
-        sheet.querySelectorAll('img').forEach(img=>img.src=new URL(img.getAttribute('src'),document.baseURI).href);
-        doc.body.append(sheet);
+        const snapshot=doc.importNode($('Sheet'),true);
+        snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;span.textContent=input.value;input.replaceWith(span);});
+        const rows=[...snapshot.querySelector('tbody').rows];let groups=pages(rows);
+        function renderPages(){
+        doc.body.replaceChildren();
+        groups.forEach((group,index)=>{
+          const sheet=snapshot.cloneNode(true);sheet.hidden=false;
+          sheet.removeAttribute('id');sheet.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+          sheet.querySelector('tbody').replaceChildren(...group.map(row=>row.cloneNode(true)));
+          sheet.querySelector('.rf-count').textContent='عدد الطلاب: '+rows.length+' | الصفحة '+(index+1)+' من '+groups.length;
+          sheet.querySelectorAll('img').forEach(img=>img.src=new URL(img.getAttribute('src'),document.baseURI).href);
+          doc.body.append(sheet);
+        });
+        }
+        renderPages();
         await cssReady;
-        await Promise.all([...sheet.querySelectorAll('img')].map(img=>img.decode()));
+        // Apply the same print rules during measurement, inside the isolated frame only.
+        const measurementStyle=doc.createElement('style');
+        measurementStyle.textContent=[...css.sheet.cssRules].filter(rule=>rule.media?.mediaText==='print').map(rule=>[...rule.cssRules].map(x=>x.cssText).join('\n')).join('\n');
+        doc.head.append(measurementStyle);
+        await Promise.all([...doc.images].map(img=>img.decode()));
         if(doc.fonts)await doc.fonts.ready;
+        // CSS table heights are minimums: split any page whose real content needs more room.
+        const tableBudget=150*96/25.4;
+        for(let attempt=0;attempt<6;attempt++){
+          const sheets=[...doc.body.children];let changed=false;
+          groups=groups.flatMap((group,index)=>{
+            if(sheets[index].querySelector('table').getBoundingClientRect().height>tableBudget+1&&group.length>1){
+              changed=true;const middle=Math.ceil(group.length/2);return [group.slice(0,middle),group.slice(middle)];
+            }
+            return [group];
+          });
+          if(!changed)break;
+          renderPages();
+        }
+        await Promise.all([...doc.images].map(img=>img.decode()));
         // No script strings or user HTML enter the print document.
         frame.contentWindow.addEventListener('afterprint',()=>setTimeout(()=>frame.remove(),500),{once:true});
         frame.contentWindow.focus();frame.contentWindow.print();
@@ -131,5 +168,5 @@
     });
     return {open};
   }
-  return {allowed,roster,supervisors,text,mount};
+  return {allowed,roster,supervisors,text,pages,mount};
 });

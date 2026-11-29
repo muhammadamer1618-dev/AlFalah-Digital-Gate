@@ -24,3 +24,9 @@ assert.equal(contextAdapter(),null,'opening before teacher load must not cache i
 sandbox.currentTeacher={name:'المعلم'};sandbox.assignments=assignments;
 assert.equal(contextAdapter().assignments,assignments);
 assert.deepEqual(R.roster([{id:'z',name:'زيد',grade:5,section:'أ'},{id:'a',name:'أحمد',grade:5,section:'أ'}],{grade:5,section:'أ'}).map(x=>[x.id,x.serial]),[['a',1],['z',2]],'serial numbers must follow displayed Arabic roster order');
+assert.equal(typeof R.pages,'function','print layout must adapt page count to roster size');
+for(const [count,expected] of [[0,[]],[20,[20]],[26,[26]],[30,[30]],[31,[16,15]],[65,[22,22,21]]]){
+ const students=Array.from({length:count},(_,i)=>({serial:i+1})),pages=R.pages(students);
+ assert.deepEqual(pages.map(p=>p.length),expected);
+ assert.deepEqual(pages.flat(),students,'pagination must preserve all students and serial order');
+}
