@@ -1332,6 +1332,12 @@ body{
     <button type="button" id="rfPrint" disabled>معاينة وطباعة السجل</button>
     <button type="button" id="rfPrintBlank" disabled>طباعة سجل مفرغ</button>
   </div>
+  <fieldset id="rfScoreOptions" disabled style="border:1px solid #b6c9c0;border-radius:7px;padding:8px 12px;margin:0 0 10px">
+    <legend>البنود المحتسبة في الأسبوع</legend>
+    <label style="margin-inline-end:1em"><input type="checkbox" checked> الأنشطة (١٠)</label>
+    <label style="margin-inline-end:1em"><input type="checkbox" checked> التطبيقات (١٠)</label>
+    <label><input type="checkbox" checked> الاختبار (٢٠)</label>
+  </fieldset>
   <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
   <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. تُسحب المشاركة والواجب والحضور للأسبوع المحدد، ودرجات الأنشطة والتطبيقات والاختبار من الرصد المستقل للمادة. في المشاركة والواجب: ✓ درجتان، ✗ لم يشارك أو لم يسلّم، غ غائب. السجل المفرغ يطبع الأسماء والخانات فارغة.</p>
   <div class="rf-scroll"><article id="rfSheet" class="rf-sheet">
@@ -5368,7 +5374,7 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 
 <script>window.RasedWorkspaceInfo=function(){const list=typeof assignments!=="undefined"?assignments:[];return {name:typeof currentTeacher!=="undefined"?currentTeacher?.name:"",metrics:[{label:"المواد المسندة",value:new Set(list.map(a=>String(a.subjectId))).size},{label:"الفصول المسندة",value:new Set(list.map(a=>String(a.grade)+"|"+String(a.section))).size},{label:"الإسنادات التدريسية",value:list.length}]};};</script>
 
-<script src="teacher-followup-register.js?v=20261129-13"></script>
+<script src="teacher-followup-register.js?v=20261129-14"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 </script>
