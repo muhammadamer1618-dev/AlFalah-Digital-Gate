@@ -57,7 +57,7 @@
     const $=id=>document.getElementById('rf'+id), panel=$('Panel');
     if(!panel||panel.dataset.mounted)return;
     panel.dataset.mounted='true';
-    let epoch=0, active=null, context=null, subjects=[], attributionReady=false;
+    let epoch=0, active=null, context=null, subjects=[], supervisorNames=[], attributionReady=false;
     const drafts=new Map(),unsaved=new Set();
     const selection=()=>({grade:$('Grade').value,section:$('Section').value,subjectId:$('Subject').value});
     const key=s=>'rased:teacher-followup:v1:'+JSON.stringify([norm(context.email),s.grade,s.section,s.subjectId]);
@@ -80,6 +80,9 @@
     function meta(){
       const s=selection();
       $('Meta').textContent='الصف: '+(s.grade||'—')+'  |  الفصل والشعبة: '+(s.section||'—')+'  |  المادة: '+($('Subject').selectedOptions[0]?.textContent||'—');
+      const teacher=$('Teacher'), supervisor=$('Supervisor');
+      if(teacher)teacher.textContent=context?.name||'—';
+      if(supervisor)supervisor.textContent=supervisorNames.join('، ')||'غير مسند في النظام';
     }
     function editable(value,label,oninput,max=100){
       const input=document.createElement('input'); input.type='text';input.value=value||'';
@@ -171,9 +174,14 @@
       if(opening)return;
       if(readyAccount===next.email){meta();return;}
       ++epoch;active=null;$('Print').disabled=true;$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';
-      opening=true;context=next;attributionReady=false;message('جارٍ تحميل الإسنادات…');
+      opening=true;context=next;attributionReady=false;message('جارٍ تحميل الإسنادات والمشرف المسؤول…');
       try{
-        const sub=await db.collection('subjects').get();
+        const [sub,users,legacy]=await Promise.all([
+          db.collection('subjects').get(),
+          db.collection('users').where('role','==','supervisor').get(),
+          db.collection('supervisors').get()
+        ]);
+        supervisorNames=supervisors(context.email,users.docs.map(d=>({...d.data(),id:d.id})),legacy.docs.map(d=>({...d.data(),id:d.id})));
         subjects=sub.docs.map(d=>({...d.data(),id:d.id}));
         attributionReady=true;readyAccount=next.email;filters();meta();message('اختر الصف ثم الفصل والشعبة ثم المادة.');
       }catch(e){message('تعذر تحميل بيانات الخدمة. أغلقها وافتحها لإعادة المحاولة.');}
