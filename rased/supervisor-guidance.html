@@ -153,17 +153,21 @@ async function manualRefresh(){
   await load();
 }
 
+let realtimeGuidanceReady=false;
 function listenRealtime(){
   const state=el("syncState");
 
   try{
     return db.collection("guidanceIncidents").onSnapshot(
+      {includeMetadataChanges:true},
       snap=>{
+        realtimeGuidanceReady=!snap.metadata.fromCache;
         applyRows(snap.docs);
         state.className="sync-ok";
         state.textContent=`✅ متابعة لحظية — ${rows.length} حالة مسجلة`;
       },
       err=>{
+        realtimeGuidanceReady=false;
         console.error("GUIDANCE REALTIME ERROR",err);
         if(rows.length){
           state.className="sync-ok";
@@ -234,14 +238,16 @@ async function start(){
   // realtime يبدأ بعد القراءة الأولى، لكنه ليس شرطًا لظهور البيانات.
   stopRealtime=listenRealtime();
 
-  // احتياطي كل 20 ثانية، بدون تعطيل الواجهة.
+  // Read periodically only when no current server snapshot is available.
   fallbackPoll=setInterval(async()=>{
+    if(realtimeGuidanceReady)return;
     try{
       const snap=await withTimeout(
         db.collection("guidanceIncidents").get(),
         8000,
         "مهلة التحديث التلقائي"
       );
+      if(realtimeGuidanceReady)return;
       applyRows(snap.docs);
 
       const s=el("syncState");
