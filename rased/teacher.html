@@ -1327,11 +1327,13 @@ body{
     <label>الصف<select id="rfGrade" disabled><option value="">اختر الصف</option></select></label>
     <label>الفصل والشعبة<select id="rfSection" disabled><option value="">اختر الفصل والشعبة</option></select></label>
     <label>المادة<select id="rfSubject" disabled><option value="">اختر المادة</option></select></label>
-    <button type="button" id="rfReload">تحديث الطلاب</button>
+    <label>بداية الأسبوع <input type="date" id="rfWeek" aria-describedby="rfWeekRange"><small id="rfWeekRange" style="display:block;margin-top:4px"></small></label>
+    <button type="button" id="rfReload">تحديث الطلاب والحضور</button>
     <button type="button" id="rfPrint" disabled>معاينة وطباعة السجل</button>
+    <button type="button" id="rfPrintBlank" disabled>طباعة سجل مفرغ</button>
   </div>
   <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
-  <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. هذا السجل مستقل عن الرصد الرسمي.</p>
+  <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. يظهر الحضور المحفوظ للمادة المختارة من الأحد إلى الخميس. ✓ حاضر، ✗ غائب. السجل المفرغ يطبع الأسماء وخانات الطلاب فارغة.</p>
   <div class="rf-scroll"><article id="rfSheet" class="rf-sheet">
     <div class="rf-header"><img class="rf-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم" style="width:39mm;height:21mm"><div class="rf-heading"><div>مدارس الفلاح الأهلية</div><h2>سجل غياب ومتابعة الدرجات</h2><div id="rfMeta" class="rf-meta"></div></div><img src="logo.jpeg" alt="شعار مدارس الفلاح الأهلية" style="width:39mm;height:21mm"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:3mm">
@@ -5366,7 +5368,7 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 
 <script>window.RasedWorkspaceInfo=function(){const list=typeof assignments!=="undefined"?assignments:[];return {name:typeof currentTeacher!=="undefined"?currentTeacher?.name:"",metrics:[{label:"المواد المسندة",value:new Set(list.map(a=>String(a.subjectId))).size},{label:"الفصول المسندة",value:new Set(list.map(a=>String(a.grade)+"|"+String(a.section))).size},{label:"الإسنادات التدريسية",value:list.length}]};};</script>
 
-<script src="teacher-followup-register.js?v=20261129-10"></script>
+<script src="teacher-followup-register.js?v=20261129-11"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 </script>
