@@ -8,7 +8,7 @@
   const str=v=>String(v??'').trim(), norm=v=>str(v).toLowerCase();
   const text=v=>str(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const allowed=(assignments,s)=>assignments.some(a=>['grade','section','subjectId'].every(k=>str(a[k])===str(s[k])));
-  const roster=(students,s)=>students.filter(x=>str(x.grade)===str(s.grade)&&str(x.section)===str(s.section)).sort((a,b)=>str(a.name).localeCompare(str(b.name),'ar'));
+  const roster=(students,s)=>students.filter(x=>str(x.grade)===str(s.grade)&&str(x.section)===str(s.section)).sort((a,b)=>str(a.name).localeCompare(str(b.name),'ar')).map((student,index)=>({...student,serial:index+1}));
   function supervisors(email,users,legacy){
     const found=new Map(), account=norm(email);
     users.filter(x=>norm(x.role)==='supervisor'&&(x.assignedTeacherEmails||[]).some(e=>norm(e)===account)).forEach(x=>found.set(norm(x.id),str(x.name)||str(x.id)));
@@ -53,6 +53,7 @@
     function render(draft){
       $('Head').replaceChildren();$('Rows').replaceChildren();
       const row1=document.createElement('tr'), row2=document.createElement('tr');
+      const serial=document.createElement('th');serial.rowSpan=2;serial.className='rf-index';serial.scope='col';serial.textContent='م';row1.append(serial);
       const name=document.createElement('th');name.rowSpan=2;name.className='rf-name';name.scope='col';name.textContent='اسم الطالب';row1.append(name);
       const absence=document.createElement('th');absence.colSpan=5;absence.scope='colgroup';absence.textContent='الغياب';row1.append(absence);
       for(let i=0;i<7;i++){
@@ -63,7 +64,7 @@
       ['أ','ن','ث','ر','خ'].forEach(day=>{const th=document.createElement('th');th.scope='col';th.textContent=day;row2.append(th);});
       $('Head').append(row1,row2);
       draft.students.forEach(student=>{
-        const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;tr.append(name);
+        const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;const serial=document.createElement('td');serial.className='rf-index';serial.textContent=student.serial;tr.append(serial,name);
         const values=draft.values[student.id]||(draft.values[student.id]=Array(12).fill(''));
         for(let i=0;i<12;i++){
           const td=document.createElement('td');td.append(editable(values[i],student.name+' — '+(i<5?'غياب '+['أ','ن','ث','ر','خ'][i]:'متابعة '+(i-4)),v=>values[i]=v,20));tr.append(td);
@@ -113,7 +114,7 @@
       try{
         const doc=frame.contentDocument;doc.documentElement.lang='ar';doc.documentElement.dir='rtl';
         const title=doc.createElement('title');title.textContent='سجل غياب ومتابعة الدرجات';doc.head.append(title);
-        const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-1',document.baseURI).href;
+        const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-2',document.baseURI).href;
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
         const sheet=doc.importNode($('Sheet'),true);sheet.hidden=false;
         sheet.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;span.textContent=input.value;input.replaceWith(span);});

@@ -23,3 +23,4 @@ vm.runInNewContext(boot,sandbox);
 assert.equal(contextAdapter(),null,'opening before teacher load must not cache incomplete assignments');
 sandbox.currentTeacher={name:'المعلم'};sandbox.assignments=assignments;
 assert.equal(contextAdapter().assignments,assignments);
+assert.deepEqual(R.roster([{id:'z',name:'زيد',grade:5,section:'أ'},{id:'a',name:'أحمد',grade:5,section:'أ'}],{grade:5,section:'أ'}).map(x=>[x.id,x.serial]),[['a',1],['z',2]],'serial numbers must follow displayed Arabic roster order');
