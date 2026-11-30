@@ -73,6 +73,8 @@
       const key=str(entry.code);
       if(!key)return;
       const record=records.get(key)||{marks:[],participation:[],homework:[],scores:[]};
+      record.examDisplay=examResultDisplay(entry);
+      if(record.examDisplay!==undefined)records.set(key,record);
       scoreKeys.forEach((field,index)=>{
         const value=entry[field];
         if(typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=componentMax[index]){
@@ -82,6 +84,16 @@
       });
     });
     return records;
+  }
+  function examResultDisplay(row){
+    const status=str(row?.examStatus);
+    if(status==='absent'||status==='غائب')return 'غ';
+    if(status==='excused')return 'بعذر';
+    if(status==='exempt')return 'معفى';
+    if(status==='pending')return 'قيد الرصد';
+    if(status)return status;
+    if(typeof row?.examRaw==='number'&&Number.isFinite(row.examRaw))return row.examRaw;
+    return undefined;
   }
   function weeklyScore(marks){
     return marks.some(Boolean)?marks.filter(mark=>mark==='✓').length*2:undefined;
@@ -257,7 +269,7 @@
         const record=records.get(str(student.code||student.id))||{marks:[],participation:[],homework:[],scores:[]};
         const participationScore=weeklyScore(record.participation),homeworkScore=totalScore([weeklyHomeworkScore(record.homework)]);
         const summary=enabledScoreSummary(participationScore,homeworkScore,record.scores,enabled);
-        const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...summary.selected,summary.total];
+        const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...summary.selected.slice(0,2),enabled[2]?(record.examDisplay??summary.selected[2]):undefined,summary.total];
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
           const componentIndex=index-weeklyLabels.length;
@@ -414,5 +426,5 @@
     if($('PrintBlank'))$('PrintBlank').addEventListener('click',()=>printRegister(true));
     return {open};
   }
-  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,matchingComponentScores,weeklyScore,weeklyHomeworkScore,totalScore,enabledScoreSummary,mount};
+  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,matchingComponentScores,examResultDisplay,weeklyScore,weeklyHomeworkScore,totalScore,enabledScoreSummary,mount};
 });
