@@ -44,17 +44,27 @@ const weeklyAuth=getAuth(weeklyApp);
 
 const $=id=>document.getElementById(id);
 
+function tryLocalSessionWrite(key,value){
+  try{localStorage.setItem(key,value);return true}
+  catch{
+    try{localStorage.removeItem(key)}catch{}
+    return false;
+  }
+}
 function readSession(){
   try{
-    const s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+    const storage=sessionStorage.getItem(SESSION_KEY)!==null?sessionStorage:localStorage;
+    const s=JSON.parse(storage.getItem(SESSION_KEY)||"null");
     if(!s||!s.username||!s.expiresAt)return null;
-    if(Number(s.expiresAt)<=Date.now()){localStorage.removeItem(SESSION_KEY);return null}
+    if(Number(s.expiresAt)<=Date.now()){storage.removeItem(SESSION_KEY);return null}
     return s;
   }catch{return null}
 }
 function saveSession(s){
   s.expiresAt=Date.now()+TTL;
-  localStorage.setItem(SESSION_KEY,JSON.stringify(s));
+  const value=JSON.stringify(s);
+  if(tryLocalSessionWrite(SESSION_KEY,value))sessionStorage.removeItem(SESSION_KEY);
+  else sessionStorage.setItem(SESSION_KEY,value);
   return s;
 }
 function clearRasedSession(){
@@ -65,7 +75,7 @@ function clearRasedSession(){
 }
 function setRased(k,v){
   if(v===undefined||v===null||v===""){localStorage.removeItem(k);sessionStorage.removeItem(k);return}
-  localStorage.setItem(k,String(v));sessionStorage.setItem(k,String(v));
+  sessionStorage.setItem(k,String(v));tryLocalSessionWrite(k,String(v));
 }
 function seedRasedSession(s){
   clearRasedSession();
@@ -192,7 +202,7 @@ async function linkTeacherVisits(s){
     });
 
     sessionStorage.setItem("currentTeacher",value);
-    localStorage.setItem("currentTeacher",value);
+    tryLocalSessionWrite("currentTeacher",value);
     s.followupReady=true;
     s.followupRole="teacher";
     return true;
@@ -259,7 +269,7 @@ async function linkSupervisorVisits(s){
     });
 
     sessionStorage.setItem("currentSupervisor",value);
-    localStorage.setItem("currentSupervisor",value);
+    tryLocalSessionWrite("currentSupervisor",value);
     s.followupReady=true;
     s.followupRole=data.role||"supervisor";
     return true;
@@ -423,6 +433,7 @@ function showAccountChip(s){
   document.body.appendChild(chip);
 }
 async function logoutUnified(){
+  sessionStorage.removeItem(SESSION_KEY);
   localStorage.removeItem(SESSION_KEY);
   clearRasedSession();
   ["weeklyPlanUserName","weeklyPlanUserRole","weeklyPlanUserId","currentTeacher","currentSupervisor"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)});
