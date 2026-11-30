@@ -229,10 +229,22 @@ function rasedAuthGet(key){
   return sessionStorage.getItem(key);
 }
 
+function persistSupervisorSession(key,value){
+  try{window.localStorage.setItem(key,value)}catch{
+    try{window.localStorage.removeItem(key)}catch{}
+  }
+}
+function readSupervisorGateSession(){
+  try{
+    const key="alfalah.gate.session.v1";
+    const gate=JSON.parse(sessionStorage.getItem(key)??localStorage.getItem(key)??"null");
+    return Number(gate?.expiresAt)>Date.now()?gate:null;
+  }catch{return null}
+}
 function rasedAuthSet(key,value){
   sessionStorage.setItem("rasedTabAuthReady","1");
   sessionStorage.setItem(key,String(value));
-  if(sessionStorage.getItem("rasedExecutiveReadOnly")!=="1")window.localStorage.setItem(key,String(value));
+  if(sessionStorage.getItem("rasedExecutiveReadOnly")!=="1")persistSupervisorSession(key,String(value));
 }
 
 function rasedSyncThisTabToLegacy(){
@@ -242,7 +254,7 @@ function rasedSyncThisTabToLegacy(){
   RASED_TAB_AUTH_KEYS_V2.forEach(key=>{
     const value=sessionStorage.getItem(key);
     if(value!==null){
-      window.localStorage.setItem(key,value);
+      persistSupervisorSession(key,value);
     }
   });
 }
@@ -275,7 +287,7 @@ function hydrateAlfalahGateSession(){
     && sessionStorage.getItem("currentUserRole")
     && (sessionStorage.getItem("currentUserEmail")||sessionStorage.getItem("currentUser")))return;
  try{
-  const gate=JSON.parse(localStorage.getItem("alfalah.gate.session.v1")||"null");
+  const gate=readSupervisorGateSession();
   const gateRole=gate?.rasedRole||gate?.sourceRole||(gate?.type==="supervision"?"supervisor":"");
   if(gate&&gate.username&&String(gateRole).toLowerCase()==="supervisor"){
    sessionStorage.setItem("rasedTabAuthReady","1");
@@ -333,7 +345,7 @@ async function verifyAccount(){
   u=String(sessionStorage.getItem("rasedExecutiveTarget")||"").trim().toLowerCase();
   if(!u)throw Error("لم يتم تحديد حساب المشرف.");
  }else{
-  let gateSession=null;try{gateSession=JSON.parse(localStorage.getItem("alfalah.gate.session.v1")||"null")}catch(e){}
+  const gateSession=readSupervisorGateSession();
   u=(actorId||gateSession?.username||"").trim().toLowerCase();
   if(u){rasedAuthSet("currentUserEmail",u);rasedAuthSet("currentUser",u);if(gateSession?.name&&!rasedAuthGet("currentUserName"))rasedAuthSet("currentUserName",gateSession.name);}
  }
@@ -725,7 +737,7 @@ async function ensureVisitSupervisorSession(){
     };
 
     const value=JSON.stringify(session);
-    if(!executiveMode)localStorage.setItem("currentSupervisor",value);
+    if(!executiveMode)persistSupervisorSession("currentSupervisor",value);
     sessionStorage.setItem("currentSupervisor",value);
     return session;
 
