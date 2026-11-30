@@ -118,6 +118,19 @@
   function attendanceMarks(sessions,dates,scope){
     return new Map([...weeklyRecords(sessions,dates,scope)].map(([key,record])=>[key,record.marks]));
   }
+  function useBlankWeeklyHomeworkColumn(sheet){
+    const table=sheet.querySelector('table');
+    const groups=table.querySelectorAll(':scope > colgroup');
+    const homeworkDays=groups[groups.length-3];
+    const homeworkScore=groups[groups.length-2].querySelector('col');
+    const width=parseFloat(homeworkDays.style.width)*homeworkDays.span+parseFloat(homeworkScore.style.width);
+    homeworkScore.style.width=width+'%';
+    homeworkDays.remove();
+    const heading=table.querySelector('[data-rf-homework-heading]');
+    heading.colSpan=1;heading.rowSpan=2;heading.scope='col';
+    table.querySelectorAll('[data-rf-homework-day], [data-rf-homework-score-heading]').forEach(cell=>cell.remove());
+    table.querySelectorAll('[data-rf-homework-score]').forEach(cell=>cell.classList.add('rf-group-start'));
+  }
   function omitInactivePrintColumns(sheet){
     const omitted=sheet.querySelectorAll('thead [data-rf-print-excluded]').length;
     if(!omitted)return;
@@ -237,6 +250,7 @@
         const heading=document.createElement('th');
         heading.colSpan=days.length;heading.scope='colgroup';heading.textContent=group;
         if(index>0)heading.classList.add('rf-group-start');
+        if(index===2)heading.dataset.rfHomeworkHeading='';
         if(index>0&&linked)heading.append(' | من ١٠');
         if(index>0&&!linked){
           const grade=edit(draft.weeklyGrades[index-1],'الدرجة النهائية — '+group,(target,value)=>target.weeklyGrades[index-1]=value,12);
@@ -246,11 +260,13 @@
         row1.append(heading);
         if(index>0){
           const points=document.createElement('th');points.rowSpan=2;points.scope='col';points.textContent='الدرجة';
+          if(index===2)points.dataset.rfHomeworkScoreHeading='';
           row1.append(points);
         }
         days.forEach((day,dayIndex)=>{
           const th=document.createElement('th');th.scope='col';th.textContent=day;
           if(index>0&&dayIndex===0)th.classList.add('rf-group-start');
+          if(index===2)th.dataset.rfHomeworkDay='';
           row2.append(th);
         });
       });
@@ -277,6 +293,7 @@
         columns.forEach((label,index)=>{
           const td=document.createElement('td');
           const componentIndex=index-weeklyLabels.length;
+          if(index>=2*days.length&&index<3*days.length)td.dataset.rfHomeworkDay='';
           if(linked&&componentIndex>=0&&componentIndex<scoreKeys.length&&!enabled[componentIndex])td.dataset.rfPrintExcluded='';
           if(index>=weeklyLabels.length||(index>0&&index%days.length===0))td.classList.add('rf-group-start');
           const imported=linked?sourced[index]:undefined;
@@ -294,6 +311,7 @@
           tr.append(td);
           if(index===2*days.length-1||index===3*days.length-1){
             const points=document.createElement('td');
+            if(index===3*days.length-1)points.dataset.rfHomeworkScore='';
             const score=index===2*days.length-1?participationScore:homeworkScore;
             const value=document.createElement('input');value.type='text';value.readOnly=true;
             value.value=linked&&score!==undefined?String(score):'';
@@ -382,7 +400,10 @@
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
         const snapshot=doc.importNode($('Sheet'),true);
         omitInactivePrintColumns(snapshot);
-        if(blank)snapshot.querySelectorAll('tbody input').forEach(input=>input.value='');
+        if(blank){
+          useBlankWeeklyHomeworkColumn(snapshot);
+          snapshot.querySelectorAll('tbody input').forEach(input=>input.value='');
+        }
         snapshot.querySelectorAll('input').forEach(input=>{const span=doc.createElement('span');span.className=input.className;if(input.readOnly)span.style.fontWeight='bold';span.textContent=input.value||(input.placeholder==='—'?'—':'');input.replaceWith(span);});
         const rows=[...snapshot.querySelector('tbody').rows];
         const groups=pages(rows);
