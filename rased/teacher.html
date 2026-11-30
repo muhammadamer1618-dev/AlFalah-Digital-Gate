@@ -5435,7 +5435,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
 .rf-period-summary{border:1px solid #b6c9c0;border-radius:8px;padding:10px 12px;margin-block:8px}
 .rf-period-summary summary{cursor:pointer;font-weight:700}
 .rf-period-summary form{margin-block-start:10px}
-.rf-period-summary table{width:100%;min-width:630px;border-collapse:collapse;text-align:center}
+.rf-period-summary table{width:100%;min-width:860px;border-collapse:collapse;text-align:center}
 .rf-period-summary :is(th,td){padding:8px;border:1px solid #b6c9c0}
 .rf-period-summary thead th{background:#e8f1ed}
 .rf-period-summary tbody th{text-align:start}
@@ -5446,7 +5446,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
   const register = RasedFollowupRegister;
   const fields = ['grade', 'section', 'subjectId'];
   const selectors = ['rfGrade', 'rfSection', 'rfSubject'].map(id => document.getElementById(id));
-  const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار / ٢٠', 'الدرجة النهائية / ٦٠'];
+  const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار / ٢٠', 'الدرجة النهائية / ٦٠', 'أيام الغياب', 'أيام عدم المشاركة', 'أيام عدم حل الواجب'];
   const number = new Intl.NumberFormat('ar-SA', {maximumFractionDigits: 0});
   const currentEmail = () => String(currentUsername ?? '').trim().toLowerCase();
   const pendingLoads = new Map();
@@ -5479,8 +5479,12 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     return students.map(student => {
       const code = String(student.code ?? '').trim();
       const scores = scoreRows.get(code);
+      const studentWeeks = weekly.map(week => week.get(code)).filter(Boolean);
+      const countDays = (field, mark) => studentWeeks.reduce((count, week) =>
+        count + week[field].filter(day => day === mark).length, 0);
+      const dayCounts = [countDays('marks', 'غ'), countDays('participation', '✗'), countDays('homework', '✗')];
       const averages = ['participation', 'homework'].map(field => {
-        const recorded = weekly.map(week => register.weeklyScore(week.get(code)?.[field] ?? [])).filter(score => score !== undefined);
+        const recorded = studentWeeks.map(week => register.weeklyScore(week[field])).filter(score => score !== undefined);
         return recorded.length ? Math.round(recorded.reduce((sum, score) => sum + score, 0) / recorded.length) : undefined;
       });
       const components = ['activities', 'applications', 'exam'].map(field => {
@@ -5489,7 +5493,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
       });
       const grades = [...averages, ...components];
       const total = grades.every(grade => grade !== undefined) ? register.totalScore(grades) : undefined;
-      return [student.name, ...grades.map(grade => grade === undefined ? '—' : number.format(grade)), total === undefined ? 'غير مكتملة' : number.format(total)];
+      return [student.name, ...grades.map(grade => grade === undefined ? '—' : number.format(grade)), total === undefined ? 'غير مكتملة' : number.format(total), ...dayCounts.map(count => number.format(count))];
     });
   }
 
