@@ -5523,7 +5523,9 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     style.textContent = `
       @page { size: A4 landscape; margin: 12mm; }
       body { margin: 0; color: #111; font: 11pt Tahoma, Arial, sans-serif; }
-      h1 { margin: 0 0 6px; font-size: 17pt; text-align: center; }
+      header { display: grid; grid-template-columns: 39mm 1fr 39mm; align-items: center; gap: 4mm; }
+      header img { display: block; object-fit: contain; }
+      h1 { margin: 0; font-size: 17pt; text-align: center; }
       p { margin: 0 0 10px; text-align: center; }
       table { width: 100%; border-collapse: collapse; text-align: center; }
       caption { margin-bottom: 8px; font-weight: bold; }
@@ -5537,6 +5539,14 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     page.head.append(style);
     const heading = page.createElement('h1');
     heading.textContent = 'مدارس الفلاح الأهلية';
+    const header = page.createElement('header');
+    const [ministry, school] = document.querySelectorAll('#rfSheet .rf-header img');
+    const logos = [ministry, school].map(source => {
+      const logo = page.importNode(source, true);
+      logo.src = source.src;
+      return logo;
+    });
+    header.append(logos[0], heading, logos[1]);
     const context = page.createElement('p');
     context.textContent = [teacherName, contextLabel].filter(Boolean).join(' | ');
     const signatureTemplate = document.querySelector('#rfSheet .rf-footer');
@@ -5545,7 +5555,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     const supervisor = signatures.querySelector('#rfSupervisor');
     teacher.textContent = teacherName || teacher.textContent;
     supervisor.textContent = supervisor.textContent.trim() || '—';
-    page.body.append(heading, context, page.importNode(table, true), signatures);
+    page.body.append(header, context, page.importNode(table, true), signatures);
     const frame = document.createElement('iframe');
     frame.title = 'معاينة طباعة ملخص الدرجات';
     frame.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
