@@ -167,6 +167,13 @@ body.printing-report .scroll{overflow:visible!important}
   <label>أسبوع ظهور الدرجات <select id="componentWeek"><option value="">اختر الأسبوع</option></select></label>
  </div>
  <p id="componentScope"></p>
+ <div class="attendance-history-controls">
+  <button type="button" onclick="fillFullComponent('activities')">✓ ١٠ للجميع في الأنشطة</button>
+  <button type="button" onclick="fillFullComponent('applications')">✓ ١٠ للجميع في التطبيقات</button>
+  <button type="button" id="componentLoadTests" onclick="loadComponentTests()" disabled>عرض الاختبارات المتاحة</button>
+  <label>الاختبار المسجل <select id="componentTest" disabled onchange="el('componentPullTest').disabled=!this.value"><option value="">اختر الاختبار</option></select></label>
+  <button type="button" id="componentPullTest" onclick="pullComponentTest()" disabled>جلب درجات الاختبار</button>
+ </div>
  <div class="scroll"><table class="attendance-history-table"><thead><tr><th>م</th><th>اسم الطالب</th><th>الأنشطة (١٠)</th><th>التطبيقات (١٠)</th><th>الاختبار (٢٠)</th></tr></thead><tbody id="componentRows"></tbody></table></div>
  <button type="button" id="componentImport" onclick="importComponentScores()" hidden>استيراد درجات الرصد السابق</button>
  <button type="button" id="componentSave" onclick="saveComponentScores()" disabled>حفظ الدرجات</button>
@@ -460,6 +467,8 @@ function componentSelection(){
 }
 function closeComponentScores(){
  componentRequest++;componentEditor=null;el('componentScores').hidden=true;el('componentSave').disabled=true;
+ el('componentLoadTests').disabled=true;el('componentPullTest').disabled=true;el('componentTest').disabled=true;
+ el('componentTest').replaceChildren(new Option('اختر الاختبار',''));
 }
 function previousComponentScores(selection){
  const result=new Map();
@@ -488,15 +497,82 @@ async function openComponentScores(){
   el('componentWeek').value=String(saved?.displayWeek||'');
   el('componentImport').hidden=!!saved;
   const roster=students.filter(x=>String(x.grade)===selection.grade&&String(x.section)===selection.section).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
-  componentEditor={selection,previous,roster};
+  componentEditor={selection,previous,roster,testId:saved?.testId||null,tests:new Map(),busy:false};
+  el('componentLoadTests').disabled=!roster.length;
   el('componentRows').innerHTML=roster.map((student,index)=>{
-   const scores=previous.get(student.code)||{};
-   const cells=scoreFields.map(([key,label,max])=>'<td><input type="number" data-field="'+key+'" min="0" max="'+max+'" step="0.01" value="'+esc(scores[key]??'')+'" aria-label="درجة '+label+' — '+esc(student.name)+'"></td>').join('');
+   const scores=previous.get(String(student.code))||{};
+   const cells=scoreFields.map(([key,label,max])=>{
+    const isExam=key==='exam';
+    const inputMax=isExam?(scores.examFullMark??max):max;
+    const value=isExam?(scores.examRaw??scores.exam):scores[key];
+    return '<td><input type="number" data-field="'+key+'" min="0" max="'+inputMax+'" step="'+(isExam?'any':'0.01')+'" value="'+esc(value??'')+'" aria-label="درجة '+label+' — '+esc(student.name)+'">'+(isExam?'<small data-exam-status="'+esc(scores.examStatus??'')+'">'+esc(componentExamStatus(scores.examStatus))+'</small>':'')+'</td>';
+   }).join('');
    return '<tr><td>'+(index+1)+'</td><td>'+esc(student.name)+'</td>'+cells+'</tr>';
   }).join('');
   el('componentSave').disabled=!roster.length;
   el('componentMessage').textContent=roster.length?'':'لا يوجد طلاب في الفصل المختار.';
  }catch(e){if(token===componentRequest)el('componentMessage').textContent='تعذر تحميل الدرجات. أعد فتح الكشف للمحاولة.';}
+}
+function componentExamStatus(status){
+ if(status==='absent'||status==='غائب')return 'غائب';
+ if(status==='present'||status==='حاضر'||!status)return '';
+ return ({excused:'بعذر',exempt:'معفى',pending:'قيد الرصد'})[status]||status;
+}
+function fillFullComponent(field){
+ const editor=componentEditor;
+ if(!editor||editor.busy||el('componentSave').disabled||componentSelection()?.id!==editor.selection.id)return;
+ el('componentRows').querySelectorAll('input[data-field="'+field+'"]').forEach(input=>{input.value='10';});
+ el('componentMessage').textContent='تمت تعبئة ١٠ للجميع. راجع الدرجات ثم احفظها.';
+}
+async function loadComponentTests(){
+ const editor=componentEditor;
+ if(!editor||editor.busy||el('componentLoadTests').disabled)return;
+ const {selection}=editor,select=el('componentTest');
+ el('componentLoadTests').disabled=true;
+ try{
+  const snap=await db.collection('tests').where('subjectId','==',selection.subjectId).get();
+  if(componentEditor!==editor)return;
+  const tests=snap.docs.map(doc=>({...doc.data(),id:doc.id})).filter(test=>Array.isArray(test.classes)&&test.classes.some(c=>String(c.grade)===selection.grade&&String(c.section)===selection.section));
+  tests.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  editor.tests=new Map(tests.map(test=>[test.id,test]));
+  select.replaceChildren(new Option(tests.length?'اختر الاختبار':'لا توجد اختبارات متاحة',''),...tests.map(test=>new Option([test.name,test.date].filter(Boolean).join(' — '),test.id)));
+  select.value=editor.tests.has(editor.testId)?editor.testId:'';
+  select.disabled=!tests.length;
+  el('componentPullTest').disabled=!select.value;
+ }catch(error){if(componentEditor===editor)el('componentMessage').textContent='تعذر تحميل الاختبارات.';}
+ finally{if(componentEditor===editor)el('componentLoadTests').disabled=false;}
+}
+async function pullComponentTest(){
+ const editor=componentEditor;
+ const test=editor?.tests.get(el('componentTest').value);
+ if(!test||editor.busy||el('componentSave').disabled)return;
+ const fullMark=Number(test.fullMark);
+ if(!Number.isFinite(fullMark)||fullMark<=0){el('componentMessage').textContent='الدرجة الكلية للاختبار غير محددة في الرصد.';return;}
+ const rosterCodes=new Set(editor.roster.map(student=>String(student.code)));
+ editor.busy=true;
+ el('componentTest').disabled=true;el('componentPullTest').disabled=true;el('componentSave').disabled=true;
+ try{
+  const {grade,section,subjectId}=editor.selection;
+  const snap=await db.collection('grades').where('testId','==',test.id).get();
+  if(componentEditor!==editor)return;
+  const grades=new Map(snap.docs.map(doc=>doc.data()).filter(row=>String(row.grade)===grade&&String(row.section)===section&&String(row.subjectId)===subjectId&&rosterCodes.has(String(row.studentCode))).map(row=>[String(row.studentCode),row]));
+  if(!grades.size){el('componentMessage').textContent='لا توجد نتائج مرصودة لهذا الاختبار في الفصل المختار.';return;}
+  [...el('componentRows').rows].forEach((row,index)=>{
+   const result=grades.get(String(editor.roster[index].code));
+   const input=row.querySelector('[data-field="exam"]');
+   const status=row.querySelector('[data-exam-status]');
+   const attendance=String(result?.attendance??'').trim();
+   status.dataset.examStatus=componentExamStatus(attendance)?attendance:'';
+   status.textContent=componentExamStatus(attendance);
+   input.max=String(fullMark);
+   input.value=status.dataset.examStatus?'':String(result?.mark??'');
+  });
+  editor.testId=test.id;
+  el('componentMessage').textContent='تم جلب النتائج من '+fullMark+'. راجعها ثم احفظ الدرجات. يحتسب بند الاختبار من ٢٠ في المجموع.';
+ }catch(error){if(componentEditor===editor)el('componentMessage').textContent='تعذر جلب نتائج الاختبار.';}
+ finally{
+  if(componentEditor===editor){editor.busy=false;el('componentTest').disabled=false;el('componentPullTest').disabled=false;el('componentSave').disabled=false;}
+ }
 }
 async function importComponentScores(){
  const editor=componentEditor;
@@ -528,7 +604,17 @@ async function saveComponentScores(){
   const code=editor.roster[index].code,values={code};
   for(const input of row.querySelectorAll('input')){
    if(!input.checkValidity()){input.reportValidity();return;}
-   values[input.dataset.field]=input.value===''?null:input.valueAsNumber;
+   const field=input.dataset.field,value=input.value===''?null:input.valueAsNumber;
+   values[field]=value;
+   if(field==='exam'){
+    const status=row.querySelector('[data-exam-status]').dataset.examStatus;
+    if(value===null&&status)values.examStatus=status;
+    if(editor.testId){
+     values.examRaw=value;
+     values.examFullMark=Number(input.max);
+     if(value!==null)values.exam=Math.min(20,value*20/values.examFullMark);
+    }
+   }
   }
   scores.set(code,values);
  }
@@ -537,7 +623,7 @@ async function saveComponentScores(){
  if(!Number.isInteger(displayWeek)||displayWeek<1||displayWeek>18){el('componentMessage').textContent='اختر أسبوع ظهور الدرجات أولًا.';el('componentWeek').focus();return;}
  el('componentSave').disabled=true;
  try{
-  await db.collection('studentClassAttendance').doc(id).set({recordType:'registerScores',teacherEmail:account,teacherName,grade,section,subjectId,period,displayWeek,entries:[],scores:[...scores.values()],updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection('studentClassAttendance').doc(id).set({recordType:'registerScores',teacherEmail:account,teacherName,grade,section,subjectId,period,displayWeek,testId:editor.testId,entries:[],scores:[...scores.values()],updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   if(componentEditor===editor){editor.previous=scores;el('componentImport').hidden=true;el('componentMessage').textContent='تم حفظ درجات الفترة للأسبوع '+displayWeek+'.';}
  }catch(e){if(componentEditor===editor)el('componentMessage').textContent='تعذر حفظ الدرجات. حاول مرة أخرى.';}
  finally{if(componentEditor===editor)el('componentSave').disabled=false;}
