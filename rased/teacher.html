@@ -1351,6 +1351,7 @@ body{
         <label>بداية الفترة <input name="startDate" type="date" required></label>
         <label>نهاية الفترة <input name="endDate" type="date" required></label>
         <button type="submit">عرض الدرجات</button>
+        <button type="button" data-summary-print disabled>طباعة الملخص</button>
       </form>
       <p class="rf-note" role="status"></p>
       <div class="rf-scroll" data-summary-results></div>
@@ -1361,6 +1362,7 @@ body{
         <label>بداية الفترة <input name="startDate" type="date" required></label>
         <label>نهاية الفترة <input name="endDate" type="date" required></label>
         <button type="submit">عرض الدرجات</button>
+        <button type="button" data-summary-print disabled>طباعة الملخص</button>
       </form>
       <p class="rf-note" role="status"></p>
       <div class="rf-scroll" data-summary-results></div>
@@ -5445,7 +5447,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
   const fields = ['grade', 'section', 'subjectId'];
   const selectors = ['rfGrade', 'rfSection', 'rfSubject'].map(id => document.getElementById(id));
   const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار / ٢٠', 'الدرجة النهائية / ٦٠'];
-  const number = new Intl.NumberFormat('ar-SA', {maximumFractionDigits: 2});
+  const number = new Intl.NumberFormat('ar-SA', {maximumFractionDigits: 0});
   const currentEmail = () => String(currentUsername ?? '').trim().toLowerCase();
   const pendingLoads = new Map();
 
@@ -5479,11 +5481,11 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
       const scores = scoreRows.get(code);
       const averages = ['participation', 'homework'].map(field => {
         const recorded = weekly.map(week => register.weeklyScore(week.get(code)?.[field] ?? [])).filter(score => score !== undefined);
-        return recorded.length ? Math.round(recorded.reduce((sum, score) => sum + score, 0) / recorded.length * 100) / 100 : undefined;
+        return recorded.length ? Math.round(recorded.reduce((sum, score) => sum + score, 0) / recorded.length) : undefined;
       });
       const components = ['activities', 'applications', 'exam'].map(field => {
         const value = scores?.[field];
-        return value != null && String(value).trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : undefined;
+        return value != null && String(value).trim() !== '' && Number.isFinite(Number(value)) ? Math.round(Number(value)) : undefined;
       });
       const grades = [...averages, ...components];
       const total = grades.every(grade => grade !== undefined) ? register.totalScore(grades) : undefined;
@@ -5513,15 +5515,59 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     target.replaceChildren(table);
   }
 
+  function printPeriodTable(table, teacherName, contextLabel) {
+    const page = document.implementation.createHTMLDocument('ملخص درجات الطلاب');
+    page.documentElement.lang = 'ar';
+    page.documentElement.dir = 'rtl';
+    const style = page.createElement('style');
+    style.textContent = `
+      @page { size: A4 landscape; margin: 12mm; }
+      body { margin: 0; color: #111; font: 11pt Tahoma, Arial, sans-serif; }
+      h1 { margin: 0 0 6px; font-size: 17pt; text-align: center; }
+      p { margin: 0 0 10px; text-align: center; }
+      table { width: 100%; border-collapse: collapse; text-align: center; }
+      caption { margin-bottom: 8px; font-weight: bold; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      th, td { border: 1px solid #333; padding: 5px 6px; }
+      tbody th { text-align: start; }
+    `;
+    page.head.append(style);
+    const heading = page.createElement('h1');
+    heading.textContent = 'مدارس الفلاح الأهلية';
+    const context = page.createElement('p');
+    context.textContent = [teacherName, contextLabel].filter(Boolean).join(' | ');
+    page.body.append(heading, context, page.importNode(table, true));
+    const frame = document.createElement('iframe');
+    frame.title = 'معاينة طباعة ملخص الدرجات';
+    frame.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
+    frame.addEventListener('load', () => {
+      const preview = frame.contentWindow;
+      preview.addEventListener('afterprint', () => frame.remove(), {once: true});
+      preview.focus();
+      preview.print();
+    }, {once: true});
+    frame.srcdoc = '<!doctype html>' + page.documentElement.outerHTML;
+    document.body.append(frame);
+  }
+
   document.querySelectorAll('[data-rf-summary]').forEach(panel => {
     const form = panel.querySelector('form');
     const status = panel.querySelector('[role="status"]');
     const results = panel.querySelector('[data-summary-results]');
-    const button = form.querySelector('button');
+    const button = form.querySelector('button[type=submit]');
+    const printButton = form.querySelector('[data-summary-print]');
+    printButton.addEventListener('click', () => {
+      const table = results.querySelector('table');
+      if (!table || !currentTeacher) return;
+      const context = selectors.map(field => field.selectedOptions[0]?.textContent).join(' | ');
+      printPeriodTable(table, currentTeacher.name, context);
+    });
     let request = 0;
     const clear = () => {
       request += 1;
       button.disabled = false;
+      printButton.disabled = true;
       results.replaceChildren();
       status.textContent = '';
     };
@@ -5554,7 +5600,10 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
         const sessions = attendanceSnap.docs.map(doc => doc.data());
         const rows = calculatePeriodRows(students, sessions, scope, panel.dataset.rfSummary, start, end);
         status.textContent = rows.length ? 'عدد الطلاب: ' + number.format(rows.length) : 'لا يوجد طلاب في الشعبة المحددة.';
-        if (rows.length) showPeriodRows(results, rows, caption);
+        if (rows.length) {
+          showPeriodRows(results, rows, caption);
+          printButton.disabled = false;
+        }
       } catch (error) {
         if (isCurrent()) status.textContent = 'تعذر تحميل الدرجات. حاول مرة أخرى.';
       } finally {
