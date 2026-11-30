@@ -49,7 +49,34 @@ function accumulatePrintedGrade(marks,row,fullMark){
   }
   marks.set(code,current);
 }
-async function show(){const teacherKey=el("teacher").value,g=el("grade").value,c=el("section").value,subjectId=el("subject").value,id=el("test").value,t=tests.find(x=>x.id===id);const assignment=classes.find(x=>x.teacherKey===teacherKey&&x.grade===g&&x.section===c&&x.subjectId===norm(subjectId));if(!selectedTeacher||!t||!assignment||norm(t.subjectId)!==norm(subjectId)||(t.classes||[]).some(x=>x.grade===g&&x.section===c)===false)return msg("اختر بيانات داخل نطاق المعلم المحدد.");el("view").disabled=true;try{const snap=await db.collection("grades").where("testId","==",id).get(),marks=new Map();snap.forEach(d=>{const x=d.data(),markTeacher=norm(x.teacherEmail||x.teacherId),markName=norm(x.teacherName);if(markTeacher&&(markTeacher!==selectedTeacher.email&&markTeacher!==selectedTeacher.key)||(!markTeacher&&markName&&markName!==norm(selectedTeacher.name)))return;if(String(x.grade)===g&&String(x.section)===c&&(!x.subjectId||norm(x.subjectId)===norm(subjectId)))accumulatePrintedGrade(marks,x,t.fullMark)});const roster=students.filter(x=>String(x.grade)===g&&String(x.section)===c).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));el("rows").innerHTML=roster.map((st,i)=>{const m=marks.get(String(st.code??st.id).trim()),value=m?.mark!=null?esc(m.mark):m?.absent?"غائب":"لم يُرصد";return "<tr><td>"+(i+1)+"</td><td>"+esc(st.name)+"</td><td>"+value+"</td><td>"+esc(t.fullMark||"—")+"</td></tr>"}).join("")||'<tr><td colspan="4">لا يوجد طلاب في هذا الفصل</td></tr>';el("meta").innerHTML="<span>المعلم: <b>"+esc(selectedTeacher.name)+"</b></span><span>الصف: <b>"+esc(g)+"</b> | الشعبة: <b>"+esc(c)+"</b></span><span>المادة: <b>"+esc(assignment.subjectName||t.subjectName||"")+"</b> | الاختبار: <b>"+esc(t.name||"")+"</b></span><span>تاريخ الاختبار: "+esc(t.date||"—")+"</span>";el("note").textContent="عدد الطلاب: "+roster.length+" | درجات مرصودة: "+roster.filter(student=>{const result=marks.get(String(student.code??student.id).trim());return result&&(result.mark!==null||result.absent)}).length+" | تظهر أعلى درجة مرصودة بين الأصلية والتحسين.";el("result").classList.remove("hidden");const n=roster.length;document.documentElement.style.setProperty("--print-font",n>24?"8px":n>16?"9px":n>8?"10px":"11px");document.documentElement.style.setProperty("--print-pad",n>24?"0px":n>16?"1px":"2px");el("print").disabled=false;msg("تم تحميل كشف المعلم المحدد. يمكنك الآن طباعته.")}catch(e){msg("تعذر قراءة درجات الاختبار: "+e.message)}finally{el("view").disabled=false}}
+async function readPrintedGrades(test,grade,section,subject,roster){
+  const source=db.collection('grades'),marks=new Map(),seen=new Set();
+  const normValue=value=>String(value??'').trim().toLowerCase();
+  const codes=new Set(roster.map(student=>normValue(student.code??student.id)).filter(Boolean));
+  const matchesScope=row=>normValue(row.grade)===normValue(grade)&&normValue(row.section)===normValue(section)&&(!row.subjectId||normValue(row.subjectId)===normValue(subject));
+  const snap=await source.where('testId','==',test.id).get();
+  snap.forEach(doc=>{
+    seen.add(doc.id);
+    const row=doc.data()||{};
+    const code=normValue(row.studentCode);
+    if(codes.has(code)&&matchesScope(row))accumulatePrintedGrade(marks,{...row,studentCode:code},test.fullMark);
+  });
+  const missing=roster.flatMap(student=>{
+    const raw=String(student.code??student.id??'').trim(),code=normValue(raw);
+    const id=test.id+'_'+raw;
+    return code&&!seen.has(id)?[{id,code}]:[];
+  });
+  await Promise.all(missing.map(async ({id,code})=>{
+    const doc=await source.doc(id).get();
+    if(!doc.exists)return;
+    const row=doc.data()||{};
+    if(row.testId!=null&&String(row.testId)!==String(test.id))return;
+    if(row.studentCode!=null&&normValue(row.studentCode)!==code)return;
+    if(matchesScope({...row,grade:row.grade??grade,section:row.section??section}))accumulatePrintedGrade(marks,{...row,studentCode:code},test.fullMark);
+  }));
+  return marks;
+}
+async function show(){const teacherKey=el("teacher").value,g=el("grade").value,c=el("section").value,subjectId=el("subject").value,id=el("test").value,t=tests.find(x=>x.id===id);const assignment=classes.find(x=>x.teacherKey===teacherKey&&x.grade===g&&x.section===c&&x.subjectId===norm(subjectId));if(!selectedTeacher||!t||!assignment||norm(t.subjectId)!==norm(subjectId)||(t.classes||[]).some(x=>x.grade===g&&x.section===c)===false)return msg("اختر بيانات داخل نطاق المعلم المحدد.");el("view").disabled=true;try{const roster=students.filter(x=>String(x.grade)===g&&String(x.section)===c).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));const marks=await readPrintedGrades(t,g,c,subjectId,roster);if(el("teacher").value!==teacherKey||el("grade").value!==g||el("section").value!==c||el("subject").value!==subjectId||el("test").value!==id)return;el("rows").innerHTML=roster.map((st,i)=>{const m=marks.get(norm(st.code??st.id)),value=m?.mark!=null?esc(m.mark):m?.absent?"غائب":"لم يُرصد";return "<tr><td>"+(i+1)+"</td><td>"+esc(st.name)+"</td><td>"+value+"</td><td>"+esc(t.fullMark||"—")+"</td></tr>"}).join("")||'<tr><td colspan="4">لا يوجد طلاب في هذا الفصل</td></tr>';el("meta").innerHTML="<span>المعلم: <b>"+esc(selectedTeacher.name)+"</b></span><span>الصف: <b>"+esc(g)+"</b> | الشعبة: <b>"+esc(c)+"</b></span><span>المادة: <b>"+esc(assignment.subjectName||t.subjectName||"")+"</b> | الاختبار: <b>"+esc(t.name||"")+"</b></span><span>تاريخ الاختبار: "+esc(t.date||"—")+"</span>";el("note").textContent="عدد الطلاب: "+roster.length+" | درجات مرصودة: "+roster.filter(student=>{const result=marks.get(norm(student.code??student.id));return result&&(result.mark!==null||result.absent)}).length+" | تظهر أعلى درجة مرصودة بين الأصلية والتحسين.";el("result").classList.remove("hidden");const n=roster.length;document.documentElement.style.setProperty("--print-font",n>24?"8px":n>16?"9px":n>8?"10px":"11px");document.documentElement.style.setProperty("--print-pad",n>24?"0px":n>16?"1px":"2px");el("print").disabled=false;msg("تم تحميل كشف المعلم المحدد. يمكنك الآن طباعته.")}catch(e){msg("تعذر قراءة درجات الاختبار: "+e.message)}finally{el("view").disabled=false}}
 el("teacher").addEventListener("change",refresh);el("grade").addEventListener("change",refresh);el("section").addEventListener("change",refresh);el("subject").addEventListener("change",refresh);el("view").addEventListener("click",show);el("print").addEventListener("click",()=>window.print());init();
 </script>
 
