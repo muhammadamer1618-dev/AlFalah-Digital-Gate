@@ -56,10 +56,12 @@ async function readPrintedGrades(test,grade,section,subject,roster){
   const matchesScope=row=>normValue(row.grade)===normValue(grade)&&normValue(row.section)===normValue(section)&&(!row.subjectId||normValue(row.subjectId)===normValue(subject));
   const snap=await source.where('testId','==',test.id).get();
   snap.forEach(doc=>{
-    seen.add(doc.id);
     const row=doc.data()||{};
     const code=normValue(row.studentCode);
-    if(codes.has(code)&&matchesScope(row))accumulatePrintedGrade(marks,{...row,studentCode:code},test.fullMark);
+    if(codes.has(code)&&matchesScope(row)){
+      seen.add(doc.id);
+      accumulatePrintedGrade(marks,{...row,studentCode:code},test.fullMark);
+    }
   });
   const missing=roster.flatMap(student=>{
     const raw=String(student.code??student.id??'').trim(),code=normValue(raw);
