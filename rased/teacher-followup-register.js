@@ -86,6 +86,12 @@
   function weeklyScore(marks){
     return marks.some(Boolean)?marks.filter(mark=>mark==='✓').length*2:undefined;
   }
+  function weeklyHomeworkScore(marks){
+    if(!marks.some(mark=>mark==='✓'||mark==='✗'))return undefined;
+    const eligibleDays=days.length-marks.filter(mark=>mark==='غ').length;
+    const completedDays=marks.filter(mark=>mark==='✓').length;
+    return completedDays*10/eligibleDays;
+  }
   function totalScore(scores){
     return scores.some(score=>score!==undefined)?Math.round(scores.reduce((total,score)=>total+(score??0),0)*100)/100:undefined;
   }
@@ -249,7 +255,7 @@
         const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;const serial=document.createElement('td');serial.className='rf-index';serial.textContent=student.serial;tr.append(serial,name);
         const values=draft.values[student.id]||[];
         const record=records.get(str(student.code||student.id))||{marks:[],participation:[],homework:[],scores:[]};
-        const participationScore=weeklyScore(record.participation),homeworkScore=weeklyScore(record.homework);
+        const participationScore=weeklyScore(record.participation),homeworkScore=totalScore([weeklyHomeworkScore(record.homework)]);
         const summary=enabledScoreSummary(participationScore,homeworkScore,record.scores,enabled);
         const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...summary.selected,summary.total];
         columns.forEach((label,index)=>{
@@ -408,5 +414,5 @@
     if($('PrintBlank'))$('PrintBlank').addEventListener('click',()=>printRegister(true));
     return {open};
   }
-  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,matchingComponentScores,weeklyScore,totalScore,enabledScoreSummary,mount};
+  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,matchingComponentScores,weeklyScore,weeklyHomeworkScore,totalScore,enabledScoreSummary,mount};
 });
