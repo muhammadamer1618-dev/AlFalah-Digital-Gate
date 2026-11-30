@@ -1342,6 +1342,30 @@ body{
   </fieldset>
   <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
   <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. تُسحب المشاركة والواجب والحضور للأسبوع المحدد، وتظهر درجات الأنشطة والتطبيقات والاختبار عند اختيار الفترة ورقم الأسبوع المحددين في رصد الدرجات. في المشاركة والواجب: ✓ درجتان، ✗ لم يشارك أو لم يسلّم، غ غائب. السجل المفرغ يطبع الأسماء والخانات فارغة.</p>
+  <div class="rf-period-summaries">
+    <h3>ملخص درجات الفترتين</h3>
+    <p class="rf-note">اختر الصف والشعبة والمادة أعلاه، ثم حدّد تواريخ الفترة. تُحسب المشاركة والواجب بمتوسط الأسابيع المرصودة لكل طالب.</p>
+    <details class="rf-period-summary" data-rf-summary="first">
+      <summary>ملخص الفترة الأولى</summary>
+      <form class="rf-controls">
+        <label>بداية الفترة <input name="startDate" type="date" required></label>
+        <label>نهاية الفترة <input name="endDate" type="date" required></label>
+        <button type="submit">عرض الدرجات</button>
+      </form>
+      <p class="rf-note" role="status"></p>
+      <div class="rf-scroll" data-summary-results></div>
+    </details>
+    <details class="rf-period-summary" data-rf-summary="second">
+      <summary>ملخص الفترة الثانية</summary>
+      <form class="rf-controls">
+        <label>بداية الفترة <input name="startDate" type="date" required></label>
+        <label>نهاية الفترة <input name="endDate" type="date" required></label>
+        <button type="submit">عرض الدرجات</button>
+      </form>
+      <p class="rf-note" role="status"></p>
+      <div class="rf-scroll" data-summary-results></div>
+    </details>
+  </div>
   <div class="rf-scroll"><article id="rfSheet" class="rf-sheet">
     <div class="rf-header"><img class="rf-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم" style="width:39mm;height:21mm"><div class="rf-heading"><div>مدارس الفلاح الأهلية</div><h2>سجل غياب ومتابعة الدرجات</h2><div id="rfMeta" class="rf-meta"></div></div><img src="logo.jpeg" alt="شعار مدارس الفلاح الأهلية" style="width:39mm;height:21mm"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:3mm">
@@ -5401,6 +5425,143 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
   }
   [weekDate,weekNumber,period].forEach(field=>field.addEventListener('change',updateRegisterHeading));
   updateRegisterHeading();
+}
+</script>
+
+<style>
+.rf-period-summaries{margin-block:1rem}
+.rf-period-summary{border:1px solid #b6c9c0;border-radius:8px;padding:10px 12px;margin-block:8px}
+.rf-period-summary summary{cursor:pointer;font-weight:700}
+.rf-period-summary form{margin-block-start:10px}
+.rf-period-summary table{width:100%;min-width:630px;border-collapse:collapse;text-align:center}
+.rf-period-summary :is(th,td){padding:8px;border:1px solid #b6c9c0}
+.rf-period-summary thead th{background:#e8f1ed}
+.rf-period-summary tbody th{text-align:start}
+@media print{.rf-period-summaries{display:none!important}}
+</style>
+<script>
+{
+  const register = RasedFollowupRegister;
+  const fields = ['grade', 'section', 'subjectId'];
+  const selectors = ['rfGrade', 'rfSection', 'rfSubject'].map(id => document.getElementById(id));
+  const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار / ٢٠', 'الدرجة النهائية / ٦٠'];
+  const number = new Intl.NumberFormat('ar-SA', {maximumFractionDigits: 2});
+  const currentEmail = () => String(currentUsername ?? '').trim().toLowerCase();
+  const pendingLoads = new Map();
+
+  function loadPeriodData(assignment, email) {
+    const key = JSON.stringify([email, assignment.grade]);
+    if (!pendingLoads.has(key)) {
+      const read = Promise.all([
+        db.collection('students').where('grade', '==', assignment.grade).get(),
+        db.collection('studentClassAttendance').where('teacherEmail', '==', email).get()
+      ]).finally(() => pendingLoads.delete(key));
+      pendingLoads.set(key, read);
+    }
+    return pendingLoads.get(key);
+  }
+
+  function calculatePeriodRows(students, sessions, scope, period, start, end) {
+    const scoped = sessions.filter(session => String(session.teacherEmail ?? '').trim().toLowerCase() === scope.email && register.allowed([session], scope));
+    const sessionsByWeek = new Map();
+    for (const session of scoped) {
+      if (session.recordType === 'registerScores' || !session.date || session.date < start || session.date > end) continue;
+      const days = register.weekDates(session.date);
+      if (!days.includes(session.date)) continue;
+      if (!sessionsByWeek.has(days[0])) sessionsByWeek.set(days[0], {days, sessions: []});
+      sessionsByWeek.get(days[0]).sessions.push(session);
+    }
+    const weekly = Array.from(sessionsByWeek.values(), week => register.weeklyRecords(week.sessions, week.days, scope));
+    const periodScore = scoped.find(session => session.recordType === 'registerScores' && session.period === period);
+    const scoreRows = new Map((periodScore?.scores ?? []).map(row => [String(row.code ?? '').trim(), row]));
+    return students.map(student => {
+      const code = String(student.code ?? '').trim();
+      const scores = scoreRows.get(code);
+      const averages = ['participation', 'homework'].map(field => {
+        const recorded = weekly.map(week => register.weeklyScore(week.get(code)?.[field] ?? [])).filter(score => score !== undefined);
+        return recorded.length ? Math.round(recorded.reduce((sum, score) => sum + score, 0) / recorded.length * 100) / 100 : undefined;
+      });
+      const components = ['activities', 'applications', 'exam'].map(field => {
+        const value = scores?.[field];
+        return value != null && String(value).trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : undefined;
+      });
+      const grades = [...averages, ...components];
+      const total = grades.every(grade => grade !== undefined) ? register.totalScore(grades) : undefined;
+      return [student.name, ...grades.map(grade => grade === undefined ? '—' : number.format(grade)), total === undefined ? 'غير مكتملة' : number.format(total)];
+    });
+  }
+
+  function showPeriodRows(target, rows, captionText) {
+    const table = document.createElement('table');
+    table.createCaption().textContent = captionText;
+    const header = table.createTHead().insertRow();
+    headings.forEach(label => {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = label;
+      header.append(cell);
+    });
+    const body = table.createTBody();
+    rows.forEach(values => {
+      const row = body.insertRow();
+      const name = document.createElement('th');
+      name.scope = 'row';
+      name.textContent = values[0];
+      row.append(name);
+      values.slice(1).forEach(value => { row.insertCell().textContent = value; });
+    });
+    target.replaceChildren(table);
+  }
+
+  document.querySelectorAll('[data-rf-summary]').forEach(panel => {
+    const form = panel.querySelector('form');
+    const status = panel.querySelector('[role="status"]');
+    const results = panel.querySelector('[data-summary-results]');
+    const button = form.querySelector('button');
+    let request = 0;
+    const clear = () => {
+      request += 1;
+      button.disabled = false;
+      results.replaceChildren();
+      status.textContent = '';
+    };
+    [...selectors, ...form.querySelectorAll('input')].forEach(field => field.addEventListener('change', clear));
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      clear();
+      const start = form.elements.startDate.value;
+      const end = form.elements.endDate.value;
+      const scope = Object.fromEntries(fields.map((field, index) => [field, selectors[index].value]));
+      scope.email = currentEmail();
+      const assignment = currentTeacher && (assignments || []).find(item => register.allowed([item], scope));
+      if (!assignment || !scope.email) {
+        status.textContent = 'اختر الصف والشعبة والمادة من إسناداتك أولًا.';
+        return;
+      }
+      if (start > end) {
+        status.textContent = 'اختر تاريخ نهاية يوافق تاريخ البداية أو يأتي بعده.';
+        return;
+      }
+      const activeRequest = request;
+      const isCurrent = () => request === activeRequest && currentEmail() === scope.email;
+      const caption = panel.querySelector('summary').textContent + ' (' + start + ' – ' + end + ')';
+      button.disabled = true;
+      status.textContent = 'جارٍ تحميل الدرجات…';
+      try {
+        const [studentSnap, attendanceSnap] = await loadPeriodData(assignment, scope.email);
+        if (!isCurrent()) return;
+        const students = register.roster(studentSnap.docs.map(doc => ({...doc.data(), id: doc.id})), scope);
+        const sessions = attendanceSnap.docs.map(doc => doc.data());
+        const rows = calculatePeriodRows(students, sessions, scope, panel.dataset.rfSummary, start, end);
+        status.textContent = rows.length ? 'عدد الطلاب: ' + number.format(rows.length) : 'لا يوجد طلاب في الشعبة المحددة.';
+        if (rows.length) showPeriodRows(results, rows, caption);
+      } catch (error) {
+        if (isCurrent()) status.textContent = 'تعذر تحميل الدرجات. حاول مرة أخرى.';
+      } finally {
+        if (request === activeRequest) button.disabled = false;
+      }
+    });
+  });
 }
 </script>
 
