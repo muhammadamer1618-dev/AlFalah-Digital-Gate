@@ -5435,9 +5435,10 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
 .rf-period-summary{border:1px solid #b6c9c0;border-radius:8px;padding:10px 12px;margin-block:8px}
 .rf-period-summary summary{cursor:pointer;font-weight:700}
 .rf-period-summary form{margin-block-start:10px}
-.rf-period-summary table{width:100%;min-width:860px;border-collapse:collapse;text-align:center}
+.rf-period-summary table{width:100%;min-width:960px;border-collapse:collapse;text-align:center}
 .rf-period-summary :is(th,td){padding:8px;border:1px solid #b6c9c0}
 .rf-period-summary thead th{background:#e8f1ed}
+.rf-period-summary thead th:first-child{width:29%}
 .rf-period-summary tbody th{text-align:start}
 @media print{.rf-period-summaries{display:none!important}}
 </style>
@@ -5525,20 +5526,23 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     page.documentElement.dir = 'rtl';
     const style = page.createElement('style');
     style.textContent = `
-      @page { size: A4 landscape; margin: 12mm; }
+      @page { size: A4 landscape; margin: 10mm; }
+      .summary-page + .summary-page { break-before: page; }
       body { margin: 0; color: #111; font: 11pt Tahoma, Arial, sans-serif; }
       header { display: grid; grid-template-columns: 39mm 1fr 39mm; align-items: center; gap: 4mm; }
       header img { display: block; object-fit: contain; }
       h1 { margin: 0; font-size: 17pt; text-align: center; }
-      p { margin: 0 0 10px; text-align: center; }
-      table { width: 100%; border-collapse: collapse; text-align: center; }
-      caption { margin-bottom: 8px; font-weight: bold; }
+      p { margin: 0 0 2mm; text-align: center; font-size: 10pt; }
+      table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; font-size: 9pt; line-height: 1.15; }
+      caption { margin-bottom: 2mm; font-weight: bold; }
       thead { display: table-header-group; }
       tr { break-inside: avoid; }
-      th, td { border: 1px solid #333; padding: 5px 6px; }
+      th, td { border: 1px solid #333; padding: 0.35mm 1.2mm; overflow-wrap: anywhere; }
+      thead th:first-child { width: 29%; }
+      tbody tr { height: var(--summary-row-height); }
       tbody th { text-align: start; }
       footer { break-inside: avoid; }
-      footer > div { padding: 4mm 2mm; }
+      footer > div { padding: 2mm 1mm 0; }
     `;
     page.head.append(style);
     const heading = page.createElement('h1');
@@ -5559,7 +5563,26 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     const supervisor = signatures.querySelector('#rfSupervisor');
     teacher.textContent = teacherName || teacher.textContent;
     supervisor.textContent = supervisor.textContent.trim() || '—';
-    page.body.append(header, context, page.importNode(table, true), signatures);
+    teacher.removeAttribute('id');
+    supervisor.removeAttribute('id');
+    const rows = Array.from(table.tBodies[0].rows);
+    const rowsPerPage = 25;
+    const pageCount = Math.ceil(rows.length / rowsPerPage);
+    for (let offset = 0; offset < rows.length; offset += rowsPerPage) {
+      const batch = rows.slice(offset, offset + rowsPerPage);
+      const sheet = page.createElement('section');
+      sheet.className = 'summary-page';
+      sheet.style.setProperty('--summary-row-height', (128 / batch.length) + 'mm');
+      const printTable = page.importNode(table, false);
+      const caption = page.importNode(table.caption, true);
+      if (pageCount > 1) {
+        caption.append(' | صفحة ', number.format(offset / rowsPerPage + 1), ' من ', number.format(pageCount));
+      }
+      printTable.append(caption, page.importNode(table.tHead, true));
+      printTable.createTBody().append(...batch.map(row => page.importNode(row, true)));
+      sheet.append(header.cloneNode(true), context.cloneNode(true), printTable, signatures.cloneNode(true));
+      page.body.append(sheet);
+    }
     const frame = document.createElement('iframe');
     frame.title = 'معاينة طباعة ملخص الدرجات';
     frame.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
