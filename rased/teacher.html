@@ -1342,9 +1342,10 @@ body{
   </fieldset>
   <p id="rfStatus" role="status" aria-live="polite">اختر بيانات السجل.</p>
   <p class="rf-note">تُحفظ مدخلاتك تلقائيًا في هذا المتصفح لكل صف وشعبة ومادة. تُسحب المشاركة والواجب والحضور للأسبوع المحدد، وتظهر درجات الأنشطة والتطبيقات والاختبار عند اختيار الفترة ورقم الأسبوع المحددين في رصد الدرجات. في المشاركة والواجب: ✓ درجتان، ✗ لم يشارك أو لم يسلّم، غ غائب. السجل المفرغ يطبع الأسماء والخانات فارغة.</p>
+  <p class="rf-note">غياب الطالب يؤثر على درجة المشاركة. في الواجب يظهر رمز «غ»، ويُستثنى يوم الغياب من حساب الدرجة.</p>
   <div class="rf-period-summaries">
     <h3>ملخص درجات الفترتين</h3>
-    <p class="rf-note">اختر الصف والشعبة والمادة أعلاه، ثم حدّد تواريخ الفترة. تُحسب المشاركة والواجب بمتوسط الأسابيع المرصودة لكل طالب.</p>
+    <p class="rf-note">اختر الصف والشعبة والمادة أعلاه، ثم حدّد تواريخ الفترة. تُحسب المشاركة والواجب بمتوسط الأسابيع المرصودة لكل طالب. غياب الطالب يؤثر على درجة المشاركة. في الواجب يظهر رمز «غ»، ويُستثنى يوم الغياب من حساب الدرجة.</p>
     <details class="rf-period-summary" data-rf-summary="first">
       <summary>ملخص الفترة الأولى</summary>
       <form class="rf-controls">
@@ -5403,7 +5404,7 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 
 <script>window.RasedWorkspaceInfo=function(){const list=typeof assignments!=="undefined"?assignments:[];return {name:typeof currentTeacher!=="undefined"?currentTeacher?.name:"",metrics:[{label:"المواد المسندة",value:new Set(list.map(a=>String(a.subjectId))).size},{label:"الفصول المسندة",value:new Set(list.map(a=>String(a.grade)+"|"+String(a.section))).size},{label:"الإسنادات التدريسية",value:list.length}]};};</script>
 
-<script src="teacher-followup-register.js?v=20261129-17"></script>
+<script src="teacher-followup-register.js?v=20261130-18"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 {
@@ -5447,7 +5448,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
   const register = RasedFollowupRegister;
   const fields = ['grade', 'section', 'subjectId'];
   const selectors = ['rfGrade', 'rfSection', 'rfSubject'].map(id => document.getElementById(id));
-  const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار / ٢٠', 'الدرجة النهائية / ٦٠', 'أيام الغياب', 'أيام عدم المشاركة', 'أيام عدم حل الواجب'];
+  const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار / ٢٠', 'الدرجة النهائية / ٦٠', 'أيام الغياب', 'أيام حضر ولم يشارك', 'أيام عدم حل الواجب'];
   const number = new Intl.NumberFormat('ar-SA', {maximumFractionDigits: 0});
   const currentEmail = () => String(currentUsername ?? '').trim().toLowerCase();
   const pendingLoads = new Map();
@@ -5485,7 +5486,8 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
         count + week[field].filter(day => day === mark).length, 0);
       const dayCounts = [countDays('marks', 'غ'), countDays('participation', '✗'), countDays('homework', '✗')];
       const averages = ['participation', 'homework'].map(field => {
-        const recorded = studentWeeks.map(week => register.weeklyScore(week[field])).filter(score => score !== undefined);
+        const scoreWeek = field === 'homework' ? register.weeklyHomeworkScore : register.weeklyScore;
+        const recorded = studentWeeks.map(week => scoreWeek(week[field])).filter(score => score !== undefined);
         return recorded.length ? Math.round(recorded.reduce((sum, score) => sum + score, 0) / recorded.length) : undefined;
       });
       const components = ['activities', 'applications', 'exam'].map(field => {
@@ -5557,6 +5559,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
     header.append(logos[0], heading, logos[1]);
     const context = page.createElement('p');
     context.textContent = [teacherName, contextLabel].filter(Boolean).join(' | ');
+    context.append(page.createElement('br'), 'غياب الطالب يؤثر على درجة المشاركة. في الواجب يظهر رمز «غ»، ويُستثنى يوم الغياب من حساب الدرجة.');
     const signatureTemplate = document.querySelector('#rfSheet .rf-footer');
     const signatures = page.importNode(signatureTemplate, true);
     const teacher = signatures.querySelector('#rfTeacher');
