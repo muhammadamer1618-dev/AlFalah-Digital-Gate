@@ -41,7 +41,7 @@
     return sessions.find(session=>session.recordType==='registerScores'&&session.period===period&&session.displayWeek===weekNumber
       &&norm(session.teacherEmail)===norm(scope.email)&&allowed([session],scope));
   }
-  function weeklyRecords(sessions,dates,scope,period,weekNumber){
+  function weeklyRecords(sessions,dates,scope,period,weekNumber,examPeriod){
     const records=new Map();
     const scoped=sessions.filter(session=>norm(session.teacherEmail)===norm(scope.email)&&allowed([session],scope));
     const independent=dates.length?matchingComponentScores(scoped,scope,period,weekNumber):undefined;
@@ -68,8 +68,14 @@
         records.set(key,record);
       });
     });
-    const scoreRows=independent?.scores||[];
-    scoreRows.forEach(entry=>{
+    const override=['first','second'].includes(examPeriod);
+    const examRecord=override?scoped.find(session=>session.recordType==='registerScores'&&session.period===examPeriod):independent;
+    const scoresByStudent=new Map((independent?.scores||[]).map(row=>[str(row.code),override?{...row,exam:undefined,examRaw:undefined,examStatus:undefined}:row]));
+    if(override)(examRecord?.scores||[]).forEach(row=>{
+      const code=str(row.code);
+      scoresByStudent.set(code,{...scoresByStudent.get(code),code,exam:row.exam,examRaw:row.examRaw,examFullMark:row.examFullMark,examStatus:row.examStatus});
+    });
+    scoresByStudent.forEach(entry=>{
       const key=str(entry.code);
       if(!key)return;
       const record=records.get(key)||{marks:[],participation:[],homework:[],scores:[]};
@@ -171,7 +177,8 @@
     let epoch=0, active=null, context=null, subjects=[], supervisorNames=[], attributionReady=false;
     const drafts=new Map(),unsaved=new Set();
     const week=$('Week'), weekRange=$('WeekRange'), options=$('ScoreOptions');
-    const period=$('Period'), weekNumber=$('WeekNumber');
+    const period=$('Period'), weekNumber=$('WeekNumber'), examPeriod=$('ExamPeriod');
+    let blankSheet=null;
     const switches=options?[...options.querySelectorAll('input[type="checkbox"]')]:[];
     const weeklySettings=new Map();
     function readSettings(settingsKey){
@@ -325,7 +332,7 @@
       setPrintDisabled(!draft.students.length||!attributionReady);
     }
     async function load(){
-      const token=++epoch,s=selection(),dates=selectedWeek();active=null;if(options)options.disabled=true;setPrintDisabled(true);$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';meta();
+      const token=++epoch,s=selection(),dates=selectedWeek();active=null;blankSheet=null;if(examPeriod)examPeriod.disabled=true;if(options)options.disabled=true;setPrintDisabled(true);$('Head').replaceChildren();$('Rows').replaceChildren();$('Count').textContent='';meta();
       if(!allowed(context?.assignments||[],s)){message('اختر الصف والفصل والشعبة والمادة من إسناداتك.');return;}
       message('جارٍ تحميل أسماء الطلاب…');
       try{
@@ -347,19 +354,42 @@
         const linked=dates.length>0,scoreScope={...s,email};
         const periodId=period?.value,displayWeek=Number(weekNumber?.value);
         const hasComponentScores=linked&&!!matchingComponentScores(attendance||[],scoreScope,periodId,displayWeek);
-        const records=weeklyRecords(attendance||[],dates,scoreScope,periodId,displayWeek);
+        const sessions=attendance||[];
+        const records=weeklyRecords(sessions,dates,scoreScope,periodId,displayWeek);
         const settingsKey=storageKey+':score-options:'+dates[0]+':'+periodId+':'+displayWeek;
-        const enabled=hasComponentScores?readSettings(settingsKey):scoreKeys.map(()=>false);
+        let enabled=hasComponentScores?readSettings(settingsKey):scoreKeys.map(()=>false);
+        function refresh(){
+          const override=linked&&examPeriod?.value;
+          const examRecords=override?weeklyRecords(sessions,dates,scoreScope,periodId,displayWeek,override):records;
+          render(draft,storageKey,records,linked,enabled,hasComponentScores);
+          blankSheet=override?$('Sheet').cloneNode(true):null;
+          if(override){
+            render(draft,storageKey,examRecords,linked,[enabled[0],enabled[1],true],hasComponentScores);
+            if(switches[2])switches[2].disabled=true;
+          }else if(switches[2])switches[2].disabled=false;
+        }
         draft.students=students;active=draft;
         switches.forEach(field=>field.onchange=()=>{
           if(active!==draft||!hasComponentScores||norm(getContext()?.email)!==norm(context.email))return;
-          const next=switches.map(control=>control.checked);
+          const next=switches.map((control,index)=>index===2&&examPeriod?.value?enabled[index]:control.checked);
+          enabled=next;
           weeklySettings.set(settingsKey,next);
           try{localStorage.setItem(settingsKey,JSON.stringify(next));}
           catch(e){message('تعذر حفظ تفعيل البنود في هذا المتصفح. سيُطبق الاختيار في الصفحة الحالية.');}
-          render(draft,storageKey,records,linked,next,hasComponentScores);
+          refresh();
         });
-        render(draft,storageKey,records,linked,enabled,hasComponentScores);
+        if(examPeriod){
+          examPeriod.disabled=!linked||attendance===null||!students.length;
+          examPeriod.onchange=()=>{
+            if(active!==draft||token!==epoch)return;
+            refresh();
+            if(examPeriod.value){
+              const saved=sessions.some(session=>session.recordType==='registerScores'&&session.period===examPeriod.value&&norm(session.teacherEmail)===email&&allowed([session],scoreScope)&&(session.scores||[]).some(row=>typeof row.exam==='number'||row.examStatus));
+              message(saved?'تم عرض اختبار الفترة المختارة في السجل المعبّأ.':'لا توجد نتائج اختبار محفوظة للفترة المختارة.');
+            }else message('تم عرض درجات الاختبار حسب الأسبوع المحدد.');
+          };
+        }
+        refresh();
         if(!students.length)message('لا يوجد طلاب في الفصل المختار.');
         else if(attendance===null)message('تعذر تحميل الحضور. يمكنك الطباعة أو الضغط على تحديث للمحاولة مرة أخرى.');
         else if(dates.length&&!records.size)message('لا توجد بيانات متابعة محفوظة للمادة في هذا الأسبوع.');
@@ -398,7 +428,7 @@
         const title=doc.createElement('title');title.textContent='سجل غياب ومتابعة الدرجات';doc.head.append(title);
         const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-3',document.baseURI).href;
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
-        const snapshot=doc.importNode($('Sheet'),true);
+        const snapshot=doc.importNode(blank&&blankSheet?blankSheet:$('Sheet'),true);
         omitInactivePrintColumns(snapshot);
         if(blank){
           useBlankWeeklyHomeworkColumn(snapshot);
