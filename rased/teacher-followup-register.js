@@ -92,7 +92,11 @@
     if(status==='exempt')return 'معفى';
     if(status==='pending')return 'قيد الرصد';
     if(status)return status;
-    if(typeof row?.examRaw==='number'&&Number.isFinite(row.examRaw))return row.examRaw;
+    if(typeof row?.examRaw==='number'&&Number.isFinite(row.examRaw)){
+      const number=new Intl.NumberFormat('ar-SA',{maximumFractionDigits:20});
+      const mark=number.format(row.examRaw);
+      return row.examFullMark>0&&row.examFullMark!==20?mark+' / '+number.format(row.examFullMark):mark;
+    }
     return undefined;
   }
   function weeklyScore(marks){
