@@ -5404,7 +5404,7 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 
 <script>window.RasedWorkspaceInfo=function(){const list=typeof assignments!=="undefined"?assignments:[];return {name:typeof currentTeacher!=="undefined"?currentTeacher?.name:"",metrics:[{label:"المواد المسندة",value:new Set(list.map(a=>String(a.subjectId))).size},{label:"الفصول المسندة",value:new Set(list.map(a=>String(a.grade)+"|"+String(a.section))).size},{label:"الإسنادات التدريسية",value:list.length}]};};</script>
 
-<script src="teacher-followup-register.js?v=20261130-18"></script>
+<script src="teacher-followup-register.js?v=20261130-19"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 {
@@ -5448,7 +5448,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
   const register = RasedFollowupRegister;
   const fields = ['grade', 'section', 'subjectId'];
   const selectors = ['rfGrade', 'rfSection', 'rfSubject'].map(id => document.getElementById(id));
-  const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار / ٢٠', 'الدرجة النهائية / ٦٠', 'أيام الغياب', 'أيام حضر ولم يشارك', 'أيام عدم حل الواجب'];
+  const headings = ['اسم الطالب', 'متوسط المشاركة / ١٠', 'متوسط الواجب / ١٠', 'الأنشطة / ١٠', 'التطبيقات / ١٠', 'الاختبار', 'الدرجة النهائية / ٦٠', 'أيام الغياب', 'أيام حضر ولم يشارك', 'أيام عدم حل الواجب'];
   const number = new Intl.NumberFormat('ar-SA', {maximumFractionDigits: 0});
   const currentEmail = () => String(currentUsername ?? '').trim().toLowerCase();
   const pendingLoads = new Map();
@@ -5496,7 +5496,10 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>cur
       });
       const grades = [...averages, ...components];
       const total = grades.every(grade => grade !== undefined) ? register.totalScore(grades) : undefined;
-      return [student.name, ...grades.map(grade => grade === undefined ? '—' : number.format(grade)), total === undefined ? 'غير مكتملة' : number.format(total), ...dayCounts.map(count => number.format(count))];
+      const displayed = grades.map(grade => grade === undefined ? '—' : number.format(grade));
+      const originalExam = register.examResultDisplay(scores);
+      if (originalExam !== undefined) displayed[4] = typeof originalExam === 'number' ? number.format(originalExam) : originalExam;
+      return [student.name, ...displayed, total === undefined ? 'غير مكتملة' : number.format(total), ...dayCounts.map(count => number.format(count))];
     });
   }
 
