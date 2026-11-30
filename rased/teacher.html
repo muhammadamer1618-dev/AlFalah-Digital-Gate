@@ -4967,6 +4967,35 @@ function accumulatePrintedGrade(marks,row,fullMark){
   }
   marks.set(code,current);
 }
+async function readPrintedGrades(test,grade,section,subject,roster){
+  const source=db.collection('grades'),marks=new Map(),seen=new Set();
+  const normValue=value=>String(value??'').trim().toLowerCase();
+  const codes=new Set(roster.map(student=>normValue(student.code??student.id)).filter(Boolean));
+  const matchesScope=row=>normValue(row.grade)===normValue(grade)&&normValue(row.section)===normValue(section)&&(!row.subjectId||normValue(row.subjectId)===normValue(subject));
+  const snap=await source.where('testId','==',test.id).get();
+  snap.forEach(doc=>{
+    const row=doc.data()||{};
+    const code=normValue(row.studentCode);
+    if(codes.has(code)&&matchesScope(row)){
+      seen.add(doc.id);
+      accumulatePrintedGrade(marks,{...row,studentCode:code},test.fullMark);
+    }
+  });
+  const missing=roster.flatMap(student=>{
+    const raw=String(student.code??student.id??'').trim(),code=normValue(raw);
+    const id=test.id+'_'+raw;
+    return code&&!seen.has(id)?[{id,code}]:[];
+  });
+  await Promise.all(missing.map(async ({id,code})=>{
+    const doc=await source.doc(id).get();
+    if(!doc.exists)return;
+    const row=doc.data()||{};
+    if(row.testId!=null&&String(row.testId)!==String(test.id))return;
+    if(row.studentCode!=null&&normValue(row.studentCode)!==code)return;
+    if(matchesScope({...row,grade:row.grade??grade,section:row.section??section}))accumulatePrintedGrade(marks,{...row,studentCode:code},test.fullMark);
+  }));
+  return marks;
+}
 async function printReport(button){
 
 if(!selectedTest){
@@ -4996,15 +5025,10 @@ const roster=[...currentStudents];
 if(button)button.disabled=true;
 const printLabels=[];
 try{
-  const results=await db.collection('grades').where('testId','==',test.id).get();
+  const marks=await readPrintedGrades(test,grade,section,subject,roster);
   if(selectedTest!==test||selectedGrade!==grade||selectedSection!==section||selectedSubjectId!==subject)return;
-  const marks=new Map();
-  results.forEach(doc=>{
-    const row=doc.data()||{};
-    if(String(row.grade)===String(grade)&&String(row.section)===String(section)&&(!row.subjectId||String(row.subjectId)===String(subject)))accumulatePrintedGrade(marks,row,test.fullMark);
-  });
   roster.forEach(student=>{
-    const code=String(student.code),result=marks.get(code.trim());
+    const code=String(student.code),result=marks.get(code.trim().toLowerCase());
     const mark=el('mark_'+code),attendance=el('attendance_'+code);
     if(!mark||!attendance)return;
     const values=[result?.mark!=null?'حاضر':result?.absent?'غائب':'—',result?.mark??(result?.absent?'—':'لم يُرصد')];
