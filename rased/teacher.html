@@ -1331,6 +1331,7 @@ body{
     <label>رقم الأسبوع <select id="rfWeekNumber"><option value="">اختر الأسبوع</option></select></label>
     <label>بداية الأسبوع <input type="date" id="rfWeek" aria-describedby="rfWeekRange"><small id="rfWeekRange" style="display:block;margin-top:4px"></small></label>
     <button type="button" id="rfReload">تحديث الطلاب والحضور</button>
+    <label>درجة الاختبار في السجل المعبّأ <select id="rfExamPeriod" disabled><option value="">حسب الأسبوع المحدد</option><option value="first">اختبار الفترة الأولى</option><option value="second">اختبار الفترة الثانية</option></select></label>
     <button type="button" id="rfPrint" disabled>معاينة وطباعة السجل</button>
     <button type="button" id="rfPrintBlank" disabled>طباعة سجل مفرغ</button>
   </div>
@@ -5407,7 +5408,7 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 
 <script>window.RasedWorkspaceInfo=function(){const list=typeof assignments!=="undefined"?assignments:[];return {name:typeof currentTeacher!=="undefined"?currentTeacher?.name:"",metrics:[{label:"المواد المسندة",value:new Set(list.map(a=>String(a.subjectId))).size},{label:"الفصول المسندة",value:new Set(list.map(a=>String(a.grade)+"|"+String(a.section))).size},{label:"الإسنادات التدريسية",value:list.length}]};};</script>
 
-<script src="teacher-followup-register.js?v=20261130-21"></script>
+<script src="teacher-followup-register.js?v=20261130-22"></script>
 <script>
 const teacherFollowupRegister=RasedFollowupRegister.mount({db,getContext:()=>currentTeacher?({email:currentUsername,name:currentTeacher.name,assignments,role:rasedAuthGet("currentUserRole")}):null});
 {
