@@ -1176,6 +1176,13 @@ body{
 <script defer src="rased-workspace.js?v=20261129-1"></script>
 <script src="rased-logout.js?v=20261127-1"></script>
 <link rel="stylesheet" href="teacher-followup-register.css?v=20261129-3">
+<style>
+.grade-print-value{display:none}
+@media print{
+  #studentsArea .grade-print-control{display:none!important}
+  #studentsArea .grade-print-value{display:inline!important}
+}
+</style>
 </head>
 
 <body data-rased-workspace="teacher">
@@ -1632,7 +1639,7 @@ body{
 🧹 مسح المدخلات
 </button>
 
-<button class="action-btn print-btn" onclick="printReport()">
+<button class="action-btn print-btn" onclick="printReport(this)">
 🖨️ طباعة كشف الدرجات
 </button>
 
@@ -4944,7 +4951,23 @@ selectedTest?.fullMark??"-";
 }
 
 
-function printReport(){
+function accumulatePrintedGrade(marks,row,fullMark){
+  const code=String(row.studentCode??'').trim();
+  if(!code)return;
+  const current=marks.get(code)??{mark:null,absent:false};
+  current.absent ||= row.attendance==='absent';
+  const history=Array.isArray(row.improvementHistory)?row.improvementHistory:[];
+  const candidates=[row.attendance==='absent'?null:row.mark,row.originalMark,row.lastImprovementMark];
+  for(const entry of history)candidates.push(entry?.beforeMark,entry?.attemptMark,entry?.approvedMark);
+  const max=Number(fullMark);
+  for(const value of candidates){
+    if(typeof value!=='number'&&(typeof value!=='string'||!value.trim()))continue;
+    const mark=Number(value);
+    if(Number.isFinite(mark)&&mark>=0&&(!(max>0)||mark<=max)&&(current.mark===null||mark>current.mark))current.mark=mark;
+  }
+  marks.set(code,current);
+}
+async function printReport(button){
 
 if(!selectedTest){
 
@@ -4968,9 +4991,40 @@ return;
 }
 
 
-updatePrintMeta();
-
-window.print();
+const test=selectedTest,grade=selectedGrade,section=selectedSection,subject=selectedSubjectId;
+const roster=[...currentStudents];
+if(button)button.disabled=true;
+const printLabels=[];
+try{
+  const results=await db.collection('grades').where('testId','==',test.id).get();
+  if(selectedTest!==test||selectedGrade!==grade||selectedSection!==section||selectedSubjectId!==subject)return;
+  const marks=new Map();
+  results.forEach(doc=>{
+    const row=doc.data()||{};
+    if(String(row.grade)===String(grade)&&String(row.section)===String(section)&&(!row.subjectId||String(row.subjectId)===String(subject)))accumulatePrintedGrade(marks,row,test.fullMark);
+  });
+  roster.forEach(student=>{
+    const code=String(student.code),result=marks.get(code.trim());
+    const mark=el('mark_'+code),attendance=el('attendance_'+code);
+    if(!mark||!attendance)return;
+    const values=[result?.mark!=null?'حاضر':result?.absent?'غائب':'—',result?.mark??(result?.absent?'—':'لم يُرصد')];
+    [attendance,mark].forEach((input,index)=>{
+      const label=document.createElement('span');
+      label.className='grade-print-value';
+      label.textContent=values[index];
+      input.classList.add('grade-print-control');
+      input.after(label);
+      printLabels.push({input,label});
+    });
+  });
+  updatePrintMeta();
+  window.print();
+}catch(error){
+  alert('تعذر تجهيز أحدث الدرجات للطباعة. حاول مرة أخرى.');
+}finally{
+  printLabels.forEach(({input,label})=>{input.classList.remove('grade-print-control');label.remove();});
+  if(button)button.disabled=false;
+}
 
 }
 
