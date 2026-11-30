@@ -1218,7 +1218,7 @@ body{
 
   <div class="dashboard-section-title">الخدمات الرئيسية</div>
   <div class="teacher-dashboard-grid teacher-dashboard-main">
-    <button class="dashboard-tool dashboard-tool-primary" data-feature="followupRegister" onclick="showTeacherFeature('followupRegister',this);teacherFollowupRegister.open()"><span class="dashboard-tool-icon">📋</span><span class="dashboard-tool-text"><strong>سجل المتابعة</strong><small>سجل غياب ومتابعة الدرجات قابل للتحرير والطباعة</small></span><span class="dashboard-tool-arrow">←</span></button>
+    <button class="dashboard-tool dashboard-tool-primary" data-feature="followupRegister" style="display:none!important" aria-hidden="true" onclick="showTeacherFeature('followupRegister',this);teacherFollowupRegister.open()"><span class="dashboard-tool-icon">📋</span><span class="dashboard-tool-text"><strong>سجل المتابعة</strong><small>سجل غياب ومتابعة الدرجات قابل للتحرير والطباعة</small></span><span class="dashboard-tool-arrow">←</span></button>
     <button class="dashboard-tool dashboard-tool-primary" onclick="location.href='remote-learning.html'"><span class="dashboard-tool-icon">🎓</span><span class="dashboard-tool-text"><strong>التعلّم عن بُعد</strong><small>نشر الحصص ومتابعة حضور الطلاب</small></span><span class="dashboard-tool-arrow">←</span></button>
     <button class="dashboard-tool dashboard-tool-primary" onclick="location.href='blank-grade-sheet.html'"><span class="dashboard-tool-icon">🗒️</span><span class="dashboard-tool-text"><strong>إصدار كشف درجات فارغ</strong><small>كشف مرن بأعمدة حسب اختيار المعلم للطباعة</small></span><span class="dashboard-tool-arrow">←</span></button>
     <button class="dashboard-tool dashboard-tool-primary" onclick="location.href='grade-improvement.html'"><span class="dashboard-tool-icon">📈</span><span class="dashboard-tool-text"><strong>تحسين الدرجات</strong><small>اعتماد الدرجة الأعلى وحفظ جميع المحاولات</small></span><span class="dashboard-tool-arrow">←</span></button>
@@ -5308,6 +5308,7 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
 (function(){
  const role="teacher";
  const cardKeysByTitle={
+  "سجل المتابعة":"card21",
   "إصدار كشف درجات فارغ":"card0",
   "تحسين الدرجات":"card1",
   "حصر مستحقي إعادة الاختبار":"card3",
@@ -5338,7 +5339,9 @@ window.addEventListener("load",async()=>{try{const role=sessionStorage.getItem("
     const title=card.querySelector(".dashboard-tool-text strong")?.textContent.trim();
     const key=cardKeysByTitle[title];
     if(!key)return;
-    if(flags[key]===false){
+    const hide=key==="card21"?flags[key]!==true:flags[key]===false;
+    if(hide){
+     if(key==="card21"&&document.getElementById("rfPanel")?.classList.contains("feature-visible"))window.closeTeacherFeature();
      card.style.setProperty("display","none","important");
      card.setAttribute("aria-hidden","true");
     }else{
