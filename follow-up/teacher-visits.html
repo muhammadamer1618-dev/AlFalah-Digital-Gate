@@ -1612,13 +1612,13 @@ const el =
 
 const rawSession =
 
-  localStorage.getItem(
+  sessionStorage.getItem(
     "currentSupervisor"
   )
 
   ||
 
-  sessionStorage.getItem(
+  localStorage.getItem(
     "currentSupervisor"
   );
 
@@ -2596,7 +2596,7 @@ ${location.origin}/follow-up/teacher-portal.html?code=${encodeURIComponent(teach
 وبعد الاطلاع، يرجى الضغط على زر «تم الاطلاع» لتأكيد اطلاعكم على الزيارة.
 
 مع خالص التقدير،
-المشرف التربوي: ${visit.supervisorName || currentUser.name || ""}
+${(visit.visitorAccountType??(String(visit.supervisorId||'')===String(currentUser.id||'')?currentUser.rasedAccountType:''))==='manager'?'المدير':'المشرف التربوي'}: ${visit.supervisorName || currentUser.name || ""}
 مدارس الفلاح الأهلية`;
 }
 
