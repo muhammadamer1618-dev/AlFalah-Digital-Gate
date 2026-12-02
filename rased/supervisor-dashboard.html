@@ -731,6 +731,7 @@ async function ensureVisitSupervisorSession(){
       username:data.username||currentSupervisorPhone,
       phone:currentSupervisorPhone,
       gateUsername,
+      rasedAccountType:currentSupervisorType,
       role:data.role||"supervisor",
       canVisitAllTeachers:data.canVisitAllTeachers===true,
       sourceProject:"follow-up-2026"
