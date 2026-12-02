@@ -770,7 +770,7 @@
 
 
       <div class="field">
-        <label>اسم المشرف</label>
+        <label id="visitorNameLabel" for="supervisorName">اسم المشرف</label>
         <input type="text" id="supervisorName" readonly>
       </div>
 
@@ -940,8 +940,8 @@ const el = id => document.getElementById(id);
 ====================================================== */
 
 const rawSession =
-  localStorage.getItem("currentSupervisor") ||
-  sessionStorage.getItem("currentSupervisor");
+  sessionStorage.getItem("currentSupervisor") ||
+  localStorage.getItem("currentSupervisor");
 
 
 if(!rawSession){
@@ -974,6 +974,14 @@ if(!isAdmin && currentUser.id){
 }
 
 
+function visitAccountType(){
+  if(editVisitData?.visitorAccountType)return editVisitData.visitorAccountType;
+  if(editVisitData?.supervisorId&&String(editVisitData.supervisorId)!==String(currentUser.id))return '';
+  return currentUser.rasedAccountType||'';
+}
+function updateVisitorLabel(){
+  el('visitorNameLabel').textContent=visitAccountType()==='manager'?'اسم المدير':'اسم المشرف';
+}
 el("supervisorName").value =
   currentUser.name || "";
 
@@ -996,6 +1004,7 @@ let lastSavedVisitId = null;
 let lastSavedVisitPayload = null;
 const editVisitId = new URLSearchParams(location.search).get("id") || "";
 let editVisitData = null;
+updateVisitorLabel();
 
 
 async function loadTeachers(){
@@ -1981,6 +1990,7 @@ async function saveVisit(){
         ""
       ),
 
+    visitorAccountType: visitAccountType(),
     supervisorName:
       String(
         editVisitData?.supervisorName ||
@@ -2140,6 +2150,7 @@ async function loadVisitForEditing(){
       return;
     }
 
+    updateVisitorLabel();
     const teacher =
       visibleTeachers.find(t =>
         String(t.code || t.id || "") ===
@@ -2273,7 +2284,7 @@ ${location.origin}/follow-up/teacher-portal.html?code=${encodeURIComponent(p.tea
 وبعد الاطلاع، يرجى الضغط على زر «تم الاطلاع» لتأكيد اطلاعكم على الزيارة.
 
 مع خالص التقدير،
-المشرف التربوي: ${p.supervisorName || ""}
+${p.visitorAccountType==='manager'?'المدير':'المشرف التربوي'}: ${p.supervisorName || ""}
 مدارس الفلاح الأهلية`;
 
 }
