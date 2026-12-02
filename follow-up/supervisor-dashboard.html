@@ -330,7 +330,7 @@
 </header>
 <main class="page">
   <section class="welcome">
-    <small>
+    <small id="visitsAccountTitle">
       لوحة المشرف التربوي
     </small>
     <h2 id="welcomeName">
@@ -503,11 +503,11 @@
      SESSION
   ================================= */
   const raw =
-    localStorage.getItem(
+    sessionStorage.getItem(
       "currentSupervisor"
     )
     ||
-    sessionStorage.getItem(
+    localStorage.getItem(
       "currentSupervisor"
     );
   if(!raw){
@@ -546,6 +546,11 @@
     throw new Error(
       "Admin redirected"
     );
+  }
+
+  if(supervisor.rasedAccountType==='manager'){
+    el('visitsAccountTitle').textContent='لوحة المدير';
+    document.title='لوحة المدير - مدارس الفلاح الأهلية';
   }
 
   // اقرأ الصلاحية من سجل الحساب مباشرة حتى لا نعتمد على جلسة قديمة.
