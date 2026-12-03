@@ -862,7 +862,16 @@ async function ensureVisitSupervisorSession(){
 </script>
 
 <style>
-#teacherWarnings{width:min(740px,92vw);max-height:86vh;border:1px solid #c6d8d1;border-radius:12px;padding:20px;color:#163b30;box-sizing:border-box}
+#teacherWarnings{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;border:0;border-radius:0;padding:clamp(12px,3vw,32px);background:#f7faf8;color:#163b30;box-sizing:border-box}
+#teacherWarnings>#warningTitle{margin:0 0 16px}
+#teacherWarnings #warningForm,#teacherWarnings section{padding:clamp(10px,2vw,20px);background:#fff;border:1px solid #d5e3dc;border-radius:12px;margin-bottom:16px}
+#teacherWarnings textarea{resize:vertical}
+@media(min-width:760px){
+  #teacherWarnings #warningForm{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  #teacherWarnings #warningForm>label:has(textarea),#teacherWarnings #warningForm>p,#teacherWarnings .warning-actions{grid-column:1/-1}
+}
+#teacherWarnings #warningTable{min-width:820px}
+#teacherWarnings #warningTable th{background:#e8f2ed}
 #teacherWarnings::backdrop{background:#132f2b88}
 #teacherWarnings form{display:grid;gap:12px}#teacherWarnings label{display:grid;gap:4px}#teacherWarnings input,#teacherWarnings select,#teacherWarnings textarea{width:100%;box-sizing:border-box;padding:8px}#teacherWarnings .warning-actions{display:flex;gap:10px;flex-wrap:wrap}#teacherWarnings table{width:100%;border-collapse:collapse}#teacherWarnings :is(th,td){padding:7px;border:1px solid #c6d8d1;text-align:center}
 </style>
