@@ -864,7 +864,7 @@ async function ensureVisitSupervisorSession(){
 <style>
 #teacherWarnings{width:min(740px,92vw);max-height:86vh;border:1px solid #c6d8d1;border-radius:12px;padding:20px;color:#163b30;box-sizing:border-box}
 #teacherWarnings::backdrop{background:#132f2b88}
-#teacherWarnings form{display:grid;gap:12px}#teacherWarnings label{display:grid;gap:4px}#teacherWarnings input,#teacherWarnings select{width:100%;box-sizing:border-box;padding:8px}#teacherWarnings .warning-actions{display:flex;gap:10px;flex-wrap:wrap}#teacherWarnings table{width:100%;border-collapse:collapse}#teacherWarnings :is(th,td){padding:7px;border:1px solid #c6d8d1;text-align:center}
+#teacherWarnings form{display:grid;gap:12px}#teacherWarnings label{display:grid;gap:4px}#teacherWarnings input,#teacherWarnings select,#teacherWarnings textarea{width:100%;box-sizing:border-box;padding:8px}#teacherWarnings .warning-actions{display:flex;gap:10px;flex-wrap:wrap}#teacherWarnings table{width:100%;border-collapse:collapse}#teacherWarnings :is(th,td){padding:7px;border:1px solid #c6d8d1;text-align:center}
 </style>
 <dialog id="teacherWarnings" aria-labelledby="warningTitle">
   <h2 id="warningTitle">سجل إنذارات المعلمين</h2>
@@ -873,11 +873,12 @@ async function ensureVisitSupervisorSession(){
     <label>البند<select id="warningItem" required></select></label>
     <label>تاريخ الواقعة<input id="warningDate" type="date" required></label>
     <p id="warningDay"></p>
+    <label>ملاحظات إضافية <textarea id="warningNotes" maxlength="500" rows="3"></textarea></label>
     <p id="warningNext"></p>
     <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
     <p id="warningStatus" role="status"></p>
   </form>
-  <table><thead><tr><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody id="warningHistory"></tbody></table>
+  <table><thead><tr><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th><th>الملاحظات</th></tr></thead><tbody id="warningHistory"></tbody></table>
 </dialog>
 <script>
 {
@@ -901,7 +902,7 @@ async function ensureVisitSupervisorSession(){
     const history=field('History');history.replaceChildren();
     entries.forEach((entry,index)=>{
       const row=history.insertRow();
-      [number.format(index+1),day(entry.date),entry.date,actionFor(index+1)].forEach(value=>row.insertCell().textContent=value);
+      [number.format(index+1),day(entry.date),entry.date,actionFor(index+1),entry.notes||'—'].forEach(value=>row.insertCell().textContent=value);
     });
     const next=entries.length+1;
     field('Next').textContent='المرة '+number.format(next)+' — '+actionFor(next);
@@ -919,22 +920,56 @@ async function ensureVisitSupervisorSession(){
       current=selected;field('Status').textContent='';field('Save').disabled=saving;
     }catch(error){if(token===generation)field('Status').textContent='تعذر تحميل السجل. أعد اختيار البند.';}
   }
-  window.openTeacherWarnings=()=>{
+  const teacherNames=new Map();
+  async function getTeacherName(id){
+    if(teacherNames.has(id))return teacherNames.get(id);
+    const collection=db.collection('teachers');
+    const exact=await collection.doc(id).get();
+    const profile=exact.data();
+    if(profile?.name){teacherNames.set(id,profile.name);return profile.name;}
+    const user=await db.collection('users').doc(id).get();
+    const account=user.data();
+    if(normalize(account?.role)==='teacher'&&account.name){teacherNames.set(id,account.name);return account.name;}
+    if(/^\d{8,15}$/.test(id)){
+      const matches=await collection.where('phone','==',id).limit(2).get();
+      if(matches.size===1){
+        const name=matches.docs[0].data().name;
+        if(name){teacherNames.set(id,name);return name;}
+      }
+    }
+    return undefined;
+  }
+  window.openTeacherWarnings=async()=>{
     if(rasedAuthGet('currentUserRole')!=='supervisor'||sessionStorage.getItem('rasedExecutiveReadOnly')==='1'||dialog.open)return;
-    const names=new Map();
-    for(const teacher of teachers){for(const id of [teacher.username,teacher.email])if(id)names.set(normalize(id),teacher.name);}
-    field('Teacher').replaceChildren(new Option('اختر المعلم',''),...assignedTeacherEmails.map(email=>new Option(names.get(email)||email,email)));
+    const supervisor=actor(),assigned=[...new Set(assignedTeacherEmails)];
+    for(const teacher of teachers){
+      if(!teacher.name)continue;
+      for(const id of [teacher.username,teacher.email,teacher.phone,teacher.mobile,teacher.code])if(id)teacherNames.set(normalize(id),teacher.name);
+    }
+    field('Teacher').replaceChildren(new Option('جارٍ تحميل أسماء المعلمين…',''));
+    field('Teacher').disabled=true;
+    field('Item').disabled=true;
     field('Item').replaceChildren(new Option('اختر البند',''),...items.map((label,index)=>new Option(label,String(index+1))));
     field('Date').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Riyadh'});
     field('Day').textContent=day(field('Date').value);
+    field('Notes').value='';
     dialog.showModal();load();
-    if(!assignedTeacherEmails.length)field('Status').textContent='لا يوجد معلمون مسندون لهذا الحساب.';
+    const token=generation;
+    const names=await Promise.allSettled(assigned.map(getTeacherName));
+    if(!dialog.open||actor()!==supervisor||generation!==token)return;
+    const visible=assigned.flatMap((id,index)=>names[index].status==='fulfilled'&&names[index].value?[{id,name:names[index].value}]:[]);
+    visible.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+    field('Teacher').replaceChildren(new Option('اختر المعلم',''),...visible.map(({id,name})=>new Option(name,id)));
+    field('Teacher').disabled=!visible.length;
+    field('Item').disabled=!visible.length;
+    if(!assigned.length)field('Status').textContent='لا يوجد معلمون مسندون لهذا الحساب.';
+    else if(visible.length!==assigned.length)field('Status').textContent='تعذر تحميل اسم بعض المعلمين المسندين. تم عرض الأسماء المتاحة فقط.';
   };
   [field('Teacher'),field('Item')].forEach(control=>control.addEventListener('change',load));
   field('Date').addEventListener('change',()=>{field('Day').textContent=day(field('Date').value);});
   field('Form').addEventListener('submit',async event=>{
     event.preventDefault();
-    const selected=selection(), date=field('Date').value;
+    const selected=selection(), date=field('Date').value, notes=field('Notes').value.trim();
     if(saving||!selected||current?.ref.path!==selected.ref.path||!date)return;
     const token=generation,id=crypto.randomUUID();
     saving=true;field('Save').disabled=true;field('Status').textContent='جارٍ حفظ الإجراء…';
@@ -945,11 +980,11 @@ async function ensureVisitSupervisorSession(){
         const entries=Array.isArray(previous)?previous:[];
         if(entries.some(entry=>entry.id===id))return entries;
         const occurrence=entries.length+1;
-        const updated=[...entries,{id,date,occurrence,action:actionFor(occurrence)}];
+        const updated=[...entries,{id,date,occurrence,action:actionFor(occurrence),notes}];
         transaction.set(selected.ref,{supervisor:selected.supervisor,teacher:selected.teacher,item:selected.item,entries:updated,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
         return updated;
       });
-      if(token===generation){display(entries);field('Status').textContent='تم حفظ '+actionFor(entries.length)+' — المرة '+number.format(entries.length)+'.';}
+      if(token===generation){display(entries);if(field('Notes').value.trim()===notes)field('Notes').value='';field('Status').textContent='تم حفظ '+actionFor(entries.length)+' — المرة '+number.format(entries.length)+'.';}
     }catch(error){if(token===generation)field('Status').textContent='تعذر حفظ الإجراء. حاول مرة أخرى.';}
     finally{saving=false;if(current)field('Save').disabled=false;}
   });
