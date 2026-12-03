@@ -878,7 +878,7 @@ async function ensureVisitSupervisorSession(){
     <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
     <p id="warningStatus" role="status"></p>
   </form>
-  <table><thead><tr><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th><th>الملاحظات</th></tr></thead><tbody id="warningHistory"></tbody></table>
+  <table><thead><tr><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th><th>الملاحظات</th><th>واتساب</th></tr></thead><tbody id="warningHistory"></tbody></table>
 </dialog>
 <script>
 {
@@ -902,7 +902,23 @@ async function ensureVisitSupervisorSession(){
     const history=field('History');history.replaceChildren();
     entries.forEach((entry,index)=>{
       const row=history.insertRow();
-      [number.format(index+1),day(entry.date),entry.date,actionFor(index+1),entry.notes||'—'].forEach(value=>row.insertCell().textContent=value);
+      const occurrence=index+1;
+      [number.format(occurrence),day(entry.date),entry.date,actionFor(occurrence),entry.notes||'—'].forEach(value=>row.insertCell().textContent=value);
+      const target=row.insertCell();
+      const selected=selection(), phone=teacherPhones.get(selected?.teacher);
+      if(!phone){target.textContent='رقم الجوال غير متاح';return;}
+      const name=teacherNames.get(selected.teacher);
+      const message=[
+        'السلام عليكم أ. '+name+'،',
+        'بخصوص بند: '+items[selected.item-1]+'، بتاريخ '+day(entry.date)+' '+entry.date+'.',
+        'الإجراء المسجل: '+actionFor(occurrence)+' (المرة '+number.format(occurrence)+').',
+        entry.notes?'الملاحظات: '+entry.notes:'',
+        'نأمل الاطلاع ومعالجة الملاحظة. شكرًا لتعاونكم.'
+      ].filter(Boolean).join('\n');
+      const link=document.createElement('a');
+      link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+      link.target='_blank';link.rel='noopener noreferrer';link.textContent='فتح واتساب';
+      target.append(link);
     });
     const next=entries.length+1;
     field('Next').textContent='المرة '+number.format(next)+' — '+actionFor(next);
@@ -920,21 +936,37 @@ async function ensureVisitSupervisorSession(){
       current=selected;field('Status').textContent='';field('Save').disabled=saving;
     }catch(error){if(token===generation)field('Status').textContent='تعذر تحميل السجل. أعد اختيار البند.';}
   }
-  const teacherNames=new Map();
+  const teacherNames=new Map(),teacherPhones=new Map();
+  function teacherWhatsAppNumber(value){
+    const source=String(value??'').trim()
+      .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    const clean=source.replace(/[\s()+-]/g,'').replace(/^00/,'');
+    if(/^05[0-9]{8}$/.test(clean))return '966'+clean.slice(1);
+    if(/^5[0-9]{8}$/.test(clean))return '966'+clean;
+    if(/^9665[0-9]{8}$/.test(clean)||(/^(\+|00)/.test(source)&&/^[1-9][0-9]{7,14}$/.test(clean)))return clean;
+    return '';
+  }
+  function rememberTeacher(id,profile){
+    teacherNames.set(id,profile.name);
+    const phone=[profile.phone,profile.mobile,profile.phoneNumber,id].map(teacherWhatsAppNumber).find(Boolean);
+    if(phone)teacherPhones.set(id,phone);
+    return profile.name;
+  }
   async function getTeacherName(id){
     if(teacherNames.has(id))return teacherNames.get(id);
     const collection=db.collection('teachers');
     const exact=await collection.doc(id).get();
     const profile=exact.data();
-    if(profile?.name){teacherNames.set(id,profile.name);return profile.name;}
+    if(profile?.name)return rememberTeacher(id,profile);
     const user=await db.collection('users').doc(id).get();
     const account=user.data();
-    if(normalize(account?.role)==='teacher'&&account.name){teacherNames.set(id,account.name);return account.name;}
+    if(normalize(account?.role)==='teacher'&&account.name)return rememberTeacher(id,account);
     if(/^\d{8,15}$/.test(id)){
       const matches=await collection.where('phone','==',id).limit(2).get();
       if(matches.size===1){
-        const name=matches.docs[0].data().name;
-        if(name){teacherNames.set(id,name);return name;}
+        const profile=matches.docs[0].data();
+        if(profile.name)return rememberTeacher(id,profile);
       }
     }
     return undefined;
@@ -944,7 +976,7 @@ async function ensureVisitSupervisorSession(){
     const supervisor=actor(),assigned=[...new Set(assignedTeacherEmails)];
     for(const teacher of teachers){
       if(!teacher.name)continue;
-      for(const id of [teacher.username,teacher.email,teacher.phone,teacher.mobile,teacher.code])if(id)teacherNames.set(normalize(id),teacher.name);
+      for(const id of [teacher.username,teacher.email,teacher.phone,teacher.mobile,teacher.code])if(id)rememberTeacher(normalize(id),teacher);
     }
     field('Teacher').replaceChildren(new Option('جارٍ تحميل أسماء المعلمين…',''));
     field('Teacher').disabled=true;
