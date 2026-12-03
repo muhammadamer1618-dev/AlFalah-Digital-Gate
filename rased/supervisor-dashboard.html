@@ -875,10 +875,14 @@ async function ensureVisitSupervisorSession(){
     <p id="warningDay"></p>
     <label>ملاحظات إضافية <textarea id="warningNotes" maxlength="500" rows="3"></textarea></label>
     <p id="warningNext"></p>
-    <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
+    <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" id="warningCancel" hidden>إلغاء التعديل</button><button type="button" id="warningPrint" disabled>طباعة سجل المعلم</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
     <p id="warningStatus" role="status"></p>
   </form>
-  <table><thead><tr><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th><th>الملاحظات</th><th>واتساب</th></tr></thead><tbody id="warningHistory"></tbody></table>
+  <section aria-label="سجل المعلم">
+    <h3>سجل المعلم</h3>
+    <ul id="warningCounts"></ul>
+    <div style="overflow-x:auto"><table id="warningTable"><thead><tr><th>البند</th><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th><th>الملاحظات</th><th data-warning-controls>واتساب</th><th data-warning-controls>الإدارة</th></tr></thead><tbody id="warningHistory"></tbody></table></div>
+  </section>
 </dialog>
 <script>
 {
@@ -889,52 +893,116 @@ async function ensureVisitSupervisorSession(){
   const actor=()=>normalize(rasedAuthGet('currentUserEmail')||rasedAuthGet('currentUser'));
   const weekday=new Intl.DateTimeFormat('ar-SA',{weekday:'long',timeZone:'Asia/Riyadh'});
   const number=new Intl.NumberFormat('ar-SA');
-  let generation=0, saving=false, current=null;
+  let generation=0,saving=false,current=null,editing=null,records=new Map();
   const actionFor=occurrence=>occurrence===1?'إنذار':'مساءلة';
   const day=date=>date?weekday.format(new Date(date+'T12:00:00+03:00')):'';
+  const activeEntries=entries=>entries.filter(entry=>!entry.deleted);
   function selection(){
-    const supervisor=actor(), teacher=field('Teacher').value, item=Number(field('Item').value);
-    if(!supervisor||rasedAuthGet('currentUserRole')!=='supervisor'||sessionStorage.getItem('rasedExecutiveReadOnly')==='1'||!assignedTeacherEmails.includes(teacher)||!items[item-1])return null;
-    const ref=db.collection('supervisorTeacherWarnings').doc([supervisor,teacher,item].map(value=>encodeURIComponent(String(value))).join('|'));
-    return {supervisor,teacher,item,ref};
+    const supervisor=actor(),teacher=field('Teacher').value;
+    if(!supervisor||rasedAuthGet('currentUserRole')!=='supervisor'||sessionStorage.getItem('rasedExecutiveReadOnly')==='1'||!assignedTeacherEmails.includes(teacher))return null;
+    return {supervisor,teacher};
   }
-  function display(entries){
-    const history=field('History');history.replaceChildren();
-    entries.forEach((entry,index)=>{
-      const row=history.insertRow();
-      const occurrence=index+1;
-      [number.format(occurrence),day(entry.date),entry.date,actionFor(occurrence),entry.notes||'—'].forEach(value=>row.insertCell().textContent=value);
-      const target=row.insertCell();
-      const selected=selection(), phone=teacherPhones.get(selected?.teacher);
-      if(!phone){target.textContent='رقم الجوال غير متاح';return;}
-      const name=teacherNames.get(selected.teacher);
-      const message=[
-        'السلام عليكم أ. '+name+'،',
-        'بخصوص بند: '+items[selected.item-1]+'، بتاريخ '+day(entry.date)+' '+entry.date+'.',
-        'الإجراء المسجل: '+actionFor(occurrence)+' (المرة '+number.format(occurrence)+').',
-        entry.notes?'الملاحظات: '+entry.notes:'',
-        'نأمل الاطلاع ومعالجة الملاحظة. شكرًا لتعاونكم.'
-      ].filter(Boolean).join('\n');
-      const link=document.createElement('a');
-      link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
-      link.target='_blank';link.rel='noopener noreferrer';link.textContent='فتح واتساب';
-      target.append(link);
-    });
-    const next=entries.length+1;
-    field('Next').textContent='المرة '+number.format(next)+' — '+actionFor(next);
+  function refFor(selected,item){
+    return db.collection('supervisorTeacherWarnings').doc([selected.supervisor,selected.teacher,item].map(value=>encodeURIComponent(String(value))).join('|'));
+  }
+  function selectedIsCurrent(selected){
+    const scope=selection();
+    return scope?.supervisor===selected.supervisor&&scope.teacher===selected.teacher;
+  }
+  function resetEdit(){
+    editing=null;field('Cancel').hidden=true;field('Save').textContent='حفظ الإجراء';
+    field('Item').disabled=!current;field('Notes').value='';
+  }
+  function refreshAction(){
+    const item=Number(field('Item').value);
+    const saved=records.get(item)||[];
+    const next=Math.max(0,...saved.map(entry=>Number(entry.occurrence)||0))+1;
+    field('Next').textContent=current&&items[item-1]?(editing?'تعديل إجراء محفوظ':'المرة '+number.format(next)+' — '+actionFor(activeEntries(saved).length+1)):'';
+    field('Save').disabled=saving||!current||!items[item-1];
+  }
+  function renderHistory(){
+    const history=field('History'),counts=field('Counts');history.replaceChildren();counts.replaceChildren();
+    const entries=[];
+    for(const [item,saved] of records){
+      const active=activeEntries(saved);
+      if(!active.length)continue;
+      const label=document.createElement('li');label.textContent=items[item-1]+' — '+number.format(active.length)+' مرة';counts.append(label);
+      active.forEach((entry,index)=>entries.push({item,entry,occurrence:entry.occurrence??index+1}));
+    }
+    entries.sort((a,b)=>String(b.entry.date).localeCompare(String(a.entry.date))||a.item-b.item||b.occurrence-a.occurrence);
+    field('Print').disabled=!entries.length;
+    for(const {item,entry,occurrence} of entries){
+      const row=history.insertRow(),action=entry.action||actionFor(occurrence);
+      [items[item-1],number.format(occurrence),day(entry.date),entry.date,action,entry.notes||'—'].forEach(value=>row.insertCell().textContent=value);
+      const whatsApp=row.insertCell();whatsApp.dataset.warningControls='';
+      const phone=teacherPhones.get(current?.teacher);
+      if(phone){
+        const message=['السلام عليكم أ. '+teacherNames.get(current.teacher)+'،','بخصوص بند: '+items[item-1]+'، بتاريخ '+day(entry.date)+' '+entry.date+'.','الإجراء المسجل: '+action+' (المرة '+number.format(occurrence)+').',entry.notes?'الملاحظات: '+entry.notes:'','نأمل الاطلاع ومعالجة الملاحظة. شكرًا لتعاونكم.'].filter(Boolean).join('\n');
+        const link=document.createElement('a');link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+        link.target='_blank';link.rel='noopener noreferrer';link.textContent='فتح واتساب';whatsApp.append(link);
+      }else whatsApp.textContent='رقم الجوال غير متاح';
+      const commands=row.insertCell();commands.dataset.warningControls='';
+      const edit=document.createElement('button'),remove=document.createElement('button');
+      edit.type=remove.type='button';edit.textContent='تعديل';remove.textContent='حذف';
+      edit.onclick=()=>{
+        if(saving||!current||!selectedIsCurrent(current))return;
+        editing={item,id:entry.id};field('Item').value=String(item);field('Item').disabled=true;
+        field('Date').value=entry.date;field('Day').textContent=day(entry.date);field('Notes').value=entry.notes||'';
+        field('Cancel').hidden=false;field('Save').textContent='حفظ التعديل';refreshAction();field('Date').focus();
+      };
+      remove.onclick=()=>{
+        if(saving||!current||!selectedIsCurrent(current)||!confirm('حذف هذا الإجراء من سجل المعلم؟'))return;
+        changeEntry(item,entry.id,'delete');
+      };
+      commands.append(edit,remove);
+    }
+    refreshAction();
   }
   async function load(){
-    const token=++generation;current=null;
-    field('Save').disabled=true;field('Status').textContent='';field('Next').textContent='';field('History').replaceChildren();
-    const selected=selection();
-    if(!selected)return;
-    field('Status').textContent='جارٍ تحميل السجل…';
+    const token=++generation;current=null;records=new Map();resetEdit();
+    field('Status').textContent='';renderHistory();
+    const selected=selection();if(!selected)return;
+    field('Status').textContent='جارٍ تحميل سجل المعلم…';
     try{
-      const doc=await selected.ref.get();
-      if(token!==generation)return;
-      display(Array.isArray(doc.data()?.entries)?doc.data().entries:[]);
-      current=selected;field('Status').textContent='';field('Save').disabled=saving;
-    }catch(error){if(token===generation)field('Status').textContent='تعذر تحميل السجل. أعد اختيار البند.';}
+      const results=await db.collection('supervisorTeacherWarnings').where('supervisor','==',selected.supervisor).where('teacher','==',selected.teacher).get();
+      if(token!==generation||!selectedIsCurrent(selected))return;
+      results.forEach(doc=>{
+        const data=doc.data(),item=Number(data.item);
+        if(items[item-1]&&doc.id===refFor(selected,item).id&&Array.isArray(data.entries))records.set(item,data.entries);
+      });
+      current=selected;field('Item').disabled=false;renderHistory();
+      field('Status').textContent=field('Print').disabled?'لا توجد إجراءات مسجلة لهذا المعلم.':'';
+    }catch(error){if(token===generation)field('Status').textContent='تعذر تحميل السجل. أعد اختيار المعلم.';}
+  }
+  async function changeEntry(item,id,mode,date,notes){
+    const selected=current;
+    if(saving||!selected||!selectedIsCurrent(selected)||!items[item-1])return;
+    const token=generation,ref=refFor(selected,item);
+    saving=true;refreshAction();field('Status').textContent='جارٍ حفظ السجل…';
+    try{
+      const result=await db.runTransaction(async transaction=>{
+        const snapshot=await transaction.get(ref),data=snapshot.data();
+        if(data&&(data.supervisor!==selected.supervisor||data.teacher!==selected.teacher||Number(data.item)!==item))throw Error('Record scope changed');
+        const entries=Array.isArray(data?.entries)?data.entries:[];
+        let updated;
+        if(mode==='add'){
+          if(entries.some(entry=>entry.id===id))return entries;
+          const count=activeEntries(entries).length;
+          const occurrence=Math.max(0,...entries.map(entry=>Number(entry.occurrence)||0))+1;
+          updated=[...entries,{id,date,notes,occurrence,action:actionFor(count+1)}];
+        }else{
+          if(!entries.some(entry=>entry.id===id&&!entry.deleted))throw Error('Entry no longer exists');
+          updated=entries.map(entry=>entry.id!==id?entry:mode==='delete'?{...entry,deleted:true}:{...entry,date,notes});
+        }
+        transaction.set(ref,{supervisor:selected.supervisor,teacher:selected.teacher,item,entries:updated,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        return updated;
+      });
+      if(token===generation&&selectedIsCurrent(selected)){
+        records.set(item,result);resetEdit();renderHistory();
+        field('Status').textContent=mode==='delete'?'تم حذف الإجراء من السجل.':mode==='edit'?'تم حفظ التعديل.':'تم حفظ الإجراء.';
+      }
+    }catch(error){if(token===generation)field('Status').textContent='تعذر حفظ التغيير. حاول مرة أخرى.';}
+    finally{saving=false;refreshAction();}
   }
   const teacherNames=new Map(),teacherPhones=new Map();
   function teacherWhatsAppNumber(value){
@@ -997,28 +1065,29 @@ async function ensureVisitSupervisorSession(){
     if(!assigned.length)field('Status').textContent='لا يوجد معلمون مسندون لهذا الحساب.';
     else if(visible.length!==assigned.length)field('Status').textContent='تعذر تحميل اسم بعض المعلمين المسندين. تم عرض الأسماء المتاحة فقط.';
   };
-  [field('Teacher'),field('Item')].forEach(control=>control.addEventListener('change',load));
+  field('Teacher').addEventListener('change',load);
+  field('Item').addEventListener('change',refreshAction);
   field('Date').addEventListener('change',()=>{field('Day').textContent=day(field('Date').value);});
-  field('Form').addEventListener('submit',async event=>{
+  field('Cancel').addEventListener('click',()=>{resetEdit();refreshAction();});
+  field('Form').addEventListener('submit',event=>{
     event.preventDefault();
-    const selected=selection(), date=field('Date').value, notes=field('Notes').value.trim();
-    if(saving||!selected||current?.ref.path!==selected.ref.path||!date)return;
-    const token=generation,id=crypto.randomUUID();
-    saving=true;field('Save').disabled=true;field('Status').textContent='جارٍ حفظ الإجراء…';
-    try{
-      const entries=await db.runTransaction(async transaction=>{
-        const snapshot=await transaction.get(selected.ref);
-        const previous=snapshot.data()?.entries;
-        const entries=Array.isArray(previous)?previous:[];
-        if(entries.some(entry=>entry.id===id))return entries;
-        const occurrence=entries.length+1;
-        const updated=[...entries,{id,date,occurrence,action:actionFor(occurrence),notes}];
-        transaction.set(selected.ref,{supervisor:selected.supervisor,teacher:selected.teacher,item:selected.item,entries:updated,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-        return updated;
-      });
-      if(token===generation){display(entries);if(field('Notes').value.trim()===notes)field('Notes').value='';field('Status').textContent='تم حفظ '+actionFor(entries.length)+' — المرة '+number.format(entries.length)+'.';}
-    }catch(error){if(token===generation)field('Status').textContent='تعذر حفظ الإجراء. حاول مرة أخرى.';}
-    finally{saving=false;if(current)field('Save').disabled=false;}
+    const item=Number(field('Item').value),date=field('Date').value,notes=field('Notes').value.trim();
+    if(date)changeEntry(item,editing?.id||crypto.randomUUID(),editing?'edit':'add',date,notes);
+  });
+  field('Print').addEventListener('click',()=>{
+    if(!current||!selectedIsCurrent(current)||field('Print').disabled)return;
+    const page=document.implementation.createHTMLDocument('سجل إجراءات المعلم');
+    page.documentElement.lang='ar';page.documentElement.dir='rtl';
+    const style=page.createElement('style');
+    style.textContent='@page{size:A4 portrait;margin:12mm}body{font:11pt Tahoma,Arial}h1{text-align:center;font-size:16pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #666;padding:5px;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}';
+    const heading=page.createElement('h1');heading.textContent='سجل إجراءات المعلم — '+teacherNames.get(current.teacher);
+    const table=page.importNode(field('Table'),true);table.querySelectorAll('[data-warning-controls]').forEach(cell=>cell.remove());
+    page.head.append(style);page.body.append(heading,page.importNode(field('Counts'),true),table);
+    const frame=document.createElement('iframe');frame.title='طباعة سجل المعلم';frame.style.cssText='position:fixed;width:1px;height:1px;opacity:0;border:0';
+    frame.addEventListener('load',()=>{
+      const preview=frame.contentWindow;preview.addEventListener('afterprint',()=>frame.remove(),{once:true});preview.focus();preview.print();
+    },{once:true});
+    frame.srcdoc='<!doctype html>'+page.documentElement.outerHTML;document.body.append(frame);
   });
 }
 </script>
