@@ -424,101 +424,7 @@ function printSupervisorMessages(){
  if(!rows.length){alert("لا توجد رسائل للطباعة وفق البحث الحالي");return;}
  const win=window.open("","_blank","width=1100,height=750");
  if(!win){alert("اسمح بالنوافذ المنبثقة لطباعة الرسائل");return;}
- const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>سجل رسائل أولياء الأمور</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#172b3f}h2{text-align:center;color:#004c3f;margin-bottom:5px}p{text-align:center;color:#666}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #bbc9c3;padding:7px 5px;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf3ef}thead{display:table-header-group}tr{break-inside:avoid}.msg{white-space:pre-wrap;min-width:190px}@media print{button{display:none}}</style></head><body><h2>مدارس الفلاح الأهلية — سجل رسائل أولياء الأمور</h2><p>عدد الرسائل: '+rows.length+' | تاريخ الطباعة: '+esc(new Date().toLocaleDateString("ar-SA"))+'</p><table><thead><tr><th>#</th><th>المعلم</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>النوع / الاختبار</th><th>الجوال</th><th>نص الرسالة</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.teacherName||"")+'</td><td>'+esc(x.studentName||"")+'</td><td>'+esc((x.grade||"")+"/"+(x.section||""))+'</td><td>'+esc(x.subjectName||"")+'</td><td>'+esc(x.messageType==="custom"?"رسالة عامة":(x.testName||"نتيجة اختبار"))+'</td><td>'+esc(x.guardianPhone||"")+'</td><td class="msg">'+esc(x.message||"")+'</td></tr>').join("")+'</tbody></table><style>
-#teacherWarnings{width:min(740px,92vw);max-height:86vh;border:1px solid #c6d8d1;border-radius:12px;padding:20px;color:#163b30;box-sizing:border-box}
-#teacherWarnings::backdrop{background:#132f2b88}
-#teacherWarnings form{display:grid;gap:12px}#teacherWarnings label{display:grid;gap:4px}#teacherWarnings input,#teacherWarnings select{width:100%;box-sizing:border-box;padding:8px}#teacherWarnings .warning-actions{display:flex;gap:10px;flex-wrap:wrap}#teacherWarnings table{width:100%;border-collapse:collapse}#teacherWarnings :is(th,td){padding:7px;border:1px solid #c6d8d1;text-align:center}
-</style>
-<dialog id="teacherWarnings" aria-labelledby="warningTitle">
-  <h2 id="warningTitle">سجل إنذارات المعلمين</h2>
-  <form id="warningForm">
-    <label>المعلم<select id="warningTeacher" required></select></label>
-    <label>البند<select id="warningItem" required></select></label>
-    <label>تاريخ الواقعة<input id="warningDate" type="date" required></label>
-    <p id="warningDay"></p>
-    <p id="warningNext"></p>
-    <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
-    <p id="warningStatus" role="status"></p>
-  </form>
-  <table><thead><tr><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody id="warningHistory"></tbody></table>
-</dialog>
-<script>
-{
-  const items=["عدم ارتداء الملابس الرسمية","الالتزام والمشاركة الفعالة في الطابور الصباحي","تكرار خروج الطلاب أثناء الحصة","تحدث الطلاب مع بعض أثناء الحصة","تصحيح الأعمال التحريرية","رصد غياب الطلاب في سجلات الغياب","تفعيل سجل متابعة الدرجات","تنفيذ حصة تبادل الزيارات","استخدام الجوال أثناء الحصة","نوم بعض الطلاب أثناء الشرح","الدقة في تسجيل التأخر الصباحي والغياب للطلاب","التأخر عن الدوام الصباحي","عدم أخذ الغياب في برنامج التحضير الذكي","عدم ارتداء بطاقة التعريف","عدم الالتزام بالتعليمات","متابعة واجبات الطلاب","إعداد الخطة الأسبوعية للطلاب","إعداد التحضير على منصة مدرستي","إرسال رسائل لأولياء أمور الطلاب","تنفيذ النشاط المكلف به","إعداد وتفعيل خطة الزيارات الصفية","الالتزام بالمناوبات المكلف بها","عدم الانتهاء من الأعمال المطلوبة في الوقت المحدد","كتابة البيانات واضحة في دفتر الحضور والانصراف","التأخر عن دخول الحصص الدراسية"];
-  const field=id=>document.getElementById('warning'+id);
-  const dialog=document.getElementById('teacherWarnings');
-  const normalize=value=>String(value??'').trim().toLowerCase();
-  const actor=()=>normalize(rasedAuthGet('currentUserEmail')||rasedAuthGet('currentUser'));
-  const weekday=new Intl.DateTimeFormat('ar-SA',{weekday:'long',timeZone:'Asia/Riyadh'});
-  const number=new Intl.NumberFormat('ar-SA');
-  let generation=0, saving=false, current=null;
-  const actionFor=occurrence=>occurrence===1?'إنذار':'مساءلة';
-  const day=date=>date?weekday.format(new Date(date+'T12:00:00+03:00')):'';
-  function selection(){
-    const supervisor=actor(), teacher=field('Teacher').value, item=Number(field('Item').value);
-    if(!supervisor||rasedAuthGet('currentUserRole')!=='supervisor'||sessionStorage.getItem('rasedExecutiveReadOnly')==='1'||!assignedTeacherEmails.includes(teacher)||!items[item-1])return null;
-    const ref=db.collection('supervisorTeacherWarnings').doc([supervisor,teacher,item].map(value=>encodeURIComponent(String(value))).join('|'));
-    return {supervisor,teacher,item,ref};
-  }
-  function display(entries){
-    const history=field('History');history.replaceChildren();
-    entries.forEach((entry,index)=>{
-      const row=history.insertRow();
-      [number.format(index+1),day(entry.date),entry.date,actionFor(index+1)].forEach(value=>row.insertCell().textContent=value);
-    });
-    const next=entries.length+1;
-    field('Next').textContent='المرة '+number.format(next)+' — '+actionFor(next);
-  }
-  async function load(){
-    const token=++generation;current=null;
-    field('Save').disabled=true;field('Status').textContent='';field('Next').textContent='';field('History').replaceChildren();
-    const selected=selection();
-    if(!selected)return;
-    field('Status').textContent='جارٍ تحميل السجل…';
-    try{
-      const doc=await selected.ref.get();
-      if(token!==generation)return;
-      display(Array.isArray(doc.data()?.entries)?doc.data().entries:[]);
-      current=selected;field('Status').textContent='';field('Save').disabled=saving;
-    }catch(error){if(token===generation)field('Status').textContent='تعذر تحميل السجل. أعد اختيار البند.';}
-  }
-  window.openTeacherWarnings=()=>{
-    if(rasedAuthGet('currentUserRole')!=='supervisor'||sessionStorage.getItem('rasedExecutiveReadOnly')==='1'||dialog.open)return;
-    const names=new Map();
-    for(const teacher of teachers){for(const id of [teacher.username,teacher.email])if(id)names.set(normalize(id),teacher.name);}
-    field('Teacher').replaceChildren(new Option('اختر المعلم',''),...assignedTeacherEmails.map(email=>new Option(names.get(email)||email,email)));
-    field('Item').replaceChildren(new Option('اختر البند',''),...items.map((label,index)=>new Option(label,String(index+1))));
-    field('Date').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Riyadh'});
-    field('Day').textContent=day(field('Date').value);
-    dialog.showModal();load();
-    if(!assignedTeacherEmails.length)field('Status').textContent='لا يوجد معلمون مسندون لهذا الحساب.';
-  };
-  [field('Teacher'),field('Item')].forEach(control=>control.addEventListener('change',load));
-  field('Date').addEventListener('change',()=>{field('Day').textContent=day(field('Date').value);});
-  field('Form').addEventListener('submit',async event=>{
-    event.preventDefault();
-    const selected=selection(), date=field('Date').value;
-    if(saving||!selected||current?.ref.path!==selected.ref.path||!date)return;
-    const token=generation,id=crypto.randomUUID();
-    saving=true;field('Save').disabled=true;field('Status').textContent='جارٍ حفظ الإجراء…';
-    try{
-      const entries=await db.runTransaction(async transaction=>{
-        const snapshot=await transaction.get(selected.ref);
-        const previous=snapshot.data()?.entries;
-        const entries=Array.isArray(previous)?previous:[];
-        if(entries.some(entry=>entry.id===id))return entries;
-        const occurrence=entries.length+1;
-        const updated=[...entries,{id,date,occurrence,action:actionFor(occurrence)}];
-        transaction.set(selected.ref,{supervisor:selected.supervisor,teacher:selected.teacher,item:selected.item,entries:updated,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-        return updated;
-      });
-      if(token===generation){display(entries);field('Status').textContent='تم حفظ '+actionFor(entries.length)+' — المرة '+number.format(entries.length)+'.';}
-    }catch(error){if(token===generation)field('Status').textContent='تعذر حفظ الإجراء. حاول مرة أخرى.';}
-    finally{saving=false;if(current)field('Save').disabled=false;}
-  });
-}
-</script>
-</body></html>';
+ const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>سجل رسائل أولياء الأمور</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#172b3f}h2{text-align:center;color:#004c3f;margin-bottom:5px}p{text-align:center;color:#666}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #bbc9c3;padding:7px 5px;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf3ef}thead{display:table-header-group}tr{break-inside:avoid}.msg{white-space:pre-wrap;min-width:190px}@media print{button{display:none}}</style></head><body><h2>مدارس الفلاح الأهلية — سجل رسائل أولياء الأمور</h2><p>عدد الرسائل: '+rows.length+' | تاريخ الطباعة: '+esc(new Date().toLocaleDateString("ar-SA"))+'</p><table><thead><tr><th>#</th><th>المعلم</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>النوع / الاختبار</th><th>الجوال</th><th>نص الرسالة</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.teacherName||"")+'</td><td>'+esc(x.studentName||"")+'</td><td>'+esc((x.grade||"")+"/"+(x.section||""))+'</td><td>'+esc(x.subjectName||"")+'</td><td>'+esc(x.messageType==="custom"?"رسالة عامة":(x.testName||"نتيجة اختبار"))+'</td><td>'+esc(x.guardianPhone||"")+'</td><td class="msg">'+esc(x.message||"")+'</td></tr>').join("")+'</tbody></table></body></html>';
  win.document.open();win.document.write(html);win.document.close();win.focus();win.addEventListener("load",()=>win.print(),{once:true});
 }
 function renderMessages(){const filter=document.getElementById("messageTeacherFilter");const selected=filter.value;const names=[...new Set(messages.map(x=>String(x.teacherName||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));filter.innerHTML='<option value="">جميع المعلمين</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");filter.value=names.includes(selected)?selected:"";const teacher=filter.value;const rows=messages.filter(x=>!teacher||String(x.teacherName||"").trim()===teacher).sort((a,b)=>(b.sentAt?.seconds||0)-(a.sentAt?.seconds||0));messagesBody.innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.teacherName||"")}</td><td>${esc(x.studentName||"")}</td><td>${esc((x.grade||"")+"/"+(x.section||""))}</td><td>${esc(x.subjectName||"")}</td><td>${esc(x.messageType==='custom'?'رسالة عامة':(x.testName||'نتيجة اختبار'))}</td><td>${esc(x.guardianPhone||"")}</td><td style="text-align:right;white-space:pre-wrap;max-width:360px">${esc(x.message||"")}</td></tr>`).join('')||'<tr><td colspan="8">لا توجد رسائل.</td></tr>'}
@@ -965,5 +871,99 @@ async function ensureVisitSupervisorSession(){
 </style>
 <div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
 <!-- alfalah-designer-credit:end -->
+<style>
+#teacherWarnings{width:min(740px,92vw);max-height:86vh;border:1px solid #c6d8d1;border-radius:12px;padding:20px;color:#163b30;box-sizing:border-box}
+#teacherWarnings::backdrop{background:#132f2b88}
+#teacherWarnings form{display:grid;gap:12px}#teacherWarnings label{display:grid;gap:4px}#teacherWarnings input,#teacherWarnings select{width:100%;box-sizing:border-box;padding:8px}#teacherWarnings .warning-actions{display:flex;gap:10px;flex-wrap:wrap}#teacherWarnings table{width:100%;border-collapse:collapse}#teacherWarnings :is(th,td){padding:7px;border:1px solid #c6d8d1;text-align:center}
+</style>
+<dialog id="teacherWarnings" aria-labelledby="warningTitle">
+  <h2 id="warningTitle">سجل إنذارات المعلمين</h2>
+  <form id="warningForm">
+    <label>المعلم<select id="warningTeacher" required></select></label>
+    <label>البند<select id="warningItem" required></select></label>
+    <label>تاريخ الواقعة<input id="warningDate" type="date" required></label>
+    <p id="warningDay"></p>
+    <p id="warningNext"></p>
+    <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
+    <p id="warningStatus" role="status"></p>
+  </form>
+  <table><thead><tr><th>المرة</th><th>اليوم</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody id="warningHistory"></tbody></table>
+</dialog>
+<script>
+{
+  const items=["عدم ارتداء الملابس الرسمية","الالتزام والمشاركة الفعالة في الطابور الصباحي","تكرار خروج الطلاب أثناء الحصة","تحدث الطلاب مع بعض أثناء الحصة","تصحيح الأعمال التحريرية","رصد غياب الطلاب في سجلات الغياب","تفعيل سجل متابعة الدرجات","تنفيذ حصة تبادل الزيارات","استخدام الجوال أثناء الحصة","نوم بعض الطلاب أثناء الشرح","الدقة في تسجيل التأخر الصباحي والغياب للطلاب","التأخر عن الدوام الصباحي","عدم أخذ الغياب في برنامج التحضير الذكي","عدم ارتداء بطاقة التعريف","عدم الالتزام بالتعليمات","متابعة واجبات الطلاب","إعداد الخطة الأسبوعية للطلاب","إعداد التحضير على منصة مدرستي","إرسال رسائل لأولياء أمور الطلاب","تنفيذ النشاط المكلف به","إعداد وتفعيل خطة الزيارات الصفية","الالتزام بالمناوبات المكلف بها","عدم الانتهاء من الأعمال المطلوبة في الوقت المحدد","كتابة البيانات واضحة في دفتر الحضور والانصراف","التأخر عن دخول الحصص الدراسية"];
+  const field=id=>document.getElementById('warning'+id);
+  const dialog=document.getElementById('teacherWarnings');
+  const normalize=value=>String(value??'').trim().toLowerCase();
+  const actor=()=>normalize(rasedAuthGet('currentUserEmail')||rasedAuthGet('currentUser'));
+  const weekday=new Intl.DateTimeFormat('ar-SA',{weekday:'long',timeZone:'Asia/Riyadh'});
+  const number=new Intl.NumberFormat('ar-SA');
+  let generation=0, saving=false, current=null;
+  const actionFor=occurrence=>occurrence===1?'إنذار':'مساءلة';
+  const day=date=>date?weekday.format(new Date(date+'T12:00:00+03:00')):'';
+  function selection(){
+    const supervisor=actor(), teacher=field('Teacher').value, item=Number(field('Item').value);
+    if(!supervisor||rasedAuthGet('currentUserRole')!=='supervisor'||sessionStorage.getItem('rasedExecutiveReadOnly')==='1'||!assignedTeacherEmails.includes(teacher)||!items[item-1])return null;
+    const ref=db.collection('supervisorTeacherWarnings').doc([supervisor,teacher,item].map(value=>encodeURIComponent(String(value))).join('|'));
+    return {supervisor,teacher,item,ref};
+  }
+  function display(entries){
+    const history=field('History');history.replaceChildren();
+    entries.forEach((entry,index)=>{
+      const row=history.insertRow();
+      [number.format(index+1),day(entry.date),entry.date,actionFor(index+1)].forEach(value=>row.insertCell().textContent=value);
+    });
+    const next=entries.length+1;
+    field('Next').textContent='المرة '+number.format(next)+' — '+actionFor(next);
+  }
+  async function load(){
+    const token=++generation;current=null;
+    field('Save').disabled=true;field('Status').textContent='';field('Next').textContent='';field('History').replaceChildren();
+    const selected=selection();
+    if(!selected)return;
+    field('Status').textContent='جارٍ تحميل السجل…';
+    try{
+      const doc=await selected.ref.get();
+      if(token!==generation)return;
+      display(Array.isArray(doc.data()?.entries)?doc.data().entries:[]);
+      current=selected;field('Status').textContent='';field('Save').disabled=saving;
+    }catch(error){if(token===generation)field('Status').textContent='تعذر تحميل السجل. أعد اختيار البند.';}
+  }
+  window.openTeacherWarnings=()=>{
+    if(rasedAuthGet('currentUserRole')!=='supervisor'||sessionStorage.getItem('rasedExecutiveReadOnly')==='1'||dialog.open)return;
+    const names=new Map();
+    for(const teacher of teachers){for(const id of [teacher.username,teacher.email])if(id)names.set(normalize(id),teacher.name);}
+    field('Teacher').replaceChildren(new Option('اختر المعلم',''),...assignedTeacherEmails.map(email=>new Option(names.get(email)||email,email)));
+    field('Item').replaceChildren(new Option('اختر البند',''),...items.map((label,index)=>new Option(label,String(index+1))));
+    field('Date').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Riyadh'});
+    field('Day').textContent=day(field('Date').value);
+    dialog.showModal();load();
+    if(!assignedTeacherEmails.length)field('Status').textContent='لا يوجد معلمون مسندون لهذا الحساب.';
+  };
+  [field('Teacher'),field('Item')].forEach(control=>control.addEventListener('change',load));
+  field('Date').addEventListener('change',()=>{field('Day').textContent=day(field('Date').value);});
+  field('Form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const selected=selection(), date=field('Date').value;
+    if(saving||!selected||current?.ref.path!==selected.ref.path||!date)return;
+    const token=generation,id=crypto.randomUUID();
+    saving=true;field('Save').disabled=true;field('Status').textContent='جارٍ حفظ الإجراء…';
+    try{
+      const entries=await db.runTransaction(async transaction=>{
+        const snapshot=await transaction.get(selected.ref);
+        const previous=snapshot.data()?.entries;
+        const entries=Array.isArray(previous)?previous:[];
+        if(entries.some(entry=>entry.id===id))return entries;
+        const occurrence=entries.length+1;
+        const updated=[...entries,{id,date,occurrence,action:actionFor(occurrence)}];
+        transaction.set(selected.ref,{supervisor:selected.supervisor,teacher:selected.teacher,item:selected.item,entries:updated,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        return updated;
+      });
+      if(token===generation){display(entries);field('Status').textContent='تم حفظ '+actionFor(entries.length)+' — المرة '+number.format(entries.length)+'.';}
+    }catch(error){if(token===generation)field('Status').textContent='تعذر حفظ الإجراء. حاول مرة أخرى.';}
+    finally{saving=false;if(current)field('Save').disabled=false;}
+  });
+}
+</script>
 </body></html>
 
