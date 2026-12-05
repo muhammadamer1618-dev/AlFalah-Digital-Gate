@@ -1010,7 +1010,14 @@ Weekly Plan
 
 
 
+<style>
+#rasedWeeklyNotice{margin:0 0 12px;padding:10px;background:#eef6f1;border-radius:8px;line-height:1.5;text-align:start}
+body:has(#rasedWeeklyNotice:not([hidden])),body:has(#rasedWeeklyPassword:not([hidden])){overflow:auto}
+.page:has(#rasedWeeklyNotice:not([hidden])),.page:has(#rasedWeeklyPassword:not([hidden])){height:auto;min-height:100dvh;overflow:visible}
+#rasedWeeklyPassword .login-btn{margin-bottom:8px}
+</style>
 <form id="loginForm">
+<p id="rasedWeeklyNotice" hidden><strong>توحيد كلمة المرور</strong><br>لو كلمة مرور الخطة الأسبوعية مختلفة عن كلمة مرور راصد، سجّل الدخول بكلمة مرور الخطة الحالية. بعدها تقدر تضبط كلمة مرور الخطة لتطابق كلمة مرور راصد.</p>
 
 
 <div class="form-group">
@@ -1076,6 +1083,14 @@ class="message"
 ></div>
 
 
+</form>
+<form id="rasedWeeklyPassword" hidden>
+  <p><strong>توحيد كلمة المرور</strong><br>اكتب كلمة مرور راصد الحالية عشان تستخدمها بعد كده في الخطة الأسبوعية.</p>
+  <div class="form-group"><label for="rasedWeeklyNewPassword">كلمة المرور الموحّدة</label><input id="rasedWeeklyNewPassword" type="password" autocomplete="new-password" minlength="6" required></div>
+  <div class="form-group"><label for="rasedWeeklyConfirmPassword">تأكيد كلمة المرور</label><input id="rasedWeeklyConfirmPassword" type="password" autocomplete="new-password" minlength="6" required></div>
+  <button type="submit" class="login-btn">حفظ وفتح الخطة</button>
+  <button type="button" id="rasedWeeklySkip">فتح الخطة الآن</button>
+  <p id="rasedWeeklyStatus" role="status"></p>
 </form>
 
 
@@ -1166,6 +1181,7 @@ from
 import {
     getAuth,
     signInWithEmailAndPassword,
+    updatePassword,
     signOut
 }
 from
@@ -1233,6 +1249,33 @@ getFirestore(
    ELEMENTS
 =============================== */
 
+const weeklyPasswordForm=document.getElementById('rasedWeeklyPassword');
+const openWeeklyPlan=()=>window.location.replace('teacher.html');
+const fromRased=(()=>{
+  try{return window.parent!==window&&window.parent.location.pathname==='/rased/teacher.html';}
+  catch{return false;}
+})();
+if(fromRased)document.getElementById('rasedWeeklyNotice').hidden=false;
+let verifiedWeeklyUser=null;
+const weeklySkip=document.getElementById('rasedWeeklySkip');
+weeklySkip.addEventListener('click',openWeeklyPlan);
+weeklyPasswordForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=weeklyPasswordForm.querySelector('[type=submit]');
+  if(submit.disabled||!verifiedWeeklyUser||auth.currentUser?.uid!==verifiedWeeklyUser.uid)return;
+  const password=document.getElementById('rasedWeeklyNewPassword');
+  const confirmation=document.getElementById('rasedWeeklyConfirmPassword');
+  const status=document.getElementById('rasedWeeklyStatus');
+  if(password.value!==confirmation.value){status.textContent='كلمتا المرور غير متطابقتين.';confirmation.focus();return;}
+  submit.disabled=true;weeklySkip.disabled=true;status.textContent='جارٍ حفظ كلمة المرور…';
+  try{
+    await updatePassword(verifiedWeeklyUser,password.value);
+    weeklyPasswordForm.reset();openWeeklyPlan();
+  }catch(error){
+    status.textContent=error.code==='auth/requires-recent-login'?'انتهت صلاحية التحقق. أعد فتح صفحة الدخول وسجّل بحساب الخطة.':error.code==='auth/weak-password'?'كلمة المرور لا تستوفي متطلبات الأمان في الخطة.':'تعذر حفظ كلمة المرور. تحقق من الاتصال وحاول مرة أخرى.';
+    submit.disabled=false;weeklySkip.disabled=false;
+  }
+});
 const loginForm =
 document.getElementById(
     "loginForm"
@@ -1491,15 +1534,12 @@ loginForm.addEventListener(
 
 
 
-            setTimeout(
-                ()=>{
-
-                    window.location.href =
-                    "teacher.html";
-
-                },
-                350
-            );
+            if(fromRased){
+                verifiedWeeklyUser=credential.user;
+                loginForm.reset();loginForm.hidden=true;
+                weeklyPasswordForm.hidden=false;
+                document.getElementById('rasedWeeklyNewPassword').focus();
+            }else setTimeout(openWeeklyPlan,350);
 
 
         }
