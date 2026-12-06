@@ -114,6 +114,27 @@
     const completedDays=marks.filter(mark=>mark==='✓').length;
     return completedDays*10/eligibleDays;
   }
+  function weeklyParentMessage(student,record,dates,subject,teacher){
+    if(!dates.length||![record.marks,record.participation,record.homework].some(marks=>marks.some(Boolean)))return '';
+    const labels=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
+    const marks={'✓':'حاضر','غ':'غائب'};
+    const participation={'✓':'شارك','✗':'لم يشارك','غ':'غائب'};
+    const homework={'✓':'أنجز الواجب','✗':'لم ينجز الواجب','غ':'غائب'};
+    const grade=value=>value===undefined?'لم تُرصد':String(value)+' من ١٠';
+    const absent=record.marks.filter(mark=>mark==='غ').length;
+    const status=(lookup,mark)=>lookup[mark]||'لم يُرصد';
+    return [
+      'السلام عليكم ورحمة الله وبركاته،',
+      'متابعة الطالب '+student.name+(subject?' في مادة '+subject:''),
+      'الأسبوع من '+dates[0]+' إلى '+dates[dates.length-1],
+      'أيام الغياب المسجلة: '+absent,
+      'درجة المشاركة: '+grade(weeklyScore(record.participation)),
+      'درجة الواجب: '+grade(totalScore([weeklyHomeworkScore(record.homework)])),
+      '',
+      ...dates.map((date,index)=>labels[index]+' ('+date+'): '+status(marks,record.marks[index])+' | المشاركة: '+status(participation,record.participation[index])+' | الواجب: '+status(homework,record.homework[index])),
+      ...(teacher?['','المعلم: '+teacher]:[])
+    ].join('\n');
+  }
   function totalScore(scores){
     return scores.some(score=>score!==undefined)?Math.round(scores.reduce((total,score)=>total+(score??0),0)*100)/100:undefined;
   }
@@ -170,7 +191,7 @@
     return draft;
   }
 
-  function mount({db,getContext}){
+  function mount({db,getContext,normalizePhone,whatsAppLink}){
     const $=id=>document.getElementById('rf'+id), panel=$('Panel');
     if(!panel||panel.dataset.mounted)return;
     panel.dataset.mounted='true';
@@ -235,6 +256,8 @@
       if(options)options.disabled=!hasComponentScores;
       switches.forEach((field,index)=>field.checked=enabled[index]);
       const maxTotal=enabledScoreSummary(undefined,undefined,[],enabled).max;
+      const dates=linked?weekDates(week?.value||''):[];
+      const subject=$('Subject').selectedOptions[0]?.textContent;
       const edit=(value,label,update,max)=>editable(value,label,next=>{
         if(active!==draft||norm(getContext()?.email)!==norm(context.email))return;
         update(draft,next);
@@ -294,6 +317,21 @@
         const tr=document.createElement('tr'), name=document.createElement('th');name.scope='row';name.className='rf-name';name.textContent=student.name;const serial=document.createElement('td');serial.className='rf-index';serial.textContent=student.serial;tr.append(serial,name);
         const values=draft.values[student.id]||[];
         const record=records.get(str(student.code||student.id))||{marks:[],participation:[],homework:[],scores:[]};
+        if(linked&&typeof normalizePhone==='function'&&typeof whatsAppLink==='function'){
+          const phone=normalizePhone(student.guardianPhone)||normalizePhone(student.phone);
+          const draftMessage=weeklyParentMessage(student,record,dates,subject,context.name);
+          const button=document.createElement('button');
+          button.type='button';button.dataset.rfParentMessage='';button.textContent='واتساب ولي الأمر';
+          button.style.cssText='display:block;margin-block-start:4px;padding:2px 6px;font:inherit;color:#075e54;cursor:pointer';
+          button.setAttribute('aria-label','مسودة واتساب لولي أمر '+student.name);
+          button.disabled=!phone||!draftMessage;
+          button.title=!phone?'رقم ولي الأمر غير متاح':!draftMessage?'لا يوجد رصد لهذا الأسبوع':'فتح المسودة في واتساب';
+          button.addEventListener('click',()=>{
+            if(active!==draft||norm(getContext()?.email)!==norm(context.email))return;
+            window.open(whatsAppLink(phone,draftMessage),'_blank','noopener,noreferrer');
+          });
+          name.append(button);
+        }
         const participationScore=weeklyScore(record.participation),homeworkScore=totalScore([weeklyHomeworkScore(record.homework)]);
         const summary=enabledScoreSummary(participationScore,homeworkScore,record.scores,enabled);
         const sourced=[...days.map((_,i)=>record.marks[i]),...days.map((_,i)=>record.participation[i]),...days.map((_,i)=>record.homework[i]),...summary.selected.slice(0,2),enabled[2]?(record.examDisplay??summary.selected[2]):undefined,summary.total];
@@ -429,6 +467,7 @@
         const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('teacher-followup-register.css?v=20261129-3',document.baseURI).href;
         const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=()=>reject(Error('تعذر تحميل تنسيق الطباعة'));});doc.head.append(css);
         const snapshot=doc.importNode(blank&&blankSheet?blankSheet:$('Sheet'),true);
+        snapshot.querySelectorAll('[data-rf-parent-message]').forEach(button=>button.remove());
         omitInactivePrintColumns(snapshot);
         if(blank){
           useBlankWeeklyHomeworkColumn(snapshot);
@@ -481,5 +520,5 @@
     if($('PrintBlank'))$('PrintBlank').addEventListener('click',()=>printRegister(true));
     return {open};
   }
-  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,matchingComponentScores,examResultDisplay,weeklyScore,weeklyHomeworkScore,totalScore,enabledScoreSummary,mount};
+  return {allowed,roster,supervisors,text,pages,weekDates,attendanceMarks,weeklyRecords,matchingComponentScores,examResultDisplay,weeklyScore,weeklyHomeworkScore,weeklyParentMessage,totalScore,enabledScoreSummary,mount};
 });
