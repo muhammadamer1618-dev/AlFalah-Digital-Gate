@@ -1439,7 +1439,8 @@ function rasedLoginAuthSet(key,value){
   sessionStorage.setItem("rasedTabAuthReady","1");
   sessionStorage.setItem(key,String(value));
   // توافق مع الصفحات القديمة؛ كل صفحة رئيسية تعيد مزامنته عند التركيز عليها.
-  window.localStorage.setItem(key,String(value));
+  try{window.localStorage.setItem(key,String(value));}
+  catch{try{window.localStorage.removeItem(key);}catch{}}
 }
 
 function rasedLoginAuthRemove(key){
