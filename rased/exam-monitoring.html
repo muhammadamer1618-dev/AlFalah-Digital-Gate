@@ -73,13 +73,22 @@ button{border:0;border-radius:7px;padding:8px 11px;font:inherit;font-weight:bold
 </table></div></div>
 </div>
 
+<div id="draftExamsCard" class="card hidden">
+<div class="card-title">اختبارات بلا فصل محدد</div>
+<div id="draftExamRows" class="card-body"></div>
+</div>
 <div id="examDetailsCard" class="card hidden">
 <div class="card-title">📝 اختبارات <span id="detailLabel"></span></div>
 <div class="card-body"><div class="table-wrap"><table>
-<thead><tr><th>م</th><th>الاختبار</th><th>المادة</th><th>الفصل</th><th>الدرجة</th><th>المدة</th><th>الأسئلة</th><th>طلاب شاركوا</th><th>المحاولات</th><th>المتوسط</th><th>الحالة</th><th>النتائج</th></tr></thead>
+<thead><tr><th>م</th><th>الاختبار</th><th>المادة</th><th>الفصل</th><th>الدرجة</th><th>المدة</th><th>الأسئلة</th><th>طلاب شاركوا</th><th>المحاولات</th><th>المتوسط</th><th>الحالة</th><th>عرض</th></tr></thead>
 <tbody id="examRows"></tbody>
 </table></div></div>
 </div>
+
+<dialog id="examPreview" aria-labelledby="examPreviewTitle" style="width:min(710px,90vw);max-height:85vh;overflow:auto;border:1px solid #bccac8;border-radius:12px;color:#193d3a;padding:20px">
+<div class="detail-head"><h2 id="examPreviewTitle"></h2><form method="dialog"><button class="light">إغلاق</button></form></div>
+<div id="examPreviewQuestions" aria-live="polite"></div>
+</dialog>
 
 <div id="attemptCard" class="card hidden">
 <div class="card-title">👨‍🎓 نتائج ومحاولات الطلاب — <span id="attemptTitle"></span></div>
@@ -100,7 +109,21 @@ button{border:0;border-radius:7px;padding:8px 11px;font:inherit;font-weight:bold
 const firebaseConfig={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd",storageBucket:"results2026-7c0dd.firebasestorage.app",messagingSenderId:"241421115694",appId:"1:241421115694:web:96f55fd9fd1d5b18b31abf"};
 firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 const gradesOrder=["1 ابتدائي","2 ابتدائي","3 ابتدائي","4 ابتدائي","5 ابتدائي","6 ابتدائي","1 متوسط","2 متوسط","3 متوسط","1 ثانوي","2 ثانوي","3 ثانوي"];
-let teachers=[],subjects=[],exams=[],attempts=[],questionCounts={};
+let teachers=[],subjects=[],exams=[],attempts=[];
+let canManage=false;
+const examQuestions=new Map();
+const normalizeOwner=value=>String(value||"").trim().toLowerCase();
+const teacherKeys=teacher=>[teacher?.id,teacher?.email,teacher?.username,teacher?.user].map(normalizeOwner).filter(Boolean);
+const examOwnerKeys=exam=>[exam.teacherEmail,exam.teacherId,exam.teacherUsername].map(normalizeOwner).filter(Boolean);
+function examClasses(exam){
+ const pairs=[...(exam.classes||[]),...(exam.targetStudents||[]),
+  {grade:exam.targetStudentGrade,section:exam.targetStudentSection}];
+ const unique=new Map();
+ for(const c of pairs){
+  if(c.grade&&c.section)unique.set(c.grade+"|"+c.section,c);
+ }
+ return [...unique.values()];
+}
 function el(id){return document.getElementById(id)}
 function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function protect(){
@@ -120,8 +143,31 @@ function goBack(){
 async function start(){
  if(!protect())return;
  try{
-  const [ts,ss,es,as]=await Promise.all([db.collection("teachers").get(),db.collection("subjects").get(),db.collection("onlineExams").get(),db.collection("examAttempts").get()]);
-  teachers=ts.docs.map(d=>({id:d.id,...d.data()}));subjects=ss.docs.map(d=>({id:d.id,...d.data()}));exams=es.docs.map(d=>({id:d.id,...d.data()}));attempts=as.docs.map(d=>({id:d.id,...d.data()}));
+  const role=normalizeOwner(localStorage.getItem("currentUserRole"));
+  let allowedTeachers=null;
+  canManage=["admin","superadmin"].includes(role);
+  if(role==="supervisor"){
+   const username=normalizeOwner(localStorage.getItem("currentUserEmail")||localStorage.getItem("currentUser"));
+   if(!username)throw new Error("تعذر تحديد حساب المشرف.");
+   const account=(await db.collection("users").doc(username).get()).data();
+   if(normalizeOwner(account?.role)!=="supervisor"||account.permissions?.examMonitoringView===false){
+    throw new Error("لا توجد لديك صلاحية متابعة الاختبارات الإلكترونية.");
+   }
+   canManage=account.permissions.onlineExamsManage===true&&sessionStorage.getItem("rasedExecutiveReadOnly")!=="1";
+   allowedTeachers=new Set((Array.isArray(account.assignedTeacherEmails)?account.assignedTeacherEmails:[]).map(normalizeOwner).filter(Boolean));
+  }
+  const [ts,ss,es]=await Promise.all([db.collection("teachers").get(),db.collection("subjects").get(),db.collection("onlineExams").get()]);
+  teachers=ts.docs.map(d=>({...d.data(),id:d.id})).filter(t=>!allowedTeachers||teacherKeys(t).some(key=>allowedTeachers.has(key)));
+  subjects=ss.docs.map(d=>({...d.data(),id:d.id}));
+  const ownerKeys=new Set(teachers.flatMap(teacherKeys));
+  exams=es.docs.map(d=>({...d.data(),id:d.id})).filter(e=>!allowedTeachers||examOwnerKeys(e).some(key=>ownerKeys.has(key)));
+  if(allowedTeachers&&!teachers.length)welcome.querySelector(".empty").textContent="لا يوجد معلمون مسندون إلى حسابك.";
+  const examIds=exams.map(e=>e.id);
+  const requests=[];
+  for(let i=0;i<examIds.length;i+=10){
+   requests.push(db.collection("examAttempts").where("examId","in",examIds.slice(i,i+10)).get());
+  }
+  attempts=(await Promise.all(requests)).flatMap(snap=>snap.docs.map(d=>({...d.data(),id:d.id})));
   teachers.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
   teachers.forEach(t=>teacherFilter.insertAdjacentHTML("beforeend",`<option value="${esc(t.id)}">${esc(t.name||t.id)}</option>`));
   gradesOrder.forEach(g=>gradeFilter.insertAdjacentHTML("beforeend",`<option>${esc(g)}</option>`));
@@ -132,13 +178,13 @@ function teacherChanged(){examDetailsCard.classList.add("hidden");attemptCard.cl
 function selectedTeacher(){return teachers.find(t=>t.id===teacherFilter.value||t.email===teacherFilter.value)}
 function teacherExams(){
  const t=selectedTeacher();if(!t)return[];
- const keys=new Set([t.id,t.email].filter(Boolean).map(x=>String(x).trim().toLowerCase()));
- return exams.filter(e=>keys.has(String(e.teacherEmail||"").trim().toLowerCase()));
+ const keys=new Set(teacherKeys(t));
+ return exams.filter(e=>examOwnerKeys(e).some(key=>keys.has(key)));
 }
 function filteredExams(){
  let arr=teacherExams(),g=gradeFilter.value,s=subjectFilter.value;
  if(s)arr=arr.filter(e=>e.subjectId===s);
- if(g)arr=arr.filter(e=>(e.classes||[]).some(c=>c.grade===g));
+ if(g)arr=arr.filter(e=>examClasses(e).some(c=>c.grade===g));
  return arr;
 }
 function attemptsForExam(id){return attempts.filter(a=>a.examId===id)}
@@ -147,13 +193,17 @@ function renderAll(){
  if(!teacherFilter.value){welcome.classList.remove("hidden");dashboard.classList.add("hidden");return}
  welcome.classList.add("hidden");dashboard.classList.remove("hidden");
  const arr=filteredExams(),ids=new Set(arr.map(e=>e.id)),ats=attempts.filter(a=>ids.has(a.examId));
- const cls=new Set();arr.forEach(e=>(e.classes||[]).forEach(c=>{if(!gradeFilter.value||c.grade===gradeFilter.value)cls.add(c.grade+"|"+c.section+"|"+e.subjectId)}));
+ const cls=new Set();arr.forEach(e=>examClasses(e).forEach(c=>{if(!gradeFilter.value||c.grade===gradeFilter.value)cls.add(c.grade+"|"+c.section+"|"+e.subjectId)}));
  sExams.textContent=arr.length;sClasses.textContent=cls.size;sStudents.textContent=new Set(ats.map(a=>String(a.studentCode))).size;sAttempts.textContent=ats.length;sAverage.textContent=ats.length?(ats.reduce((x,a)=>x+pct(a),0)/ats.length).toFixed(1)+"%":"-";
  renderClassRows(arr);
+ const drafts=arr.filter(e=>!examClasses(e).length);
+ draftExamsCard.classList.toggle("hidden",!drafts.length);
+ draftExamRows.innerHTML=drafts.map(e=>'<p>'+esc(e.name)+' <button class="primary" data-preview-exam="'+esc(e.id)+'">عرض الأسئلة</button> '+
+  (canManage?'<a href="exam-admin.html?exam='+encodeURIComponent(e.id)+'">إدارة الاختبار</a>':"")+'</p>').join("");
 }
 function renderClassRows(arr){
  const groups=new Map();
- arr.forEach(e=>(e.classes||[]).forEach(c=>{
+ arr.forEach(e=>examClasses(e).forEach(c=>{
   if(gradeFilter.value&&c.grade!==gradeFilter.value)return;
   const k=c.grade+"|"+c.section+"|"+e.subjectId;
   if(!groups.has(k))groups.set(k,{grade:c.grade,section:c.section,subjectId:e.subjectId,subjectName:e.subjectName||"",exams:[]});
@@ -168,21 +218,75 @@ function renderClassRows(arr){
   return `<tr><td>${i+1}</td><td>${esc(g.grade)}</td><td>${esc(g.section)}</td><td>${esc(g.subjectName)}</td><td><b>${g.exams.length}</b></td><td>${students}</td><td>${ats.length}</td><td>${avg}</td><td>${esc(latest?.name||"-")}</td><td><button class="primary" onclick='showClass(${JSON.stringify(g.grade)},${JSON.stringify(g.section)},${JSON.stringify(g.subjectId)})'>عرض الاختبارات</button></td></tr>`;
  }).join("");
 }
-async function showClass(grade,section,sid){
- const arr=teacherExams().filter(e=>e.subjectId===sid&&(e.classes||[]).some(c=>c.grade===grade&&c.section===section));
+function showClass(grade,section,sid){
+ const arr=teacherExams().filter(e=>e.subjectId===sid&&examClasses(e).some(c=>c.grade===grade&&c.section===section));
  detailLabel.textContent=grade+" / "+section;examDetailsCard.classList.remove("hidden");attemptCard.classList.add("hidden");
  const rows=[];
  for(let i=0;i<arr.length;i++){
   const e=arr[i],ats=attemptsForExam(e.id).filter(a=>(!a.grade||a.grade===grade)&&(!a.section||a.section===section));
-  if(questionCounts[e.id]===undefined){try{questionCounts[e.id]=(await db.collection("onlineExams").doc(e.id).collection("questions").get()).size}catch{questionCounts[e.id]="-"}}
   const avg=ats.length?(ats.reduce((x,a)=>x+pct(a),0)/ats.length).toFixed(1)+"%":"-";
-  rows.push(`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td>${esc(e.subjectName)}</td><td>${esc(grade)} / ${esc(section)}</td><td>${esc(e.fullMark)}</td><td>${esc(e.durationMinutes||"-")} د</td><td>${questionCounts[e.id]}</td><td>${new Set(ats.map(a=>String(a.studentCode))).size}</td><td>${ats.length}</td><td>${avg}</td><td><span class="badge ${e.active!==false?"on":"off"}">${e.active!==false?"مفعل":"موقوف"}</span></td><td><button class="gold" onclick="showAttempts('${e.id}',${JSON.stringify(grade)},${JSON.stringify(section)})">النتائج</button></td></tr>`);
+  rows.push(`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td>${esc(e.subjectName)}</td><td>${esc(grade)} / ${esc(section)}</td><td>${esc(e.fullMark)}</td><td>${esc(e.durationMinutes||"-")} د</td><td><span data-question-count="${esc(e.id)}">${esc(e.questionCount??"…")}</span></td><td>${new Set(ats.map(a=>String(a.studentCode))).size}</td><td>${ats.length}</td><td>${avg}</td><td><span class="badge ${e.active!==false?"on":"off"}">${e.active!==false?"مفعل":"موقوف"}</span></td><td><button class="primary" data-preview-exam="${esc(e.id)}">عرض الأسئلة</button>
+  ${canManage?'<a href="exam-admin.html?exam='+encodeURIComponent(e.id)+'">إدارة الاختبار</a>':""}
+  <button class="gold" data-result-exam="${esc(e.id)}" data-grade="${esc(grade)}" data-section="${esc(section)}">النتائج</button></td></tr>`);
  }
  examRows.innerHTML=rows.length?rows.join(""):'<tr><td colspan="12">لا توجد اختبارات.</td></tr>';
  examDetailsCard.scrollIntoView({behavior:"smooth"});
+ for(const cell of examRows.querySelectorAll("[data-question-count]")){
+  if(cell.textContent!=="…")continue;
+  loadExamQuestions(cell.dataset.questionCount).then(questions=>{
+   cell.textContent=questions.length;
+  }).catch(()=>{cell.textContent="—";});
+ }
+}
+for(const container of [examRows,draftExamRows])container.addEventListener("click",event=>{
+ const button=event.target.closest("button");
+ if(button?.dataset.previewExam)showQuestions(button.dataset.previewExam);
+ if(button?.dataset.resultExam)showAttempts(button.dataset.resultExam,button.dataset.grade,button.dataset.section);
+});
+function questionImage(url,label){
+ return /^https:\/\//i.test(String(url||""))?'<img style="display:block;max-width:100%;max-height:240px" src="'+esc(url)+'" alt="'+esc(label)+'">':"";
+}
+function questionDetails(q,i){
+ const type=q.type||"mcq";
+ const options=q.options?.length?q.options:(type==="truefalse"?["صح","خطأ"]:[]);
+ const answers=options.length
+  ? "<ol>"+options.map((value,j)=>'<li>'+esc(value)+(q.correctIndex!=null&&j===Number(q.correctIndex)?" ✓":"")+'</li>').join("")+"</ol>"
+  : (q.pairs||[]).map(pair=>'<p>'+questionImage(pair.leftImageUrl,"صورة الطرف الأول")+esc(pair.left)+" ↔ "+esc(pair.right)+questionImage(pair.rightImageUrl,"صورة الطرف الثاني")+'</p>').join("")+
+    (q.correctText?'<p>الإجابة الصحيحة: '+esc(q.correctText)+'</p>':"");
+ return '<article style="border-top:1px solid #bccac8;padding:12px 0"><b dir="auto">'+(i+1)+') '+esc(q.text)+'</b> — '+esc(q.points??1)+' درجة'+
+  (q.passage?'<p dir="auto" style="white-space:pre-wrap">'+esc(q.passage)+'</p>':"")+
+  questionImage(q.imageUrl,"صورة السؤال")+answers+'</article>';
+}
+function loadExamQuestions(id){
+ if(!examQuestions.has(id)){
+  const request=db.collection("onlineExams").doc(id).collection("questions").get()
+   .then(snap=>snap.docs.map(d=>d.data()).sort((a,b)=>(a.order||0)-(b.order||0)))
+   .catch(error=>{examQuestions.delete(id);throw error;});
+  examQuestions.set(id,request);
+ }
+ return examQuestions.get(id);
+}
+let previewRequest=0;
+async function showQuestions(id){
+ const exam=teacherExams().find(e=>e.id===id);
+ if(!exam)return;
+ const request=++previewRequest;
+ examPreviewTitle.textContent=exam.name||"أسئلة الاختبار";
+ examPreviewQuestions.textContent="جاري تحميل الأسئلة…";
+ if(!examPreview.open)examPreview.showModal();
+ try{
+  const questions=await loadExamQuestions(exam.id);
+  if(request!==previewRequest||!examPreview.open)return;
+  examPreviewQuestions.innerHTML=questions.length?questions.map(questionDetails).join(""):"لم تتم إضافة أسئلة بعد.";
+ }catch(error){
+  if(request===previewRequest)examPreviewQuestions.textContent="تعذر تحميل أسئلة الاختبار.";
+  console.error(error);
+ }
 }
 function showAttempts(id,grade,section){
- const e=exams.find(x=>x.id===id);let arr=attemptsForExam(id).filter(a=>(!a.grade||a.grade===grade)&&(!a.section||a.section===section));
+ const e=teacherExams().find(x=>x.id===id);
+ if(!e||!examClasses(e).some(c=>c.grade===grade&&c.section===section))return;
+ let arr=attemptsForExam(id).filter(a=>(!a.grade||a.grade===grade)&&(!a.section||a.section===section));
  arr.sort((a,b)=>(b.submittedAt?.toMillis?.()||0)-(a.submittedAt?.toMillis?.()||0));
  attemptTitle.textContent=(e?.name||"")+" — "+grade+" / "+section;attemptCard.classList.remove("hidden");
  const avg=arr.length?(arr.reduce((x,a)=>x+pct(a),0)/arr.length).toFixed(1):"-";
