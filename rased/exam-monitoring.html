@@ -111,6 +111,11 @@ firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 const gradesOrder=["1 ابتدائي","2 ابتدائي","3 ابتدائي","4 ابتدائي","5 ابتدائي","6 ابتدائي","1 متوسط","2 متوسط","3 متوسط","1 ثانوي","2 ثانوي","3 ثانوي"];
 let teachers=[],subjects=[],exams=[],attempts=[];
 let canManage=false;
+let managingSupervisor="";
+function canManageInEditor(exam){
+ return canManage&&(!managingSupervisor||
+  (normalizeOwner(exam.createdByRole)==="supervisor"&&normalizeOwner(exam.createdBy||exam.teacherEmail)===managingSupervisor));
+}
 const examQuestions=new Map();
 const normalizeOwner=value=>String(value||"").trim().toLowerCase();
 const teacherKeys=teacher=>[teacher?.id,teacher?.email,teacher?.username,teacher?.user].map(normalizeOwner).filter(Boolean);
@@ -153,7 +158,8 @@ async function start(){
    if(normalizeOwner(account?.role)!=="supervisor"||account.permissions?.examMonitoringView===false){
     throw new Error("لا توجد لديك صلاحية متابعة الاختبارات الإلكترونية.");
    }
-   canManage=account.permissions.onlineExamsManage===true&&sessionStorage.getItem("rasedExecutiveReadOnly")!=="1";
+   managingSupervisor=username;
+   canManage=account.permissions?.onlineExamsManage===true&&sessionStorage.getItem("rasedExecutiveReadOnly")!=="1";
    allowedTeachers=new Set((Array.isArray(account.assignedTeacherEmails)?account.assignedTeacherEmails:[]).map(normalizeOwner).filter(Boolean));
   }
   const [ts,ss,es]=await Promise.all([db.collection("teachers").get(),db.collection("subjects").get(),db.collection("onlineExams").get()]);
@@ -199,7 +205,7 @@ function renderAll(){
  const drafts=arr.filter(e=>!examClasses(e).length);
  draftExamsCard.classList.toggle("hidden",!drafts.length);
  draftExamRows.innerHTML=drafts.map(e=>'<p>'+esc(e.name)+' <button class="primary" data-preview-exam="'+esc(e.id)+'">عرض الأسئلة</button> '+
-  (canManage?'<a href="exam-admin.html?exam='+encodeURIComponent(e.id)+'">إدارة الاختبار</a>':"")+'</p>').join("");
+  (canManageInEditor(e)?'<a href="exam-admin.html?exam='+encodeURIComponent(e.id)+'">إدارة الاختبار</a>':"")+'</p>').join("");
 }
 function renderClassRows(arr){
  const groups=new Map();
@@ -226,7 +232,7 @@ function showClass(grade,section,sid){
   const e=arr[i],ats=attemptsForExam(e.id).filter(a=>(!a.grade||a.grade===grade)&&(!a.section||a.section===section));
   const avg=ats.length?(ats.reduce((x,a)=>x+pct(a),0)/ats.length).toFixed(1)+"%":"-";
   rows.push(`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td>${esc(e.subjectName)}</td><td>${esc(grade)} / ${esc(section)}</td><td>${esc(e.fullMark)}</td><td>${esc(e.durationMinutes||"-")} د</td><td><span data-question-count="${esc(e.id)}">${esc(e.questionCount??"…")}</span></td><td>${new Set(ats.map(a=>String(a.studentCode))).size}</td><td>${ats.length}</td><td>${avg}</td><td><span class="badge ${e.active!==false?"on":"off"}">${e.active!==false?"مفعل":"موقوف"}</span></td><td><button class="primary" data-preview-exam="${esc(e.id)}">عرض الأسئلة</button>
-  ${canManage?'<a href="exam-admin.html?exam='+encodeURIComponent(e.id)+'">إدارة الاختبار</a>':""}
+  ${canManageInEditor(e)?'<a href="exam-admin.html?exam='+encodeURIComponent(e.id)+'">إدارة الاختبار</a>':""}
   <button class="gold" data-result-exam="${esc(e.id)}" data-grade="${esc(grade)}" data-section="${esc(section)}">النتائج</button></td></tr>`);
  }
  examRows.innerHTML=rows.length?rows.join(""):'<tr><td colspan="12">لا توجد اختبارات.</td></tr>';
