@@ -1177,6 +1177,11 @@ body{
 <script src="rased-logout.js?v=20261127-1"></script>
 <link rel="stylesheet" href="teacher-followup-register.css?v=20261129-3">
 <style>
+#rfPanel [data-rf-parent-message]{background:#075e54!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:1.4;padding:4px 8px!important;border-radius:6px;white-space:normal}
+#rfPanel [data-rf-parent-message]::before{content:'✉';margin-inline-end:5px}
+#rfPanel [data-rf-parent-message]:disabled{background:#e1e7e4!important;color:#384c44!important;opacity:1!important;cursor:not-allowed}
+</style>
+<style>
 .grade-print-value{display:none}
 @media print{
   #studentsArea .grade-print-control{display:none!important}
