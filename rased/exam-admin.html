@@ -441,7 +441,12 @@ function examTeacherFor(e){
  return teachers.find(t=>teacherKeys(t).some(key=>owners.includes(key)));
 }
 function canManageExam(e){
- if(role==="supervisor")return Boolean(examTeacherFor(e));
+ if(role==="supervisor"){
+   const user=normalizeExamOwner(currentUser);
+   if(!user||normalizeExamOwner(e?.createdByRole)!=="supervisor")return false;
+   const creator=normalizeExamOwner(e.createdBy);
+   return creator?creator===user&&Boolean(examTeacherFor(e)):normalizeExamOwner(e.teacherEmail)===user;
+ }
  return examBelongsToCurrentUser(e);
 }
 async function requireOwnedExam(id){
@@ -960,9 +965,14 @@ async function saveExam(){
 
    if(id){
      const previous=await requireOwnedExam(id);
-     if(role==="supervisor"&&(examTeacherFor(previous)?.id!==assignedTeacher.id||
+     const previousTeacher=examTeacherFor(previous);
+     if(role==="supervisor"&&((previousTeacher&&previousTeacher.id!==assignedTeacher.id)||
         (examHasPublication(previous)&&previous.subjectId!==sid))){
        return alert("أوقف النشر وألغِ الاستهداف قبل تغيير مادة اختبار منشور. المعلم مرتبط بالاختبار.");
+     }
+     if(assignedTeacher&&!previousTeacher){
+       Object.assign(data,{teacherId:assignedTeacher.id,teacherEmail:assignedTeacher.email||assignedTeacher.id,
+         teacherName:assignedTeacher.name||assignedTeacher.id,createdBy:currentUser});
      }
      // تعديل بيانات الاختبار لا يغيّر إعدادات النشر الحالية.
      await db.collection("onlineExams").doc(id).set(data,{merge:true});
@@ -1052,6 +1062,12 @@ async function copyExam(id){
      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
    };
+   if(role==="supervisor"){
+     const teacher=examTeacherFor(source);
+     if(!teacher)return alert("حدد المعلم المسند إليه الاختبار واحفظه قبل النسخ.");
+     Object.assign(data,{teacherId:teacher.id,teacherEmail:teacher.email||teacher.id,
+       teacherName:teacher.name||teacher.id,createdBy:currentUser});
+   }
    const newRef=await db.collection("onlineExams").add(data);
    const qs=await db.collection("onlineExams").doc(id).collection("questions").get();
    let batch=db.batch(),count=0;
@@ -1074,7 +1090,7 @@ function editExam(id){
  editingId.value=id;
  if(role==="supervisor"){
    examTeacher.value=examTeacherFor(e)?.id||"";
-   examTeacher.disabled=true;
+   examTeacher.disabled=Boolean(examTeacher.value);
    renderSubjects();
  }
  examName.value=e.name||"";
