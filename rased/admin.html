@@ -3077,10 +3077,15 @@ function rasedAuthGet(key){
   return sessionStorage.getItem(key);
 }
 
+function mirrorAdminSession(key,value){
+  try{window.localStorage.setItem(key,value);}
+  catch{try{window.localStorage.removeItem(key);}catch{}}
+}
+
 function rasedAuthSet(key,value){
   sessionStorage.setItem("rasedTabAuthReady","1");
   sessionStorage.setItem(key,String(value));
-  window.localStorage.setItem(key,String(value));
+  mirrorAdminSession(key,String(value));
 }
 
 function rasedSyncThisTabToLegacy(){
@@ -3089,7 +3094,7 @@ function rasedSyncThisTabToLegacy(){
   RASED_TAB_AUTH_KEYS_V2.forEach(key=>{
     const value=sessionStorage.getItem(key);
     if(value!==null){
-      window.localStorage.setItem(key,value);
+      mirrorAdminSession(key,value);
     }
   });
 }
