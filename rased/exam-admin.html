@@ -2029,7 +2029,7 @@ reading:"Reading"
 function refreshChoiceIndexes(){[...answerBox.querySelectorAll(".option-row")].forEach((row,i)=>{let r=row.querySelector('input[type="radio"]'),x=row.querySelector(".optText");if(r)r.value=i;if(x&&!x.readOnly)x.placeholder=`الاختيار ${i+1}`})}
 function addChoiceRow(text="",checked=false){let row=document.createElement("div");row.className="option-row";row.innerHTML=`<input type="radio" name="correct" value="0" ${checked?"checked":""}><input class="optText" value="${esc(text)}" placeholder="اكتب الاختيار"><button type="button" class="red" onclick="removeChoiceRow(this)">حذف</button>`;answerBox.appendChild(row);refreshChoiceIndexes()}
 function removeChoiceRow(btn){let rows=answerBox.querySelectorAll(".option-row");if(rows.length<=2)return alert("يجب وجود اختيارين على الأقل.");btn.closest(".option-row").remove();refreshChoiceIndexes()}
-function buildChoiceEditor(q=null,isTrueFalse=false){answerBox.innerHTML="";if(isTrueFalse){["صح","خطأ"].forEach((o,i)=>answerBox.insertAdjacentHTML("beforeend",`<div class="option-row truefalse"><input type="radio" name="correct" value="${i}" ${Number(q?.correctIndex)===i?"checked":""}><input class="optText" value="${o}" readonly></div>`));return}let opts=Array.isArray(q?.options)&&q.options.length?q.options:["",""];opts.forEach((o,i)=>addChoiceRow(o,Number(q?.correctIndex)===i));answerBox.insertAdjacentHTML("beforeend",`<button type="button" class="light" onclick="addChoiceRow()">➕ إضافة اختيار</button><div class="note" style="margin-top:8px">اختياران على الأقل، ويمكن إضافة أي عدد من الاختيارات.</div>`)}
+function buildChoiceEditor(q=null,isTrueFalse=false,defaultChoiceCount=2){answerBox.innerHTML="";if(isTrueFalse){["صح","خطأ"].forEach((o,i)=>answerBox.insertAdjacentHTML("beforeend",`<div class="option-row truefalse"><input type="radio" name="correct" value="${i}" ${Number(q?.correctIndex)===i?"checked":""}><input class="optText" value="${o}" readonly></div>`));return}let opts=Array.isArray(q?.options)&&q.options.length?q.options:Array(defaultChoiceCount).fill("");opts.forEach((o,i)=>addChoiceRow(o,Number(q?.correctIndex)===i));answerBox.insertAdjacentHTML("beforeend",`<button type="button" class="light" onclick="addChoiceRow()">➕ إضافة اختيار</button><div class="note" style="margin-top:8px">اختياران على الأقل، ويمكن إضافة أي عدد من الاختيارات.</div>`)}
 function previewQuestionImage(){let f=qImageFile.files?.[0];if(!f)return;if(!f.type.startsWith("image/")){qImageFile.value="";return alert("اختر صورة فقط.")}if(f.size>8*1024*1024){qImageFile.value="";return alert("حجم الصورة يجب ألا يتجاوز 8MB.")}qImagePreview.src=URL.createObjectURL(f);qImagePreview.classList.remove("hidden");removeImageBtn.classList.remove("hidden")}
 function removeQuestionImage(){qImageFile.value="";existingImageUrl.value="";existingImagePath.value="";qImagePreview.removeAttribute("src");qImagePreview.classList.add("hidden");removeImageBtn.classList.add("hidden")}
 async function questionImageToDataUrl(file){
@@ -2121,7 +2121,7 @@ function renderQuestionEditor(q=null){
  else qPassage.value="";
 
  if(t==="mcq"||t==="reading"){
-   buildChoiceEditor(q,false);
+   buildChoiceEditor(q,false,t==="mcq"?4:2);
  }else if(t==="truefalse"){
    buildChoiceEditor(q,true);
  }else if(t==="fill"||t==="short"){
