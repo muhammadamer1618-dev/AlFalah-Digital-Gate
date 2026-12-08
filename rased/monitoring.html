@@ -410,6 +410,27 @@ tr:nth-child(even){background:#f8fafc}
 </style>
 
 <link rel="stylesheet" href="rased-theme.css">
+<style>
+.monitor-infographic{margin-block:1rem 1.25rem;color:#123b34}
+.monitor-progress{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,3vw,32px);align-items:center;padding:clamp(14px,3vw,28px);border-radius:18px;background:#eaf4ee;border:1px solid #bed7c8}
+.monitor-progress h2{margin:0;font-size:clamp(18px,2.6vw,25px);color:#103d33}
+.monitor-progress p{margin:.35rem 0 0;color:#35584f}
+.monitor-ring{--monitor-angle:0deg;width:clamp(70px,11vw,106px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#137553 var(--monitor-angle),#cfdfd7 0)}
+.monitor-ring b{display:grid;place-items:center;width:77%;height:77%;border-radius:50%;background:#fff;font-size:clamp(16px,2.5vw,26px)}
+.monitor-totals,.monitor-stages{display:grid;gap:10px}
+.monitor-totals{grid-template-columns:repeat(2,minmax(90px,1fr))}
+.monitor-totals div{padding:9px 12px;border-radius:10px;background:#fff}
+.monitor-totals b,.monitor-stage b{display:block;font-size:clamp(22px,3vw,34px);line-height:1.2}
+.monitor-stages{margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.monitor-stage{--accent:#197152;min-height:86px;cursor:pointer;text-align:start;padding:11px 14px;font:inherit;color:#173d36;background:#fff;border:1px solid #d1ded8;border-inline-start:5px solid var(--accent);border-radius:11px}
+.monitor-stage[data-status="partial"]{--accent:#a86d05}
+.monitor-stage[data-status="not-started"]{--accent:#ab3b38}
+.monitor-stage[data-status="no-test"]{--accent:#526779}
+.monitor-stage:hover,.monitor-stage[aria-pressed="true"]{background:#edf5f1;border-color:var(--accent)}
+.monitor-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:680px){.monitor-progress{grid-template-columns:auto minmax(0,1fr)}.monitor-totals{grid-column:1/-1}.monitor-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.monitor-infographic{break-inside:avoid}.monitor-stage{cursor:default}.monitor-ring{print-color-adjust:exact}}
+</style>
 </head>
 
 <body>
@@ -440,6 +461,23 @@ tr:nth-child(even){background:#f8fafc}
       <div id="overviewCategoryBanner" class="overview-category-banner">
         اختر نوع الاختبار لعرض الإحصائية.
       </div>
+
+      <section id="monitoringInfographic" class="monitor-infographic" aria-label="ملخص متابعة الرصد" hidden>
+        <div class="monitor-progress">
+          <div class="monitor-ring" id="monitorRing" aria-hidden="true"><b id="monitorPercent">—</b></div>
+          <div><h2>تقدّم رصد الدرجات</h2><p id="monitorProgressText" aria-live="polite"></p></div>
+          <div class="monitor-totals">
+            <div><span>تم الرصد</span><b id="monitorSaved">0</b></div>
+            <div><span>متبقي للرصد</span><b id="monitorMissing">0</b></div>
+          </div>
+        </div>
+        <div class="monitor-stages" aria-label="تصفية جدول التفاصيل حسب حالة الرصد">
+          <button type="button" class="monitor-stage" data-status="complete" aria-pressed="false"><span>رصد مكتمل</span><b id="monitorComplete">0</b></button>
+          <button type="button" class="monitor-stage" data-status="partial" aria-pressed="false"><span>رصد جزئي</span><b id="monitorPartial">0</b></button>
+          <button type="button" class="monitor-stage" data-status="not-started" aria-pressed="false"><span>لم يبدأ الرصد</span><b id="monitorNotStarted">0</b></button>
+          <button type="button" class="monitor-stage" data-status="no-test" aria-pressed="false"><span>بدون اختبار</span><b id="monitorNoTest">0</b></button>
+        </div>
+      </section>
 
       <div class="overview-stats">
         <div class="overview-stat">إجمالي المعلمين<b id="ovTeachers">0</b></div>
@@ -480,11 +518,9 @@ tr:nth-child(even){background:#f8fafc}
           </select>
         </div>
         <button class="btn primary" onclick="generateComprehensiveReport()">↻ تحديث التقرير الشامل</button>
-        <button class="btn light" onclick="diagnoseSalahGrades()">🔎 فحص رصد محمد صلاح</button>
         <button class="btn gold" onclick="printComprehensive()">🖨️ طباعة التقرير الشامل</button>
       </div>
 
-      <div id="salahDiagnosis" class="note no-print" style="white-space:pre-wrap" aria-live="polite">يمكن فحص سجلات محمد صلاح دون تعديل أي بيانات.</div>
       <div class="table-wrap">
         <table class="overview-table">
           <thead>
@@ -1576,7 +1612,11 @@ function overviewStatusLabel(code){
   return "لا يوجد اختبار";
 }
 
+let comprehensiveRequest=0;
 async function generateComprehensiveReport(){
+  const request=++comprehensiveRequest;
+  comprehensiveRows=[];
+  el("monitoringInfographic").hidden=true;
   const body=el("overviewBody");
   const category=String(el("overviewCategory")?.value||"");
 
@@ -1692,7 +1732,9 @@ async function generateComprehensiveReport(){
       return String(b.testDate||"").localeCompare(String(a.testDate||""));
     });
 
+    if(request!==comprehensiveRequest)return;
     comprehensiveRows=rows;
+    el("monitoringInfographic").hidden=false;
     comprehensiveGeneratedAt=new Date();
 
     const byTeacher=new Map();
@@ -1723,40 +1765,52 @@ async function generateComprehensiveReport(){
     renderComprehensiveRows();
 
   }catch(error){
+    if(request!==comprehensiveRequest)return;
     console.error("COMPREHENSIVE MONITORING",error);
     body.innerHTML='<tr><td colspan="14">تعذر إعداد التقرير الشامل: '+esc(error.message||error)+'</td></tr>';
   }
 }
 
-async function diagnoseSalahGrades(){
-  const namePart="محمد صلاح";
-  const box=document.getElementById("salahDiagnosis");
-  box.textContent="جاري فحص سجلات الرصد دون تغييرها...";
-  try{
-    const snap=await db.collection("grades").get();
-    const all=snap.docs.map(d=>({id:d.id,...d.data()}));
-    const matches=teachers.filter(t=>String(t.name||"").includes(namePart));
-    const lines=[];
-    for(const teacher of matches){
-      lines.push("المعلم: "+String(teacher.name||"")+" — حساب: "+String(teacher.email||""));
-      for(const a of teacherAssignments(teacher).filter(a=>String(a.grade||"").includes("ثانوي"))){
-        const testList=tests.filter(t=>String(t.subjectId||"")===String(a.subjectId||"") && testMatchesClass(t,a.grade,a.section) && normalizeTestCategory(t.examCategory)==="period1");
-        lines.push("الفصل: "+a.grade+" / "+a.section+" — اختبارات الفترة الأولى: "+testList.length);
-        for(const test of testList){
-          const byTest=all.filter(g=>String(g.testId||"")===String(test.id));
-          const bySubject=byTest.filter(g=>String(g.subjectId||"")===String(a.subjectId||""));
-          const byClass=bySubject.filter(g=>String(g.grade||"")===String(a.grade||"") && String(g.section||"")===String(a.section||""));
-          const codes=new Set(classStudentsFor(a.grade,a.section).map(x=>String(x.code)));
-          const matched=byClass.filter(g=>codes.has(String(g.studentCode||"")));
-          lines.push("الاختبار: "+(test.name||test.id)+" | محفوظ للاختبار: "+byTest.length+" | نفس المادة: "+bySubject.length+" | نفس الفصل: "+byClass.length+" | أكواد الطلاب المطابقة: "+new Set(matched.map(g=>String(g.studentCode))).size);
-          if(byTest.length && !matched.length)lines.push("تنبيه: الدرجات موجودة لكن شروط مطابقة الفصل أو أكواد الطلاب لا تتحقق.");
-        }
-      }
-    }
-    if(!matches.length)lines.push("لم يتم العثور على المعلم في قائمة المعلمين المتاحة لهذا الحساب.");
-    box.textContent=lines.join("\n");
-  }catch(e){box.textContent="تعذر الفحص: "+e.message;}
+function summarizeMonitoringRows(rows){
+  const counts={complete:0,partial:0,"not-started":0,"no-test":0};
+  let saved=0,missing=0;
+  for(const row of rows){
+    counts[row.statusCode]++;
+    if(row.statusCode==="no-test")continue;
+    saved+=row.saved;
+    missing+=row.missing;
+  }
+  const total=saved+missing;
+  return {counts,saved,missing,total,percent:total?Math.round(100*saved/total):null};
 }
+
+function renderMonitoringInfographic(rows,status){
+  const {counts,saved,missing,total,percent}=summarizeMonitoringRows(rows);
+  const format=new Intl.NumberFormat("ar-SA");
+  el("monitorSaved").textContent=format.format(saved);
+  el("monitorMissing").textContent=format.format(missing);
+  el("monitorPercent").textContent=percent===null?"—":format.format(percent)+"٪";
+  el("monitorRing").style.setProperty("--monitor-angle",((percent??0)*3.6)+"deg");
+  el("monitorProgressText").textContent=total
+    ? "رُصد "+format.format(saved)+" من "+format.format(total)+" درجة مطلوبة للاختبارات المتاحة."
+    : "لا توجد درجات مطلوبة ضمن النتائج المعروضة.";
+  el("monitorComplete").textContent=format.format(counts.complete);
+  el("monitorPartial").textContent=format.format(counts.partial);
+  el("monitorNotStarted").textContent=format.format(counts["not-started"]);
+  el("monitorNoTest").textContent=format.format(counts["no-test"]);
+  el("monitoringInfographic").querySelectorAll("[data-status]").forEach(button=>{
+    button.setAttribute("aria-pressed",String(button.dataset.status===status));
+  });
+}
+
+el("monitoringInfographic").addEventListener("click",event=>{
+  const button=event.target.closest("[data-status]");
+  if(!button)return;
+  const filter=el("overviewStatus");
+  filter.value=filter.value===button.dataset.status?"":button.dataset.status;
+  renderComprehensiveRows();
+  el("overviewBody").closest(".table-wrap").scrollIntoView({block:"nearest",behavior:"smooth"});
+});
 
 function renderComprehensiveRows(){
   const body=el("overviewBody");
@@ -1765,14 +1819,15 @@ function renderComprehensiveRows(){
   const q=String(el("overviewSearch")?.value||"").trim().toLowerCase();
   const status=String(el("overviewStatus")?.value||"");
 
-  const filtered=comprehensiveRows.filter(r=>{
-    if(status && r.statusCode!==status)return false;
+  const matching=comprehensiveRows.filter(r=>{
     if(!q)return true;
     return [
       r.teacherName,r.teacherEmail,r.subjectName,r.grade,r.section,r.testName,r.testDate,r.categoryLabel
     ].join(" ").toLowerCase().includes(q);
   });
 
+  renderMonitoringInfographic(matching,status);
+  const filtered=status?matching.filter(r=>r.statusCode===status):matching;
   body.innerHTML=filtered.map((r,i)=>`
     <tr>
       <td>${i+1}</td>
