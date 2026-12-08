@@ -2224,7 +2224,7 @@ async function loadQuestions(){
  if(!arr.length){questionsList.innerHTML='<div class="empty">لم تتم إضافة أسئلة بعد.</div>';return}
  questionsList.innerHTML=arr.map((q,i)=>{
    const t=q.type||"mcq",d=questionDir(q);
-   return `<div class="qbox" dir="${d}" style="text-align:${d==="ltr"?"left":"right"}"><div class="qhead"><b>${i+1}) ${esc(q.text)} <span class="type-badge">${esc(questionTypeNames[t]||t)}</span></b><span>${esc(q.points||1)} درجة</span></div>${q.imageUrl?`<img class="q-image-preview" src="${esc(q.imageUrl)}" alt="صورة السؤال">`:""}${t==="reading"&&q.passage?`<div class="note" style="margin-top:8px">${esc(q.passage)}</div>`:""}${questionAnswerPreview(q)}<div class="actions"><button class="primary" onclick="editQuestion('${q.id}')">تعديل</button><button class="red" onclick="deleteQuestion('${q.id}')">حذف</button></div></div>`;
+   return `<div class="qbox" dir="${d}" style="text-align:${d==="ltr"?"left":"right"}"><div class="qhead"><b>${i+1}) ${esc(q.text)} <span class="type-badge">${esc(questionTypeNames[t]||t)}</span></b><span>${esc(q.points||1)} درجة</span></div>${q.imageUrl?`<img class="q-image-preview" src="${esc(q.imageUrl)}" alt="صورة السؤال">`:""}${t==="reading"&&q.passage?`<div class="note" style="margin-top:8px">${esc(q.passage)}</div>`:""}${questionAnswerPreview(q)}<div class="actions"><button class="primary" onclick="editQuestion('${q.id}')">تعديل</button><button type="button" class="light" onclick="duplicateQuestion('${q.id}',this)">نسخ السؤال</button><button class="red" onclick="deleteQuestion('${q.id}')">حذف</button></div></div>`;
  }).join("");
 }
 
@@ -2242,6 +2242,36 @@ async function editQuestion(id){
  if(q.imageUrl){qImagePreview.src=q.imageUrl;qImagePreview.classList.remove("hidden");removeImageBtn.classList.remove("hidden")}else{qImagePreview.removeAttribute("src");qImagePreview.classList.add("hidden");removeImageBtn.classList.add("hidden")}
  renderQuestionEditor(q);
  questionCard.scrollIntoView({behavior:"smooth"});
+}
+
+async function duplicateQuestion(id,button){
+ const examId=selectedExamId;
+ if(!examId||button.disabled)return;
+ button.disabled=true;
+ try{
+   await requireOwnedExam(examId);
+   const questions=db.collection("onlineExams").doc(examId).collection("questions");
+   const snapshot=await questions.get();
+   const original=snapshot.docs.find(question=>question.id===id);
+   if(!original)throw new Error("السؤال الأصلي غير موجود.");
+   const lastOrder=snapshot.docs.reduce((highest,question)=>{
+     const order=Number(question.data().order);
+     return Number.isFinite(order)?Math.max(highest,order):highest;
+   },0);
+   const timestamp=firebase.firestore.FieldValue.serverTimestamp();
+   await questions.add({...original.data(),order:lastOrder+1,createdAt:timestamp,updatedAt:timestamp});
+ }catch(error){
+   alert("تعذر نسخ السؤال: "+error.message);
+   return;
+ }finally{
+   button.disabled=false;
+ }
+ try{
+   if(selectedExamId===examId)await loadQuestions();
+   await loadExams();
+ }catch(error){
+   alert("تم نسخ السؤال. حدّث الصفحة لعرض النسخة.");
+ }
 }
 
 async function deleteQuestion(id){
