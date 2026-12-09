@@ -727,7 +727,7 @@ async function pgLoad(){
   weeklyRecords.forEach((record,code)=>weeklyScores.set(String(code),{
    homework:window.RasedFollowupRegister.weeklyHomeworkScore(record.homework),
    participation:window.RasedFollowupRegister.weeklyScore(record.participation),
-   absentDays:record.marks.filter(mark=>mark==='غ').length,
+   absenceDates:record.marks.map((mark,index)=>mark==='غ'?dates[index]:null).filter(Boolean),
    attendanceRecorded:record.marks.some(Boolean)
   }));
   const tests=snap.docs.map(d=>({...d.data(),id:d.id})).filter(t=>Array.isArray(t.classes)&&t.classes.some(x=>String(x.grade)===g&&String(x.section)===c)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(a.name||'').localeCompare(String(b.name||''),'ar'));
@@ -764,7 +764,7 @@ function pgRender(){
  d.roster.forEach((st,i)=>{
   const tr=document.createElement('tr'),code=String(st.code),values=selected.map(t=>pgValue(d.results.get(t.id)?.get(code),t)),weekly=d.weeklyScores.get(code)||{};
   const examValues=mode==='week'?[]:values.map(v=>v.text);
-  const weeklyValues=mode==='exam'?[]:[weekly.homework===undefined?'غير مرصود':String(Math.round(weekly.homework*100)/100)+' / 10',weekly.participation===undefined?'غير مرصود':String(weekly.participation)+' / 10',weekly.attendanceRecorded?String(weekly.absentDays)+' يوم':'غير مرصود'];
+  const weeklyValues=mode==='exam'?[]:[weekly.homework===undefined?'غير مرصود':String(Math.round(weekly.homework*100)/100)+' / 10',weekly.participation===undefined?'غير مرصود':String(weekly.participation)+' / 10',weekly.attendanceRecorded?(weekly.absenceDates.length?weekly.absenceDates.map(date=>{const d=new Date(date+'T00:00:00Z');return d.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'numeric',timeZone:'UTC'});}).join('، '):'لا يوجد غياب'):'غير مرصود'];
   [i+1,st.name,...examValues,...weeklyValues].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
   const cell=document.createElement('td'),button=document.createElement('button'),phone=followupParentPhone(st),hasExam=values.some(v=>v.sendable),hasWeek=weeklyValues.some(v=>v!=='غير مرصود');
   button.type='button';button.textContent=d.opened.has(code)?'فتح واتساب مجددًا':'واتساب ولي الأمر';button.style.background='#198754';
@@ -779,16 +779,16 @@ async function pgSend(code){
  const st=d.roster.find(x=>String(x.code)===code);if(!st||String(st.grade)!==d.g||String(st.section)!==d.c)return;
  const number=followupParentPhone(st),subject=allSubjectNames[d.s]||el('pgSubject').selectedOptions[0]?.text||d.s,mode=el('pgSendMode').value,weekly=d.weeklyScores.get(code)||{};
  const rows=mode==='week'?[]:d.tests.filter(t=>d.selected.has(t.id)).map(t=>({t,v:pgValue(d.results.get(t.id)?.get(code),t)})).filter(x=>x.v.sendable);
- const weekValues=mode==='exam'?[]:[...(weekly.homework!==undefined?[['homework','درجة الواجب',weekly.homework]]:[]),...(weekly.participation!==undefined?[['participation','درجة المشاركة',weekly.participation]]:[])],absenceValue=mode!=='exam'&&weekly.attendanceRecorded?weekly.absentDays:null;
+ const weekValues=mode==='exam'?[]:[...(weekly.homework!==undefined?[['homework','درجة الواجب',weekly.homework]]:[]),...(weekly.participation!==undefined?[['participation','درجة المشاركة',weekly.participation]]:[])],absenceValue=mode!=='exam'&&weekly.attendanceRecorded?weekly.absenceDates:null;
  if(!number||(!rows.length&&!weekValues.length&&absenceValue===null))return;
  const lines=['مدارس الفلاح الأهلية — نظام راصد','السلام عليكم ورحمة الله وبركاته','ولي أمر الطالب: '+st.name,'الصف / الفصل: '+d.g+' / '+d.c,'المادة: '+subject];
  if(rows.length)lines.push('','نتائج الاختبارات:',...rows.map(({t,v})=>'• '+(t.name||'اختبار')+(t.date?' ('+t.date+')':'')+': '+v.text));
- if(weekValues.length||absenceValue!==null)lines.push('','متابعة الأسبوع — '+d.weekLabel+':',...weekValues.map(([key,label,score])=>'• '+label+': '+(Math.round(score*100)/100)+' من ١٠'),...(absenceValue!==null?['• أيام الغياب: '+absenceValue+' يوم']:[]));
+ if(weekValues.length||absenceValue!==null)lines.push('','متابعة الأسبوع — '+d.weekLabel+':',...weekValues.map(([key,label,score])=>'• '+label+': '+(Math.round(score*100)/100)+' من ١٠'),...(absenceValue!==null?[...(absenceValue.length?['• أيام الغياب:']:['• الغياب: لا يوجد']),...absenceValue.map(date=>{const d=new Date(date+'T00:00:00Z');return '  - '+d.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});})]:[]));
  lines.push('مع خالص التقدير.','معلم المادة: '+teacherName);
  const message=lines.join('\n');
  if(!confirm(message+'\n\nفتح واتساب لإرسال هذه الرسالة لولي الأمر؟'))return;
  const chat=window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank');if(!chat){alert('منع المتصفح فتح واتساب. اسمح بالنوافذ المنبثقة.');return;}chat.opener=null;d.opened.add(code);pgRender();
- try{await db.collection('messageLogs').add({messageType:'result',message,senderEmail:account,senderName:teacherName,senderRole:'teacher',teacherEmail:account,teacherName,studentCode:code,studentName:st.name,guardianPhone:number,grade:d.g,section:d.c,subjectId:d.s,subjectName:subject,testName:rows.map(x=>x.t.name||'اختبار').join('، '),selectedTests:rows.map(({t,v})=>({testId:t.id,testName:t.name||'اختبار',subjectId:d.s,mark:v.mark,fullMark:v.full})),weeklyIncluded:weekValues.length>0||absenceValue!==null,weeklyPeriod:null,weeklyNumber:weekValues.length||absenceValue!==null?d.week:null,weeklyScores:[...weekValues.map(([key,label,score])=>({key,label,value:Math.round(score*100)/100,max:10})),...(absenceValue!==null?[{key:'absenceDays',label:'أيام الغياب',value:absenceValue,unit:'days'}]:[])],provider:'whatsapp-link',providerStatus:'opened-not-confirmed',sentAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ try{await db.collection('messageLogs').add({messageType:'result',message,senderEmail:account,senderName:teacherName,senderRole:'teacher',teacherEmail:account,teacherName,studentCode:code,studentName:st.name,guardianPhone:number,grade:d.g,section:d.c,subjectId:d.s,subjectName:subject,testName:rows.map(x=>x.t.name||'اختبار').join('، '),selectedTests:rows.map(({t,v})=>({testId:t.id,testName:t.name||'اختبار',subjectId:d.s,mark:v.mark,fullMark:v.full})),weeklyIncluded:weekValues.length>0||absenceValue!==null,weeklyPeriod:null,weeklyNumber:weekValues.length||absenceValue!==null?d.week:null,weeklyScores:[...weekValues.map(([key,label,score])=>({key,label,value:Math.round(score*100)/100,max:10})),...(absenceValue!==null?[{key:'absenceDates',label:'تواريخ الغياب',value:absenceValue}]:[])],provider:'whatsapp-link',providerStatus:'opened-not-confirmed',sentAt:firebase.firestore.FieldValue.serverTimestamp()});}
  catch(e){console.warn('Parent grade log failed',e);alert('تم فتح واتساب، لكن تعذر حفظ سجل فتح المحادثة.');}
 }
 function buildStudentReport(){
