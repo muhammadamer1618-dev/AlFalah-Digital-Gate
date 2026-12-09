@@ -884,7 +884,7 @@ async function ensureVisitSupervisorSession(){
     <p id="warningDay"></p>
     <label>ملاحظات إضافية <textarea id="warningNotes" maxlength="500" rows="3"></textarea></label>
     <p id="warningNext"></p>
-    <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" id="warningCancel" hidden>إلغاء التعديل</button><button type="button" id="warningPrint" disabled>طباعة سجل المعلم</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
+    <div class="warning-actions"><button type="submit" id="warningSave" disabled>حفظ الإجراء</button><button type="button" id="warningConvert" hidden disabled>تحويل إلى مساءلة وحفظ</button><button type="button" id="warningCancel" hidden>إلغاء التعديل</button><button type="button" id="warningPrint" disabled>طباعة سجل المعلم</button><button type="button" onclick="document.getElementById('teacherWarnings').close()">إغلاق</button></div>
     <p id="warningStatus" role="status"></p>
   </form>
   <section aria-label="سجل المعلم">
@@ -926,8 +926,12 @@ async function ensureVisitSupervisorSession(){
     const item=Number(field('Item').value);
     const saved=records.get(item)||[];
     const next=Math.max(0,...saved.map(entry=>Number(entry.occurrence)||0))+1;
-    field('Next').textContent=current&&items[item-1]?(editing?'تعديل إجراء محفوظ':'المرة '+number.format(next)+' — '+actionFor(activeEntries(saved).length+1)):'';
+    const repeated=!!current&&!!items[item-1]&&!editing&&activeEntries(saved).length>=1;
+    field('Next').textContent=current&&items[item-1]?(editing?'تعديل إجراء محفوظ':repeated?'هذا البند مسجل سابقًا. يلزم تحويل الإجراء الجديد إلى مساءلة.':'المرة '+number.format(next)+' — '+actionFor(activeEntries(saved).length+1)):'';
+    field('Save').hidden=repeated;
     field('Save').disabled=saving||!current||!items[item-1];
+    field('Convert').hidden=!repeated;
+    field('Convert').disabled=saving||!current||!items[item-1]||!field('Date').value;
   }
   function renderHistory(){
     const history=field('History'),counts=field('Counts');history.replaceChildren();counts.replaceChildren();
@@ -1076,7 +1080,13 @@ async function ensureVisitSupervisorSession(){
   };
   field('Teacher').addEventListener('change',load);
   field('Item').addEventListener('change',refreshAction);
-  field('Date').addEventListener('change',()=>{field('Day').textContent=day(field('Date').value);});
+  field('Date').addEventListener('change',()=>{field('Day').textContent=day(field('Date').value);refreshAction();});
+  field('Convert').addEventListener('click',()=>{
+    const item=Number(field('Item').value),saved=records.get(item)||[];
+    if(saving||editing||activeEntries(saved).length<1||!current||!selectedIsCurrent(current)||!field('Date').value)return;
+    if(!confirm('هذا البند مسجل من قبل. سيتم حفظ الواقعة الجديدة كمساءلة رسمية مع تاريخها وملاحظاتها في سجل المعلم. هل تريد المتابعة؟'))return;
+    changeEntry(item,crypto.randomUUID(),'add',field('Date').value,field('Notes').value.trim());
+  });
   field('Cancel').addEventListener('click',()=>{resetEdit();refreshAction();});
   field('Form').addEventListener('submit',event=>{
     event.preventDefault();
