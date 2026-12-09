@@ -212,7 +212,7 @@ body.printing-report .scroll{overflow:visible!important}
   <label>الفصل<select id="pgSection" onchange="pgChangeSection()"><option value="">اختر الفصل</option></select></label>
   <label>المادة<select id="pgSubject" onchange="pgLoad()"><option value="">اختر المادة</option></select></label>
  </div>
- <div class="grid"><label>الفترة الأسبوعية<select id="pgPeriod"><option value="first">الفترة الأولى</option><option value="second">الفترة الثانية</option></select></label><label>الأسبوع<select id="pgWeek"><option value="">اختر الأسبوع</option></select></label><label>محتوى الرسالة<select id="pgSendMode"><option value="both">الاختبار + درجات الأسبوع</option><option value="exam">الاختبارات فقط</option><option value="week">درجات الأسبوع فقط</option></select></label></div>
+ <div class="grid"><label>الأسبوع<select id="pgWeek"><option value="">اختر الأسبوع</option></select></label><label>محتوى الرسالة<select id="pgSendMode"><option value="both">الاختبار + درجات الأسبوع</option><option value="exam">الاختبارات فقط</option><option value="week">درجات الأسبوع فقط</option></select></label></div>
  <p id="parentGradeStatus" role="status">اختر الصف والفصل والمادة، ثم حدد الاختبار والأسبوع كلًّا بصورة مستقلة.</p>
  <div id="parentGradeControls" hidden>
  <h3>حدد الاختبارات لجميع طلاب الفصل</h3>
@@ -683,7 +683,7 @@ function pgInit(){
  el('parentGradeTab').hidden=false;
  el('parentGradePanel').hidden=false;
  fill('pgGrade',[...new Set(scope.map(x=>String(x.grade)))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})),'اختر الصف');
- fill('pgWeek',Array.from({length:18},(_,i)=>String(i+1)),'اختر الأسبوع');
+ 
  pgChangeGrade();
 }
 function pgChangeGrade(){
@@ -715,9 +715,14 @@ async function pgLoad(){
  try{
   const snap=await db.collection('tests').where('subjectId','==',s).get();
   if(token!==pgRequest)return;
-  const period=el('pgPeriod').value,week=Number(el('pgWeek').value);
-  const weeklyDoc=allAttendanceSessions.find(x=>x.recordType==='registerScores'&&String(x.teacherEmail).trim().toLowerCase()===account&&String(x.grade)===g&&String(x.section)===c&&String(x.subjectId)===s&&x.period===period&&Number(x.displayWeek)===week);
-  const weeklyScores=new Map((weeklyDoc?.scores||[]).map(x=>[String(x.code),x]));
+    const weekSessions=attendanceSessions.filter(x=>norm(x.teacherEmail)===account&&String(x.grade)===g&&String(x.section)===c&&String(x.subjectId)===s&&x.date);
+  const weekKey=date=>{const d=new Date(date+'T12:00:00');if(Number.isNaN(d.getTime()))return '';const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toLocaleDateString('en-CA');};
+  const weekGroups=[...new Set(weekSessions.map(x=>weekKey(String(x.date))))].filter(Boolean).sort();
+  const previousWeek=el('pgWeek').value,weekSelect=el('pgWeek');weekSelect.replaceChildren(new Option('اختر الأسبوع',''));
+  weekGroups.forEach((key,index)=>{const dates=weekSessions.filter(x=>weekKey(String(x.date))===key).map(x=>String(x.date)).sort();weekSelect.add(new Option('الأسبوع '+(index+1)+' ('+dates[0]+' إلى '+dates[dates.length-1]+')',key));});
+  if(weekGroups.includes(previousWeek))weekSelect.value=previousWeek;else if(weekGroups.length)weekSelect.value=weekGroups[weekGroups.length-1];
+  const week=weekSelect.value,selectedWeekSessions=weekSessions.filter(x=>weekKey(String(x.date))===week),weeklyScores=new Map();
+  selectedWeekSessions.forEach(session=>(session.entries||[]).forEach(entry=>{const code=String(entry.code),row=weeklyScores.get(code)||{homeworkYes:0,homeworkTotal:0,participationYes:0,participationTotal:0};if(entry.status!=='غائب'){if(entry.homework==='yes'||entry.homework==='no'){row.homeworkTotal++;if(entry.homework==='yes')row.homeworkYes++;}if(entry.participation==='yes'||entry.participation==='no'){row.participationTotal++;if(entry.participation==='yes')row.participationYes++;}}weeklyScores.set(code,row);}));
   const tests=snap.docs.map(d=>({...d.data(),id:d.id})).filter(t=>Array.isArray(t.classes)&&t.classes.some(x=>String(x.grade)===g&&String(x.section)===c)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(a.name||'').localeCompare(String(b.name||''),'ar'));
   const results=new Map(),failed=new Set();
   for(let i=0;i<tests.length;i+=6){
@@ -729,7 +734,7 @@ async function pgLoad(){
   }
   const same=previous&&previous.g===g&&previous.c===c&&previous.s===s;
   const selected=new Set(same?tests.filter(t=>previous.selected.has(t.id)&&!failed.has(t.id)).map(t=>t.id):[]);
-  pgData={g,c,s,roster,tests,results,failed,selected,opened:new Set(),period,week,weeklyScores};
+  pgData={g,c,s,roster,tests,results,failed,selected,opened:new Set(),week,weekLabel:weekSelect.selectedOptions[0]?.text||'لم يُحدد أسبوع',weeklyScores};
   const area=el('pgTests');
   tests.forEach(t=>{const label=document.createElement('label'),check=document.createElement('input');label.style.cssText='display:flex;align-items:center;gap:6px;padding:8px;border:1px solid #cddfd5;border-radius:8px';check.type='checkbox';check.style.width='auto';check.checked=selected.has(t.id);check.disabled=failed.has(t.id);check.dataset.pgTest=t.id;check.addEventListener('change',()=>{if(check.checked)selected.add(t.id);else selected.delete(t.id);pgRender();});label.append(check,document.createTextNode(String(t.name||'اختبار')+(t.date?' — '+t.date:'')+(failed.has(t.id)?' (تعذر التحميل)':'')));area.appendChild(label);});
   el('parentGradeControls').hidden=false;el('parentGradeAll').disabled=!tests.some(t=>!failed.has(t.id));
@@ -745,14 +750,14 @@ function pgRender(){
  const d=pgData;if(!d)return;
  const selected=d.tests.filter(t=>d.selected.has(t.id)),available=d.tests.length-d.failed.size,mode=el('pgSendMode').value;
  el('parentGradeAll').checked=available>0&&selected.length===available;el('parentGradeAll').indeterminate=selected.length>0&&selected.length<available;
- el('parentGradeStatus').textContent='عدد الطلاب: '+d.roster.length+' | الاختبارات المحددة: '+selected.length+' من '+d.tests.length+' | الفترة '+(d.period==='first'?'الأولى':'الثانية')+' — الأسبوع '+d.week+(d.weeklyScores.size?' — درجات الأسبوع متاحة':' — لا توجد درجات أسبوعية محفوظة لهذا الاختيار')+(d.failed.size?' | تعذر تحميل '+d.failed.size+' اختبار.':'');
- const examCols=mode==='week'?[]:selected.map(t=>t.name||'اختبار'),weekCols=mode==='exam'?[]:['الأنشطة','التطبيقات','اختبار سجل المتابعة'];
+ el('parentGradeStatus').textContent='عدد الطلاب: '+d.roster.length+' | الاختبارات المحددة: '+selected.length+' من '+d.tests.length+' | '+d.weekLabel+(d.weeklyScores.size?' — تم تحميل المشاركة والواجب من سجل المتابعة':' — لا توجد سجلات أسبوعية لهذا الأسبوع')+(d.failed.size?' | تعذر تحميل '+d.failed.size+' اختبار.':'');
+ const examCols=mode==='week'?[]:selected.map(t=>t.name||'اختبار'),weekCols=mode==='exam'?[]:['الواجب','المشاركة'];
  const header=document.createElement('tr');['م','اسم الطالب',...examCols,...weekCols,'واتساب ولي الأمر'].forEach(v=>{const th=document.createElement('th');th.textContent=v;header.appendChild(th);});el('pgHead').replaceChildren(header);
  const body=el('parentGradeRows');body.replaceChildren();
  d.roster.forEach((st,i)=>{
   const tr=document.createElement('tr'),code=String(st.code),values=selected.map(t=>pgValue(d.results.get(t.id)?.get(code),t)),weekly=d.weeklyScores.get(code)||{};
   const examValues=mode==='week'?[]:values.map(v=>v.text);
-  const weeklyValues=mode==='exam'?[]:[['activities',10],['applications',10],['examRaw',weekly.examFullMark||20]].map(([key,max])=>weekly[key]===undefined||weekly[key]===null?'غير مرصود':String(weekly[key])+' / '+max);
+  const weeklyValues=mode==='exam'?[]:[weekly.homeworkTotal?weekly.homeworkYes+' / '+weekly.homeworkTotal:'غير مرصود',weekly.participationTotal?weekly.participationYes+' / '+weekly.participationTotal:'غير مرصود'];
   [i+1,st.name,...examValues,...weeklyValues].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
   const cell=document.createElement('td'),button=document.createElement('button'),phone=followupParentPhone(st),hasExam=values.some(v=>v.sendable),hasWeek=weeklyValues.some(v=>v!=='غير مرصود');
   button.type='button';button.textContent=d.opened.has(code)?'فتح واتساب مجددًا':'واتساب ولي الأمر';button.style.background='#198754';
@@ -767,16 +772,16 @@ async function pgSend(code){
  const st=d.roster.find(x=>String(x.code)===code);if(!st||String(st.grade)!==d.g||String(st.section)!==d.c)return;
  const number=followupParentPhone(st),subject=allSubjectNames[d.s]||el('pgSubject').selectedOptions[0]?.text||d.s,mode=el('pgSendMode').value,weekly=d.weeklyScores.get(code)||{};
  const rows=mode==='week'?[]:d.tests.filter(t=>d.selected.has(t.id)).map(t=>({t,v:pgValue(d.results.get(t.id)?.get(code),t)})).filter(x=>x.v.sendable);
- const weekValues=mode==='exam'?[]:[['activities','الأنشطة',10],['applications','التطبيقات',10],['examRaw','اختبار سجل المتابعة',weekly.examFullMark||20]].filter(([key])=>weekly[key]!==undefined&&weekly[key]!==null);
+ const weekValues=mode==='exam'?[]:[...(weekly.homeworkTotal?[['homework','الواجب',weekly.homeworkYes,weekly.homeworkTotal]]:[]),...(weekly.participationTotal?[['participation','المشاركة',weekly.participationYes,weekly.participationTotal]]:[])];
  if(!number||(!rows.length&&!weekValues.length))return;
  const lines=['مدارس الفلاح الأهلية — نظام راصد','السلام عليكم ورحمة الله وبركاته','ولي أمر الطالب: '+st.name,'الصف / الفصل: '+d.g+' / '+d.c,'المادة: '+subject];
  if(rows.length)lines.push('','نتائج الاختبارات:',...rows.map(({t,v})=>'• '+(t.name||'اختبار')+(t.date?' ('+t.date+')':'')+': '+v.text));
- if(weekValues.length)lines.push('','درجات المتابعة الأسبوعية — الفترة '+(d.period==='first'?'الأولى':'الثانية')+'، الأسبوع '+d.week+':',...weekValues.map(([key,label,max])=>'• '+label+': '+weekly[key]+' / '+max));
+ if(weekValues.length)lines.push('','درجات المتابعة الأسبوعية — '+d.weekLabel+':',...weekValues.map(([key,label,yes,total])=>'• '+label+': '+yes+' من '+total));
  lines.push('مع خالص التقدير.','معلم المادة: '+teacherName);
  const message=lines.join('\n');
  if(!confirm(message+'\n\nفتح واتساب لإرسال هذه الرسالة لولي الأمر؟'))return;
  const chat=window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank');if(!chat){alert('منع المتصفح فتح واتساب. اسمح بالنوافذ المنبثقة.');return;}chat.opener=null;d.opened.add(code);pgRender();
- try{await db.collection('messageLogs').add({messageType:'result',message,senderEmail:account,senderName:teacherName,senderRole:'teacher',teacherEmail:account,teacherName,studentCode:code,studentName:st.name,guardianPhone:number,grade:d.g,section:d.c,subjectId:d.s,subjectName:subject,testName:rows.map(x=>x.t.name||'اختبار').join('، '),selectedTests:rows.map(({t,v})=>({testId:t.id,testName:t.name||'اختبار',subjectId:d.s,mark:v.mark,fullMark:v.full})),weeklyIncluded:weekValues.length>0,weeklyPeriod:weekValues.length?d.period:null,weeklyNumber:weekValues.length?d.week:null,weeklyScores:weekValues.map(([key,label])=>({key,label,value:weekly[key]})),provider:'whatsapp-link',providerStatus:'opened-not-confirmed',sentAt:firebase.firestore.FieldValue.serverTimestamp()});}
+ try{await db.collection('messageLogs').add({messageType:'result',message,senderEmail:account,senderName:teacherName,senderRole:'teacher',teacherEmail:account,teacherName,studentCode:code,studentName:st.name,guardianPhone:number,grade:d.g,section:d.c,subjectId:d.s,subjectName:subject,testName:rows.map(x=>x.t.name||'اختبار').join('، '),selectedTests:rows.map(({t,v})=>({testId:t.id,testName:t.name||'اختبار',subjectId:d.s,mark:v.mark,fullMark:v.full})),weeklyIncluded:weekValues.length>0,weeklyPeriod:null,weeklyNumber:weekValues.length?d.week:null,weeklyScores:weekValues.map(([key,label,yes,total])=>({key,label,value:yes,total})),provider:'whatsapp-link',providerStatus:'opened-not-confirmed',sentAt:firebase.firestore.FieldValue.serverTimestamp()});}
  catch(e){console.warn('Parent grade log failed',e);alert('تم فتح واتساب، لكن تعذر حفظ سجل فتح المحادثة.');}
 }
 function buildStudentReport(){
@@ -835,7 +840,7 @@ navigation.forEach(button=>button.addEventListener('click',()=>{
 }));
 const scoreWeekFormat=new Intl.NumberFormat('ar-SA');
 for(let week=1;week<=18;week++)el('componentWeek').add(new Option(scoreWeekFormat.format(week),String(week)));
-el('pgPeriod').addEventListener('change',pgLoad);el('pgWeek').addEventListener('change',pgLoad);el('pgSendMode').addEventListener('change',pgRender);
+el('pgWeek').addEventListener('change',pgLoad);el('pgSendMode').addEventListener('change',pgRender);
 el('componentPeriod').addEventListener('change',openComponentScores);
 el('reportSearch').addEventListener('input',refreshReportStudents);
 el('reportStudent').addEventListener('change',buildStudentReport);
