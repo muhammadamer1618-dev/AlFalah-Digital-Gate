@@ -681,6 +681,7 @@ function pgReset(message){
 function pgInit(){
  if(role!=='teacher')return;
  el('parentGradeTab').hidden=false;
+ el('parentGradePanel').hidden=false;
  fill('pgGrade',[...new Set(scope.map(x=>String(x.grade)))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})),'اختر الصف');
  fill('pgWeek',Array.from({length:18},(_,i)=>String(i+1)),'اختر الأسبوع');
  pgChangeGrade();
@@ -833,7 +834,7 @@ navigation.forEach(button=>button.addEventListener('click',()=>{
  navigation.forEach(link=>link.setAttribute('aria-pressed',String(link===button)));
 }));
 const scoreWeekFormat=new Intl.NumberFormat('ar-SA');
-for(let week=1;week<=18;week++){el('componentWeek').add(new Option(scoreWeekFormat.format(week),String(week)));el('pgWeek').add(new Option('الأسبوع '+scoreWeekFormat.format(week),String(week)));}
+for(let week=1;week<=18;week++)el('componentWeek').add(new Option(scoreWeekFormat.format(week),String(week)));
 el('pgPeriod').addEventListener('change',pgLoad);el('pgWeek').addEventListener('change',pgLoad);el('pgSendMode').addEventListener('change',pgRender);
 el('componentPeriod').addEventListener('change',openComponentScores);
 el('reportSearch').addEventListener('input',refreshReportStudents);
