@@ -187,6 +187,14 @@
     }
     for(const [studentId,row] of Object.entries(saved.values||{})){
       if(Array.isArray(row))draft.values[studentId]=row;
+      else if(row&&typeof row==='object'){
+        const restored=[];
+        for(const [index,value] of Object.entries(row)){
+          const n=Number(index);
+          if(Number.isInteger(n)&&n>=0&&typeof value==='string')restored[n]=value;
+        }
+        draft.values[studentId]=restored;
+      }
     }
     return draft;
   }
@@ -265,11 +273,19 @@
           const saved=unsaved.has(storageKey)?draft:readDraft(storageKey);
           if(saved!==draft)update(saved,next);
           const {labels,totals,weeklyGrades,values}=saved;
-          localStorage.setItem(storageKey,JSON.stringify({labels,totals,weeklyGrades,values}));
+          // Store only populated cells; sparse rows substantially reduce localStorage usage.
+          const compactValues={};
+          for(const [studentId,row] of Object.entries(values||{})){
+            if(!Array.isArray(row))continue;
+            const compactRow={};
+            row.forEach((value,index)=>{if(typeof value==='string'&&value!=='')compactRow[index]=value;});
+            if(Object.keys(compactRow).length)compactValues[studentId]=compactRow;
+          }
+          localStorage.setItem(storageKey,JSON.stringify({labels,totals,weeklyGrades,values:compactValues}));
           if(unsaved.delete(storageKey))message('تم حفظ المدخلات في هذا المتصفح.');
         }catch(e){
           unsaved.add(storageKey);
-          message('تعذر الحفظ في هذا المتصفح. مدخلاتك الحالية متاحة إلى أن تغادر الصفحة.');
+          message(e&&e.name==='QuotaExceededError'?'مساحة التخزين المحلية ممتلئة. احتفظنا بالتعديل الحالي مؤقتًا، لكن امسح مساحة الموقع أو صدّر السجل قبل مغادرة الصفحة.':'تعذر الحفظ في هذا المتصفح. مدخلاتك الحالية متاحة مؤقتًا إلى أن تغادر الصفحة.');
         }
       },max);
       $('Head').replaceChildren();$('Rows').replaceChildren();
