@@ -23,7 +23,7 @@ function notice(x,t){
    ?"لم تُرصد له درجة في اختبار «"+(t.name||"الاختبار")+"» في مادة «"+(x.subjectName||t.subjectName||"المادة")+"» حتى الآن."
    :"حصل في اختبار «"+(t.name||"الاختبار")+"» بمادة «"+(x.subjectName||t.subjectName||"المادة")+"» على "+x.mark+" من "+x.full+".";
  const retestDate=formatRetestDate(el("retestDate").value);
- return "المكرم ولي أمر الطالب "+x.studentName+"،\nنحيطكم علمًا بأن ابنكم "+condition+"\nوسيتم إعادة الاختبار يوم "+retestDate+" إن شاء الله تعالى.\nوفي حالة عدم الرغبة في الإعادة، يرجى إبلاغنا بذلك والاستعداد الجيد للاختبار.\nمع خالص التقدير.\n"+(role==="supervisor"?"المشرف التربوي: ":(role==="admin"||role==="superadmin"?"إدارة المدرسة: ":"معلم المادة: "))+senderName
+ return "المكرم ولي أمر الطالب "+x.studentName+"،\nنحيطكم علمًا بأن ابنكم "+condition+"\nوسيتم إعادة الاختبار يوم "+retestDate+" إن شاء الله تعالى.\nوفي حال عدم الرغبة في إعادة الاختبار، يرجى إبلاغنا بذلك، أما في حال الرغبة في الإعادة، فنأمل الاستعداد الجيد للاختبار.\nمع خالص التقدير.\n"+(role==="supervisor"?"المشرف التربوي: ":(role==="admin"||role==="superadmin"?"إدارة المدرسة: ":"معلم المادة: "))+senderName
 }
 async function init(){try{
  role=norm(sessionStorage.getItem("currentUserRole")||localStorage.getItem("currentUserRole"));
