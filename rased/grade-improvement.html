@@ -246,8 +246,19 @@ function sendImprovementNotice(code){
  if(!phone)return say("رقم ولي أمر الطالب غير متاح: "+(st.name||code));
  const subject=subjects.find(x=>x.id===String(test.subjectId))?.name||g.subjectName||"غير محددة";
  const max=test.fullMark??g.fullMark??"—";
- const mark=g.mark??"غائب";
- const message="المكرم ولي أمر الطالب "+(st.name||g.studentName||"")+"،\\nنحيطكم علمًا بأن ابنكم حصل في اختبار «"+(test.name||test.title||"الاختبار")+"» بمادة «"+subject+"» على "+mark+" من "+max+".\\nوسيتم إعادة الاختبار حسب اليوم المرسل لكم في مجموعة الصف، لذا يرجى الاستعداد الجيد للاختبار.\\nوفي حالة عدم الرغبة في الإعادة، يرجى إبلاغنا بذلك.\\nمع خالص التقدير.\\n"+(role==="supervisor"?"المشرف التربوي: ":"معلم المادة: ")+actorName;
+ const history=Array.isArray(g.improvementHistory)?g.improvementHistory:[];
+ const attempt=g.lastImprovementMark??history.at(-1)?.attemptMark;
+ const approved=g.mark;
+ if(attempt==null||attempt===""||approved==null||approved===""){
+  return say("احفظ درجة اختبار التحسين لهذا الطالب أولًا قبل إرسال النتيجة.");
+ }
+ const message=[
+  "المكرم ولي أمر الطالب "+(st.name||g.studentName||"")+"،",
+  "نحيطكم علمًا بأن ابنكم أدى اختبار التحسين لاختبار «"+(test.name||test.title||"الاختبار")+"» في مادة «"+subject+"»، وحصل فيه على "+attempt+" من "+max+".",
+  "وبعد مقارنة الدرجات، تم اعتماد الدرجة الأعلى وهي "+approved+" من "+max+".",
+  "مع خالص التقدير.",
+  (role==="supervisor"?"المشرف التربوي: ":"معلم المادة: ")+actorName
+ ].join("\n");
  const url="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
  const opened=window.open(url,"_blank","noopener,noreferrer");
  if(!opened)say("إذا لم تُفتح محادثة واتساب، اسمح بالنوافذ المنبثقة لهذا الموقع ثم اضغط زر الإرسال مرة أخرى.");
