@@ -2129,7 +2129,7 @@ function renderQuestionEditor(q=null){
  }else if(t==="truefalse"){
    buildChoiceEditor(q,true);
  }else if(t==="fill"||t==="short"){
-   answerBox.innerHTML=`<label>الإجابة الصحيحة</label><input id="correctText" value="${esc(q?.correctText||"")}" placeholder="يمكن كتابة أكثر من إجابة صحيحة والفصل بينها بعلامة |"><div class="note" style="margin-top:8px">مثال: colour | color</div>`;
+   answerBox.innerHTML=`<label>الإجابة الصحيحة</label><input id="correctText" value="${esc(q?.correctText||"")}" placeholder="يمكن كتابة أكثر من إجابة صحيحة والفصل بينها بعلامة |"><div class="note" style="margin-top:8px">مثال: colour | color</div><label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="allowAnswerImage" type="checkbox" style="width:auto" ${q?.allowAnswerImage===true?"checked":""}> السماح بإرفاق صورة للإجابة</label>`;
  }else if(t==="order"){
    answerBox.innerHTML=`<label>الجملة بالترتيب الصحيح</label><input id="correctText" value="${esc(q?.correctText||"")}" placeholder="اكتب الجملة الصحيحة كاملة">`;
  }else if(t==="matching"){
@@ -2215,7 +2215,8 @@ async function saveQuestion(){
    }
  }else if(type==="fill"||type==="short"||type==="order"){
    const correct=document.getElementById("correctText")?.value.trim()||"";
-   if(!correct)return alert("اكتب الإجابة الصحيحة.");
+   data.allowAnswerImage=document.getElementById("allowAnswerImage")?.checked===true;
+   if(!correct&&!data.allowAnswerImage)return alert("اكتب الإجابة الصحيحة.");
    data.correctText=correct;
  }else if(type==="matching"){
    const rows=[...document.querySelectorAll("#pairsBox .pair-row")];
@@ -2477,7 +2478,8 @@ function renderResultDocument(bundle,editable=true){
      ${details.length?details.map((x,i)=>`
        <div class="result-answer-item ${x.correct?"correct":"wrong"}" dir="${x.dir}">
          <div class="qtitle">${i+1}) ${esc(x.text)}</div>
-         <div class="answer-line"><b>إجابة الطالب:</b> ${esc(x.studentAnswer)} ${x.correct?"✅":"❌"}</div>
+         <div class="answer-line"><b>إجابة الطالب:</b> ${esc(x.studentAnswer)} ${x.answer.answerImage&&!x.answer.manualReviewed?"· صورة بانتظار المراجعة":x.correct?"✅":"❌"}</div>
+         ${/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(x.answer.answerImage||"")?`<img src="${esc(x.answer.answerImage)}" alt="صورة إجابة الطالب" style="display:block;max-width:100%;height:auto">`:""}
          <div class="answer-line"><b>الإجابة الصحيحة:</b> ${esc(x.correctAnswer||"—")}</div>
          <div class="qscore">درجة السؤال: ${Number(x.awarded||0)} / ${Number(x.points||0)}</div>
 
