@@ -1466,7 +1466,7 @@ id="statClasses">
 <div id="adminMatrixStatus" style="margin:12px 0;color:#174f7c;font-weight:bold"></div>
 <div id="adminMatrixArea" style="display:none">
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0">
-<label style="margin:0;flex:1 1 280px">سبب التعديل (إلزامي عند الحفظ) <input id="adminMatrixReason" placeholder="مثال: تعديل درجة بعد مراجعة ورقة الاختبار"></label>
+<label style="margin:0;flex:1 1 280px">سبب التصحيح الإداري (إلزامي للزيادة والتخفيض والغياب) <input id="adminMatrixReason" placeholder="مثال: تعديل درجة بعد مراجعة ورقة الاختبار"></label>
 <button class="btn-success" id="adminMatrixSave" onclick="saveAdminGradeMatrix()">💾 حفظ الدرجات المعدّلة</button>
 </div>
 <div style="overflow:auto;max-height:65vh;border:1px solid #dbe5ef;border-radius:12px">
@@ -11365,7 +11365,7 @@ start();
 })();
 
 
-let adminMatrixRows=[],adminMatrixTests=[],adminMatrixOriginal=new Map(),adminMatrixLoadedKey="";
+let adminMatrixRows=[],adminMatrixTests=[],adminMatrixOriginal=new Map(),adminMatrixDocIds=new Map(),adminMatrixLoadedKey="";
 function adminGradeTestOptions(){
  const g=document.getElementById("adminMatrixGrade"),e=document.getElementById("adminMatrixExam");
  if(!g||!e)return;
@@ -11406,10 +11406,19 @@ async function loadAdminGradeMatrix(){
  if(!adminMatrixTests.length){status.textContent="لا توجد اختبارات مرتبطة بهذا الفصل ونوع الاختبار.";return;}
  status.textContent="جاري تحميل درجات "+adminMatrixRows.length+" طالب...";
  try{
-  adminMatrixOriginal=new Map();
+  adminMatrixOriginal=new Map();adminMatrixDocIds=new Map();
   await Promise.all(adminMatrixTests.map(async t=>{
    const snap=await db.collection("grades").where("testId","==",t.id).get();
-   snap.forEach(d=>{const data=d.data()||{};if(data.studentCode!==undefined)adminMatrixOriginal.set(adminMatrixKey(t,String(data.studentCode)),data)});
+   snap.forEach(d=>{
+     const data=d.data()||{};
+     if(data.studentCode===undefined || (data.grade!==undefined&&String(data.grade)!==grade) || (data.section!==undefined&&String(data.section)!==section))return;
+     const key=adminMatrixKey(t,String(data.studentCode));
+     const canonical=adminMatrixKey(t,String(data.studentCode));
+     if(!adminMatrixOriginal.has(key)||d.id===canonical){
+       adminMatrixOriginal.set(key,data);
+       adminMatrixDocIds.set(key,d.id);
+     }
+   });
   }));
   const th=document.getElementById("adminMatrixHead");
   th.innerHTML='<tr><th style="position:sticky;top:0;background:#eaf1f7;color:#123f68!important;font-weight:800;z-index:3">#</th><th style="position:sticky;top:0;background:#eaf1f7;color:#123f68!important;font-weight:800;z-index:3;min-width:180px">الطالب</th>'+adminMatrixTests.map(t=>'<th style="position:sticky;top:0;background:#eaf1f7;color:#123f68!important;font-weight:800;z-index:3;min-width:120px">'+escapeHtml(t.subjectName||"مادة")+'<div style="font-size:11px">من '+escapeHtml(t.fullMark||"—")+'</div></th>').join("")+'</tr>';
@@ -11437,17 +11446,19 @@ async function saveAdminGradeMatrix(){
   const val=el.value.trim(),full=Number(t.fullMark);
   if(!Number.isFinite(full)||full<=0){alert("درجة الاختبار النهائية غير صحيحة لمادة "+t.subjectName);return;}
   if(val!==""&&val!=="غ"&&(!Number.isFinite(Number(val))||Number(val)<0||Number(val)>full)){alert("درجة غير صحيحة للطالب "+st.name+" في "+t.subjectName+"؛ المسموح من صفر إلى "+full+" أو غ");el.focus();return;}
-  const existing=adminMatrixOriginal.get(adminMatrixKey(t,st.code));
-  if(existing&&Array.isArray(existing.improvementHistory)&&existing.improvementHistory.length){
-    const approved=Number(existing.mark);
-    if(val==="غ"||val===""||(!Number.isNaN(approved)&&Number(val)<approved)){
-      alert("لا يمكن خفض درجة محسّنة أو تحويلها إلى غياب من مصفوفة التعديل العامة. استخدم إجراء تصحيح إداري منفصل مع توثيق السبب. الطالب: "+st.name);
-      el.focus();return;
-    }
-  }
+  // Administrators can correct a grade in either direction (including an
+  // improved grade); the mandatory reason and audit entry remain required.
   edits.push({t,st,val,mark:val===""||val==="غ"?null:Number(val),attendance:val==="غ"?"absent":"present"});
  }
  if(!confirm("تأكيد حفظ "+edits.length+" تعديلًا؟ سيتم تسجيل السبب لكل درجة، ولن يُفتح الرصد للمعلمين."))return;
+ // Verify the administrator against the stored account record, not only UI state.
+ const role=String(sessionStorage.getItem("currentUserRole")||localStorage.getItem("currentUserRole")||"").trim().toLowerCase();
+ const account=String(sessionStorage.getItem("currentUserEmail")||localStorage.getItem("currentUserEmail")||sessionStorage.getItem("currentUser")||localStorage.getItem("currentUser")||"").trim().toLowerCase();
+ if(!["admin","superadmin"].includes(role)||!account){alert("التصحيح الإداري متاح للأدمن فقط");return;}
+ try{
+   const user=await db.collection("users").doc(account).get();
+   if(!user.exists||String(user.data()?.role||"").trim().toLowerCase()!==role){alert("تعذر التحقق من صلاحية الأدمن");return;}
+ }catch(error){alert("تعذر التحقق من صلاحية الأدمن: "+error.message);return;}
  const button=document.getElementById("adminMatrixSave"),status=document.getElementById("adminMatrixStatus");button.disabled=true;
  try{
   const actor=auditActor();
@@ -11455,9 +11466,9 @@ async function saveAdminGradeMatrix(){
    const chunk=edits.slice(offset,offset+180),batch=db.batch();
    for(const item of chunk){
     const {t,st,mark,attendance}=item;
-    const ref=db.collection("grades").doc(adminMatrixKey(t,st.code));
+    const ref=db.collection("grades").doc(adminMatrixDocIds.get(adminMatrixKey(t,st.code))||adminMatrixKey(t,st.code));
     const before=adminMatrixOriginal.get(adminMatrixKey(t,st.code))||null;
-    const data={...(before||{}),testId:t.id,studentCode:String(st.code),studentName:st.name||"",subjectId:t.subjectId||"",subjectName:t.subjectName||"",grade:st.grade||"",section:st.section||"",testName:t.name||"",testDate:t.date||"",fullMark:Number(t.fullMark),teacherEmail:before?.teacherEmail||"",teacherName:before?.teacherName||"",attendance,mark,adminOverride:true,adminOverrideReason:reason,adminOverrideBy:actor.username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    const data={...(before||{}),testId:t.id,studentCode:String(st.code),studentName:st.name||"",subjectId:t.subjectId||"",subjectName:t.subjectName||"",grade:st.grade||"",section:st.section||"",testName:t.name||"",testDate:t.date||"",fullMark:Number(t.fullMark),teacherEmail:before?.teacherEmail||"",teacherName:before?.teacherName||"",attendance,mark,adminOverride:true,adminOverrideReason:reason,adminOverrideBy:actor.username,adminOverrideAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
     batch.set(ref,data);
     batch.set(db.collection("auditLogs").doc(),{action:"admin_grade_override",entityType:"grade",entityId:ref.id,studentCode:String(st.code),studentName:st.name||"",testId:t.id,testName:t.name||"",subjectName:t.subjectName||"",reason,actor,previous:before?{attendance:before.attendance,mark:before.mark}:null,next:{attendance,mark},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    }
