@@ -181,6 +181,25 @@ function shortTeacherName(fullName){
  const parts=String(fullName||"").trim().split(/\s+/).filter(Boolean);
  return parts.length>2?parts.slice(0,2).join(" "):(parts.join(" ")||"—");
 }
+function selectedForManagerReport(teacher,date){
+ if(!date)return false;
+ if(latestVisit(teacher,date)||rowMarks(teacher,date).size)return true;
+ return publishedActions.some(action=>{
+  if(action.published===false)return false;
+  const evidence=action.structuredEvidence;
+  const outcomes=Array.isArray(evidence?.teacherOutcomes)?evidence.teacherOutcomes:[];
+  const selected=outcomes.filter(outcome=>outcome.teacherEmail&&matchTeacher(teacher,outcome.teacherEmail));
+  if(selected.length){
+   return selected.some(outcome=>{
+    const index=Number(outcome.dayIndex);
+    const waitingDay=evidence?.type==="waitingDistribution"&&outcome.dayIndex!=null&&Number.isInteger(index)&&index>=0&&index<days.length?dayDate(index):"";
+    return (outcome.waitingDate||outcome.date||waitingDay||action.startDate)===date;
+   });
+  }
+  return action.startDate===date&&Array.isArray(action.targetTeacherEmails)&&
+   action.targetTeacherEmails.some(ref=>ref&&matchTeacher(teacher,ref));
+ });
+}
 function renderWeekly(){
  const week=el("weekNumber").value||"—",from=el("weekFrom").value||"—",to=el("weekTo").value||"—";
  const headers=categories.map(x=>'<th class="vertical"><span>'+esc(x)+'</span></th>').join("");
@@ -192,7 +211,7 @@ function renderWeekly(){
   let body="";
   for(let i=0;i<5;i++){
    const date=dayDate(i);
-   const dayTeachers=manager?managerTeachers:dailyTeachers[i].slice(pageIndex*3,pageIndex*3+3);
+   const dayTeachers=manager?managerTeachers.filter(teacher=>selectedForManagerReport(teacher,date)):dailyTeachers[i].slice(pageIndex*3,pageIndex*3+3);
    const note=dayNote(i);
    const showNote=note.enabled&&note.text;
    if(dayTeachers.length){
@@ -208,9 +227,9 @@ function renderWeekly(){
      body+='<tr>'+dayCell+teacherCells+td+'</tr>';
     });
    }
-   if(!dayTeachers.length)body+='<tr><td class="day-column">'+days[i]+'<span class="day-stamp">'+esc(date||"—")+'</span></td><td colspan="'+(5+categories.length)+'">لا يوجد معلمون في هذه المجموعة</td></tr>';
+   if(!dayTeachers.length)body+='<tr><td class="day-column">'+days[i]+'<span class="day-stamp">'+esc(date||"—")+'</span></td><td colspan="'+(5+categories.length)+'">'+(manager?(showNote?esc(note.text):"لا توجد زيارات أو أعمال مسجلة للمعلمين في هذا اليوم"):"لا يوجد معلمون في هذه المجموعة")+'</td></tr>';
   }
-  const header='<div class="report-header"><div class="report-top"><div>المملكة العربية السعودية<br>الإدارة العامة للتعليم بالمنطقة الشرقية<br>مدارس الفلاح الأهلية (بنين)</div><img src="logo.jpeg" alt="شعار المدرسة"><div lang="en">Kingdom of Saudi Arabia<br>General Management of Eastern Province Education<br>Al-Falah National Schools (Boys)</div></div><div class="report-title">خطة متابعة أعمال الإشراف التعليمية الأسبوعية</div><div class="report-meta"><span>الأسبوع ( '+esc(week)+' )</span><span>من '+esc(from)+' إلى '+esc(to)+'</span><span>'+ (isManagerReport()?"اسم المدير":"اسم المشرف التعليمي")+': '+esc(el("supervisorName").value||"—")+'</span><span>التخصص: '+esc(el("specialty").value||"—")+'</span></div><div class="page-counter">صفحة '+(pageIndex+1)+' من '+pageCount+(manager?' — جميع المعلمين بالترتيب الأبجدي':' — ترتيب المعلمين حسب وجود الزيارة في كل يوم')+'</div></div>';
+  const header='<div class="report-header"><div class="report-top"><div>المملكة العربية السعودية<br>الإدارة العامة للتعليم بالمنطقة الشرقية<br>مدارس الفلاح الأهلية (بنين)</div><img src="logo.jpeg" alt="شعار المدرسة"><div lang="en">Kingdom of Saudi Arabia<br>General Management of Eastern Province Education<br>Al-Falah National Schools (Boys)</div></div><div class="report-title">خطة متابعة أعمال الإشراف التعليمية الأسبوعية</div><div class="report-meta"><span>الأسبوع ( '+esc(week)+' )</span><span>من '+esc(from)+' إلى '+esc(to)+'</span><span>'+ (isManagerReport()?"اسم المدير":"اسم المشرف التعليمي")+': '+esc(el("supervisorName").value||"—")+'</span><span>التخصص: '+esc(el("specialty").value||"—")+'</span></div><div class="page-counter">صفحة '+(pageIndex+1)+' من '+pageCount+(manager?' — المعلمون المختارون في الزيارات والأعمال الأسبوعية':' — ترتيب المعلمين حسب وجود الزيارة في كل يوم')+'</div></div>';
   const table='<table class="weekly-table"><thead><tr><th colspan="6">متابعة حضور المعلمين</th><th colspan="'+categories.length+'">الأعمال المنجزة</th></tr><tr><th class="day-column">اليوم / التاريخ</th><th class="name-column">اسم المعلم</th><th>الصف والفصل</th><th>المادة</th><th class="lesson-column">الحصة</th><th class="score-column">مستوى الأداء</th>'+headers+'</tr></thead><tbody>'+body+'</tbody></table>';
   const signatures='<div class="signature"><div>'+(isManagerReport()?'المدير':'المشرف التعليمي')+'<small>الاسم: '+esc(el("supervisorName").value)+'<br>التوقيع: ...........................</small></div>'+(isManagerReport()?'':'<div>المشرف على المدارس<small>الاسم: '+esc(el("generalSupervisor").value)+'<br>التوقيع: ...........................</small></div>')+'<div>يعتمد – المديرة العامة للمجمعات<small>'+esc(el("generalDirector").value)+'</small></div></div>';
   return '<section class="report-page'+(manager?' manager-weekly-report':'')+'">'+header+table+signatures+'</section>';
