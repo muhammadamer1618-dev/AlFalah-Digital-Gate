@@ -2031,12 +2031,37 @@ reading:"Reading"
 };
 
 function refreshChoiceIndexes(){[...answerBox.querySelectorAll(".option-row")].forEach((row,i)=>{let r=row.querySelector('input[type="radio"]'),x=row.querySelector(".optText");if(r)r.value=i;if(x&&!x.readOnly)x.placeholder=`الاختيار ${i+1}`})}
-function addChoiceRow(text="",checked=false){let row=document.createElement("div");row.className="option-row";row.innerHTML=`<input type="radio" name="correct" value="0" ${checked?"checked":""}><input class="optText" value="${esc(text)}" placeholder="اكتب الاختيار"><button type="button" class="red" onclick="removeChoiceRow(this)">حذف</button>`;answerBox.appendChild(row);refreshChoiceIndexes()}
+function addChoiceRow(text="",checked=false,image=""){
+ const row=document.createElement("div");
+ row.className="option-row";
+ row.innerHTML=`<input type="radio" name="correct" value="0" ${checked?"checked":""}>
+ <input class="optText" value="${esc(text)}" placeholder="اكتب الاختيار">
+ <button type="button" class="red" onclick="removeChoiceRow(this)">حذف</button>
+ <div style="grid-column:2/-1">
+  <label>صورة الاختيار (اختياري)<input class="optImageFile" type="file" accept="image/*"></label>
+  <input class="optImageStored" type="hidden" value="${esc(image)}">
+  ${optionImageMarkup(image)}
+  <button type="button" class="light" ${image?"":"hidden"} onclick="clearChoiceImage(this)">إزالة الصورة الحالية</button>
+ </div>`;
+ answerBox.appendChild(row);
+ refreshChoiceIndexes();
+}
+function clearChoiceImage(button){
+ const row=button.closest(".option-row");
+ row.querySelector(".optImageFile").value="";
+ row.querySelector(".optImageStored").value="";
+ row.querySelector("img")?.remove();
+ button.hidden=true;
+}
+function optionImageMarkup(image){
+ return /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(image||"")
+   ?`<img class="q-image-preview" src="${esc(image)}" alt="صورة الاختيار" style="max-width:100%">`:"";
+}
 function removeChoiceRow(btn){let rows=answerBox.querySelectorAll(".option-row");if(rows.length<=2)return alert("يجب وجود اختيارين على الأقل.");btn.closest(".option-row").remove();refreshChoiceIndexes()}
-function buildChoiceEditor(q=null,isTrueFalse=false,defaultChoiceCount=2){answerBox.innerHTML="";if(isTrueFalse){["صح","خطأ"].forEach((o,i)=>answerBox.insertAdjacentHTML("beforeend",`<div class="option-row truefalse"><input type="radio" name="correct" value="${i}" ${Number(q?.correctIndex)===i?"checked":""}><input class="optText" value="${o}" readonly></div>`));return}let opts=Array.isArray(q?.options)&&q.options.length?q.options:Array(defaultChoiceCount).fill("");opts.forEach((o,i)=>addChoiceRow(o,Number(q?.correctIndex)===i));answerBox.insertAdjacentHTML("beforeend",`<button type="button" class="light" onclick="addChoiceRow()">➕ إضافة اختيار</button><div class="note" style="margin-top:8px">اختياران على الأقل، ويمكن إضافة أي عدد من الاختيارات.</div>`)}
+function buildChoiceEditor(q=null,isTrueFalse=false,defaultChoiceCount=2){answerBox.innerHTML="";if(isTrueFalse){["صح","خطأ"].forEach((o,i)=>answerBox.insertAdjacentHTML("beforeend",`<div class="option-row truefalse"><input type="radio" name="correct" value="${i}" ${Number(q?.correctIndex)===i?"checked":""}><input class="optText" value="${o}" readonly></div>`));return}let opts=Array.isArray(q?.options)&&q.options.length?q.options:Array(defaultChoiceCount).fill("");opts.forEach((o,i)=>addChoiceRow(o,Number(q?.correctIndex)===i,q?.optionImages?.[i]||""));answerBox.insertAdjacentHTML("beforeend",`<button type="button" class="light" onclick="addChoiceRow()">➕ إضافة اختيار</button><div class="note" style="margin-top:8px">اختياران على الأقل، ويمكن إضافة أي عدد من الاختيارات.</div>`)}
 function previewQuestionImage(){let f=qImageFile.files?.[0];if(!f)return;if(!f.type.startsWith("image/")){qImageFile.value="";return alert("اختر صورة فقط.")}if(f.size>8*1024*1024){qImageFile.value="";return alert("حجم الصورة يجب ألا يتجاوز 8MB.")}qImagePreview.src=URL.createObjectURL(f);qImagePreview.classList.remove("hidden");removeImageBtn.classList.remove("hidden")}
 function removeQuestionImage(){qImageFile.value="";existingImageUrl.value="";existingImagePath.value="";qImagePreview.removeAttribute("src");qImagePreview.classList.add("hidden");removeImageBtn.classList.add("hidden")}
-async function questionImageToDataUrl(file){
+async function questionImageToDataUrl(file,maxDataUrlChars=430000){
  if(!file)throw new Error("لم يتم اختيار صورة.");
  if(!file.type.startsWith("image/"))throw new Error("الملف المختار ليس صورة.");
  if(file.size>8*1024*1024)throw new Error("حجم الصورة كبير جدًا. اختر صورة أقل من 8MB.");
@@ -2049,7 +2074,6 @@ async function questionImageToDataUrl(file){
    let height=Math.max(1,Math.round(bitmap.height*scale));
 
    // نستهدف حجمًا صغيرًا وآمنًا داخل مستند Firestore.
-   const maxDataUrlChars=430000;
    const qualities=[0.86,0.78,0.70,0.62,0.54];
 
    for(let resizeRound=0;resizeRound<4;resizeRound++){
@@ -2206,7 +2230,22 @@ async function saveQuestion(){
    const opts=[...answerBox.querySelectorAll(".optText")].map(x=>x.value.trim());
    const r=answerBox.querySelector('input[name="correct"]:checked');
    if(type!=="truefalse"&&opts.length<2)return alert("أضف اختيارين على الأقل.");
-   if(opts.some(x=>!x)||!r)return alert("أكمل الاختيارات وحدد الإجابة الصحيحة.");
+   let optionImages=[];
+   if(type!=="truefalse"){
+     try{
+       for(const row of answerBox.querySelectorAll(".option-row")){
+         const file=row.querySelector(".optImageFile")?.files?.[0];
+         optionImages.push(file?await questionImageToDataUrl(file,90000):(row.querySelector(".optImageStored")?.value||""));
+       }
+     }catch(error){return alert("تعذر تجهيز صورة الاختيار: "+error.message);}
+   }
+   if(optionImages.reduce((size,image)=>size+image.length,0)>420000){
+     return alert("حجم صور الخيارات كبير. قلّل عدد الصور أو استخدم صورًا أصغر.");
+   }
+   if(opts.some((text,index)=>!text&&!optionImages[index])||!r){
+     return alert("أضف نصًا أو صورة لكل اختيار وحدد الإجابة الصحيحة.");
+   }
+   data.optionImages=optionImages;
    data.options=opts;
    data.correctIndex=Number(r.value);
    if(type==="reading"){
@@ -2249,7 +2288,7 @@ async function saveQuestion(){
 function questionAnswerPreview(q){
  const t=q.type||"mcq";
  if(["mcq","truefalse","reading"].includes(t)){
-   return `<ol>${(q.options||[]).map((o,j)=>`<li ${j===Number(q.correctIndex)?'style="font-weight:bold;color:#198754"':""}>${esc(o)} ${j===Number(q.correctIndex)?"✓":""}</li>`).join("")}</ol>`;
+   return `<ol>${(q.options||[]).map((o,j)=>`<li ${j===Number(q.correctIndex)?'style="font-weight:bold;color:#198754"':""}>${esc(o)} ${j===Number(q.correctIndex)?"✓":""}${optionImageMarkup(q.optionImages?.[j])}</li>`).join("")}</ol>`;
  }
  if(t==="matching")return `<div>${(q.pairs||[]).map(p=>`<div style="display:flex;gap:8px;align-items:center;margin:5px 0">${p.leftImageUrl?`<img class="pair-image-thumb" src="${esc(p.leftImageUrl)}">`:""}<span>${esc(p.left)}</span><span>↔</span>${p.rightImageUrl?`<img class="pair-image-thumb" src="${esc(p.rightImageUrl)}">`:""}<b>${esc(p.right)}</b></div>`).join("")}</div>`;
  return `<div style="margin-top:8px">الإجابة الصحيحة: <b>${esc(q.correctText||"")}</b></div>`;
@@ -2478,9 +2517,9 @@ function renderResultDocument(bundle,editable=true){
      ${details.length?details.map((x,i)=>`
        <div class="result-answer-item ${x.correct?"correct":"wrong"}" dir="${x.dir}">
          <div class="qtitle">${i+1}) ${esc(x.text)}</div>
-         <div class="answer-line"><b>إجابة الطالب:</b> ${esc(x.studentAnswer)} ${x.answer.answerImage&&!x.answer.manualReviewed?"· صورة بانتظار المراجعة":x.correct?"✅":"❌"}</div>
+         <div class="answer-line"><b>إجابة الطالب:</b> ${esc(x.studentAnswer)}${optionImageMarkup(x.question.optionImages?.[x.answer.answer])} ${x.answer.answerImage&&!x.answer.manualReviewed?"· صورة بانتظار المراجعة":x.correct?"✅":"❌"}</div>
          ${/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(x.answer.answerImage||"")?`<img src="${esc(x.answer.answerImage)}" alt="صورة إجابة الطالب" style="display:block;max-width:100%;height:auto">`:""}
-         <div class="answer-line"><b>الإجابة الصحيحة:</b> ${esc(x.correctAnswer||"—")}</div>
+         <div class="answer-line"><b>الإجابة الصحيحة:</b> ${esc(x.correctAnswer||"—")}${optionImageMarkup(x.question.optionImages?.[x.question.correctIndex])}</div>
          <div class="qscore">درجة السؤال: ${Number(x.awarded||0)} / ${Number(x.points||0)}</div>
 
          ${editable?`
