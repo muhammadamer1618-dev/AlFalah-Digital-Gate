@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تحسين الدرجات</title><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="rased-readonly-guard.js?v=20261120-1"></script><style>*{box-sizing:border-box}body{font:14px Tahoma,Arial;background:#f1f6f3;color:#163d32;margin:0}header{background:#075c46;color:white;text-align:center;padding:14px}header img{width:60px;height:60px;object-fit:contain;background:white;border-radius:8px}main{max-width:1150px;margin:15px auto;padding:0 12px}.card{background:#fff;border:1px solid #d7e4db;border-radius:12px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}select,input{width:100%;padding:9px;border:1px solid #b5c9bc;border-radius:7px;margin-top:7px}label{font-weight:bold}button,.back{display:inline-block;background:#087457;color:white;padding:10px 13px;border:0;border-radius:8px;cursor:pointer;text-decoration:none;margin:5px;font-weight:bold}button:disabled{opacity:.5}.scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbdcd0;padding:9px;text-align:right}th{background:#e7f3e9}.msg{padding:12px;background:#e7f2eb;border-radius:8px}.foot{text-align:center;font-size:11px;color:#687f72}.small{font-size:12px;color:#5f7568}@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}}@media print{@page{size:A4 landscape;margin:8mm}.no-print{display:none!important}body,header{background:#fff;color:#153d32}main{max-width:none}header img{height:40px;width:40px}.card{border:0;padding:4px}.grid,.msg{display:none}td,th{padding:4px;font-size:10px}tr{break-inside:avoid}}@media print{body.print-all main>.card{display:none!important}body.print-all main>#allImprovementReport{display:block!important}body.print-all #allImprovementReport h3{text-align:center}body.print-all #allImprovementReport th,body.print-all #allImprovementReport td{font-size:9px;padding:3px}} </style>
 <link rel="stylesheet" href="rased-theme.css">
-</head><body><header><img src="logo.jpeg" alt="شعار المدرسة"><h2>سجل تحسين الدرجات</h2><div>مدارس الفلاح الأهلية</div></header><main><a href="teacher.html" class="back no-print">عودة للمعلم</a><section class="card"><h3>اختيار الاختبار</h3><div class="grid"><label id="teacherBox" style="display:none">المعلم<select id="teacherPicker"></select></label><label>المادة<select id="subject"></select></label><label>الصف<select id="grade"></select></label><label>الفصل<select id="section"></select></label><label>الاختبار<select id="test"></select></label></div><button id="load" class="no-print">عرض درجات الاختبار</button><button class="no-print" onclick="window.print()">طباعة سجل التحسين</button><p id="msg" class="msg">جارٍ التحقق من الصلاحيات...</p><p class="small">يمكنك تسجيل درجة الطالب التي لم تُرصد سابقًا، أو تحسين الدرجة الموجودة سواء كان الرصد العادي مفتوحًا أو مغلقًا. لا تتغير الدرجات الأعلى وتُسجّل كل عملية.</p></section><section class="card"><h3>الطلاب</h3><div class="scroll"><table><thead><tr><th>الطالب</th><th>الدرجة الأصلية</th><th>المعتمدة</th><th>آخر تحسين</th><th class="no-print">درجة التحسين الجديدة</th><th class="no-print">إشعار ولي الأمر</th></tr></thead><tbody id="rows"><tr><td colspan="6">اختر اختبارًا</td></tr></tbody></table></div><div id="adminCorrectionPanel" class="card no-print" hidden style="border:1px solid #b5c9e0;background:#f3f7ff;margin:10px 0">
+</head><body><header><img src="logo.jpeg" alt="شعار المدرسة"><h2>سجل تحسين الدرجات</h2><div>مدارس الفلاح الأهلية</div></header><main><a href="teacher.html" class="back no-print">عودة للمعلم</a><section class="card"><h3>اختيار الاختبار</h3><div class="grid"><label id="teacherBox" style="display:none">المعلم<select id="teacherPicker"></select></label><label>المادة<select id="subject"></select></label><label>الصف<select id="grade"></select></label><label>الفصل<select id="section"></select></label><label>الاختبار<select id="test"></select></label></div><button id="load" class="no-print">عرض درجات الاختبار</button><button class="no-print" onclick="window.print()">طباعة سجل التحسين</button><p id="msg" class="msg">جارٍ التحقق من الصلاحيات...</p><p class="small">يمكنك تسجيل درجة الطالب التي لم تُرصد سابقًا، أو تحسين الدرجة الموجودة سواء كان الرصد العادي مفتوحًا أو مغلقًا. لا تتغير الدرجات الأعلى وتُسجّل كل عملية.</p></section><section class="card"><h3>الطلاب</h3><div class="scroll"><table><thead><tr><th>الطالب</th><th>الدرجة الأصلية / المصححة</th><th>المعتمدة</th><th>آخر تحسين بعد التصحيح</th><th class="no-print">درجة التحسين الجديدة</th><th class="no-print">إشعار ولي الأمر</th></tr></thead><tbody id="rows"><tr><td colspan="6">اختر اختبارًا</td></tr></tbody></table></div><div id="adminCorrectionPanel" class="card no-print" hidden style="border:1px solid #b5c9e0;background:#f3f7ff;margin:10px 0">
 <label style="display:flex;align-items:center;gap:9px"><input id="adminCorrectionMode" type="checkbox" style="width:auto;margin:0"><span>🛡️ تصحيح إداري (للأدمن فقط): اعتماد الدرجة المدخلة بالزيادة أو التخفيض، حتى بعد التحسين</span></label>
 <label for="adminCorrectionReason" style="display:block;margin-top:8px">سبب التصحيح الإداري (إلزامي عند تفعيل الخيار)</label><input id="adminCorrectionReason" type="text" maxlength="500" placeholder="مثال: تصحيح خطأ إدخال بعد مراجعة ورقة الاختبار" />
 <p class="small">تصحيحات الأدمن تُحفظ مع تاريخ المحاولات وسجل التدقيق، ولا تحذف التحسينات السابقة. تغيير الحضور إلى غائب يتم من مصفوفة درجات الأدمن.</p></div>
@@ -63,6 +63,25 @@ async function load(){
   el("load").disabled=false;
  }
 }
+function effectiveOriginal(g){
+ if(!g)return null;
+ // Older admin corrections kept an outdated originalMark; their approved mark
+ // is the best available corrected baseline until a new correction is made.
+ if(g.adminOverride===true&&g.firstRecordedMark===undefined)return g.attendance==="absent"?null:g.mark;
+ return g.originalMark!==undefined?g.originalMark:(g.attendance==="absent"?null:g.mark);
+}
+function improvementsAfterCorrection(g){
+ const history=Array.isArray(g?.improvementHistory)?g.improvementHistory:[];
+ const correctedAt=g?.adminOverrideAt?.toMillis?.()||0;
+ return history.filter(h=>{
+  if(h.type==="admin_correction"||h.type==="initial_record")return false;
+  const time=Date.parse(h.date||"");
+  return !correctedAt||(Number.isFinite(time)&&time>correctedAt);
+ });
+}
+function currentGradeLabel(g){
+ return !g?"لم تُرصد درجة":g.attendance==="absent"?"غائب":g.mark===null||g.mark===undefined||g.mark===""?"لم تُرصد درجة":String(g.mark);
+}
 function render(){
  const t=tests.find(x=>x.id===el("test").value);
  const roster=students.filter(s=>String(s.grade)===el("grade").value&&String(s.section)===el("section").value);
@@ -70,10 +89,10 @@ function render(){
   const x=grades.find(g=>norm(g.studentCode)===norm(s.code));
   const hist=x?.improvementHistory||[];
   const noOriginal=!x||(x.attendance!=="absent"&&(x.mark===null||x.mark===undefined||x.mark===""));
-  const original=x?.originalMark!==undefined?x.originalMark:(x?.attendance==="absent"?null:x?.mark);
-  const shownOriginal=noOriginal?"لم يُرصد":(original===null&&x?.originalAttendance==="not_recorded"?"لم يُرصد":original??"غائب");
-  const approved=noOriginal?"—":(x.attendance==="absent"?"غائب":x.mark);
-  return '<tr><td>'+esc(s.name)+'</td><td>'+esc(shownOriginal)+'</td><td>'+esc(approved)+'</td><td>'+esc(hist.length?hist[hist.length-1].attemptMark:"—")+'</td><td class="no-print"><input type="number" id="mark_'+esc(s.code)+'" step="0.01" min="0" max="'+esc(t?.fullMark||0)+'" placeholder="'+(noOriginal?"رصد درجة لأول مرة":"درجة التحسين")+'"></td><td class="no-print">'+(x?'<button type="button" onclick="sendImprovementNotice(\''+esc(s.code)+'\')">📱 إرسال لولي الأمر</button>':"—")+'</td></tr>'
+  const original=effectiveOriginal(x);
+  const shownOriginal=!x?"لم يُرصد":original===null?(x.originalAttendance==="absent"?"غائب":"لم يُرصد"):original;
+  const approved=currentGradeLabel(x);
+  return '<tr><td>'+esc(s.name)+'</td><td>'+esc(shownOriginal)+'</td><td>'+esc(approved)+'</td><td>'+esc(improvementsAfterCorrection(x).at(-1)?.attemptMark??"—")+'</td><td class="no-print"><input type="number" id="mark_'+esc(s.code)+'" step="0.01" min="0" max="'+esc(t?.fullMark||0)+'" placeholder="'+(noOriginal?"رصد درجة لأول مرة":"درجة التحسين")+'"></td><td class="no-print">'+(x?'<button type="button" onclick="sendImprovementNotice(\''+esc(s.code)+'\')">📱 إرسال لولي الأمر</button>':"—")+'</td></tr>'
  }).join("")||'<tr><td colspan="6">لا يوجد طلاب</td></tr>';
  let history=[];
  grades.forEach(g=>(g.improvementHistory||[]).forEach(x=>history.push({...x,studentName:g.studentName})));
@@ -127,6 +146,7 @@ async function saveAllImprovements(){
    const hadMark=!!old&&old.attendance!=="absent"&&old.mark!==null&&old.mark!==undefined&&old.mark!=="";
    const before=hadMark&&Number.isFinite(Number(old.mark))?Number(old.mark):null;
    const original=old?(old.originalMark!==undefined?old.originalMark:before):null;
+   const correctedBaseline=adminCorrection?x.mark:original;
    const approved=adminCorrection?x.mark:Math.max(before===null?0:before,x.mark);
    const firstEntry=!hadMark;
    const entry={date,beforeMark:before,attemptMark:x.mark,approvedMark:approved,teacherEmail:selectedTeacher,
@@ -138,13 +158,14 @@ async function saveAllImprovements(){
     studentName:x.student.name||"",testId:test.id,testName:test.name||"",
     subjectName:subjects.find(a=>a.id===String(test.subjectId))?.name||"",
     teacherEmail:selectedTeacher,teacherName,actorUsername:account,actorName,actorRole:role,
-    previous:old?{mark:before,attendance:old.attendance}:null,
+    previous:old?{mark:before,attendance:old.attendance,originalMark:old.originalMark??null}:null,
     next:{mark:approved,attemptMark:x.mark},originalMark:original,...(adminCorrection?{reason:correctionReason}:{}),
     createdAt:firebase.firestore.FieldValue.serverTimestamp()}});
    const fields={teacherEmail:selectedTeacher,teacherName,
-    originalMark:original,originalAttendance:old?.originalAttendance||(old?old.attendance:"not_recorded"),
+    originalMark:correctedBaseline,originalAttendance:adminCorrection?"present":(old?.originalAttendance||(old?old.attendance:"not_recorded")),
+    ...(adminCorrection?{firstRecordedMark:old?.firstRecordedMark??old?.originalMark??before??null}:{}),
     mark:approved,attendance:"present",
-    ...(adminCorrection?{adminOverride:true,adminOverrideReason:correctionReason,adminOverrideBy:account,adminOverrideAt:firebase.firestore.FieldValue.serverTimestamp()}:{lastImprovementMark:x.mark}),
+    ...(adminCorrection?{adminOverride:true,adminOverrideReason:correctionReason,adminOverrideBy:account,adminOverrideAt:firebase.firestore.FieldValue.serverTimestamp(),...(old?{lastImprovementMark:firebase.firestore.FieldValue.delete()}:{})}:{lastImprovementMark:x.mark}),
     improvementHistory:firebase.firestore.FieldValue.arrayUnion(entry),
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
    const completeFields={...fields,testId:String(test.id),studentCode:String(x.student.code),
@@ -252,32 +273,29 @@ function sendImprovementNotice(code){
  const st=students.find(x=>norm(x.code)===norm(code));
  if(!test||!g||!st||!eligible())return say("اختر اختبارًا وطالبًا له درجة مرصودة.");
  if(role!=="teacher"&&!allowedTeacherIds.includes(selectedTeacher))return say("لا تملك صلاحية مراسلة ولي الأمر لهذا الاختبار.");
- const phone=improvementPhone(st);
- if(!phone)return say("رقم ولي أمر الطالب غير متاح: "+(st.name||code));
+ const phone=improvementPhone(st);if(!phone)return say("رقم ولي أمر الطالب غير متاح: "+(st.name||code));
  const subject=subjects.find(x=>x.id===String(test.subjectId))?.name||g.subjectName||"غير محددة";
  const max=test.fullMark??g.fullMark??"—";
- const history=Array.isArray(g.improvementHistory)?g.improvementHistory:[];
- const attempt=g.lastImprovementMark??history.at(-1)?.attemptMark;
- const approved=g.mark;
- if(attempt==null||attempt===""||approved==null||approved===""){
-  return say("احفظ درجة اختبار التحسين لهذا الطالب أولًا قبل إرسال النتيجة.");
- }
- const original=g.originalMark!==undefined?g.originalMark:history[0]?.beforeMark;
- const hasOriginal=original!=null&&original!==""&&g.originalAttendance!=="absent"&&g.originalAttendance!=="not_recorded";
- const originalDisplay=hasOriginal?original+" من "+max:g.originalAttendance==="absent"?"غائب":"لم تُرصد درجة";
- const message=[
+ const attempt=improvementsAfterCorrection(g).at(-1)?.attemptMark;
+ const approved=currentGradeLabel(g),baseline=effectiveOriginal(g);
+ const corrected=g.adminOverride===true;
+ if(approved==="لم تُرصد درجة")return say("لا توجد درجة معتمدة لإرسالها.");
+ if(!corrected&&(attempt===undefined||attempt===null||attempt===""))return say("احفظ درجة تحسين الطالب أولًا قبل إرسال إشعار التحسين.");
+ const baselineDisplay=baseline===null?(g.originalAttendance==="absent"?"غائب":"لم تُرصد درجة"):baseline+" من "+max;
+ const lines=[
   "المكرم ولي أمر الطالب "+(st.name||g.studentName||"")+"،",
-  "نحيطكم علمًا بنتيجة الاختبار والتحسين لاختبار «"+(test.name||test.title||"الاختبار")+"» في مادة «"+subject+"».",
-  "درجة الاختبار الأصلي: "+originalDisplay+".",
-  "درجة اختبار التحسين: "+attempt+" من "+max+".",
-  (hasOriginal?"الدرجة الأعلى المعتمدة: ":"الدرجة المعتمدة: ")+approved+" من "+max+".",
-  "مع خالص التقدير.",
-  (role==="supervisor"?"المشرف التربوي: ":"معلم المادة: ")+actorName
- ].join("\n");
- const url="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
- const opened=window.open(url,"_blank","noopener,noreferrer");
- if(!opened)say("إذا لم تُفتح محادثة واتساب، اسمح بالنوافذ المنبثقة لهذا الموقع ثم اضغط زر الإرسال مرة أخرى.");
- else say("تم فتح محادثة ولي الأمر في واتساب. اضغط إرسال من حسابك؛ لم تُرسل رسالة تلقائيًا.");
+  "نحيطكم علمًا بنتيجة اختبار «"+(test.name||test.title||"الاختبار")+"» في مادة «"+subject+"».",
+  (corrected?"الدرجة الأصلية بعد التصحيح الإداري: ":"الدرجة الأصلية: ")+baselineDisplay+"."
+ ];
+ if(attempt!==undefined&&attempt!==null&&attempt!=="")lines.push("آخر محاولة تحسين بعد التصحيح: "+attempt+" من "+max+".");
+ else if(corrected)lines.push("تم تصحيح الدرجة إداريًا بعد مراجعتها.");
+ lines.push("الدرجة المعتمدة حاليًا: "+approved+" من "+max+".");
+ lines.push("مع خالص التقدير.",(role==="supervisor"?"المشرف التربوي: ":role==="admin"||role==="superadmin"?"إدارة المدرسة: ":"معلم المادة: ")+actorName);
+ const message=lines.join("\n");
+ if(!confirm("فتح واتساب لولي أمر "+(st.name||code)+" بالدرجة المعتمدة؟"))return;
+ const opened=window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank");
+ if(!opened)return say("اسمح بالنوافذ المنبثقة ثم حاول مجددًا.");
+ opened.opener=null;say("تم فتح واتساب بالدرجة المعتمدة الحالية. اضغط إرسال بنفسك لإتمام الإرسال.");
 }
 let allImprovementRows=[];
 async function loadAllImprovements(){
