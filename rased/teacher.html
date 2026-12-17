@@ -4079,8 +4079,8 @@ return;
 
 const records=[];
 // Protect improved grades from ordinary bulk grading overwrites.
-const protectedStudents=currentStudents.filter(st=>{const x=savedGrades[String(st.code)];return x&&Array.isArray(x.improvementHistory)&&x.improvementHistory.length>0});
-if(protectedStudents.length){alert("توجد درجات تحسين محفوظة في هذا الفصل. لا يمكن استخدام الحفظ الجماعي المعتاد حتى لا تضيع الدرجة المعتمدة. استخدم صفحة تحسين الدرجات أو اطلب تصحيحًا إداريًا.\nالطلاب: "+protectedStudents.map(x=>x.name).join("، "));return;}
+const protectedStudents=currentStudents.filter(st=>{const x=savedGrades[String(st.code)];return x&&(x.adminOverride===true||(Array.isArray(x.improvementHistory)&&x.improvementHistory.length>0))});
+if(protectedStudents.length){alert("توجد درجات تحسين أو تصحيحات إدارية محفوظة في هذا الفصل. لا يمكن استخدام الحفظ الجماعي المعتاد حتى لا تضيع الدرجة المعتمدة. استخدم صفحة تحسين الدرجات أو اطلب تصحيحًا إداريًا.\nالطلاب: "+protectedStudents.map(x=>x.name).join("، "));return;}
 for(
 const student of currentStudents
 ){
@@ -4960,6 +4960,20 @@ function accumulatePrintedGrade(marks,row,fullMark){
   const code=String(row.studentCode??'').trim();
   if(!code)return;
   const current=marks.get(code)??{mark:null,absent:false};
+  // The latest explicitly corrected administrative grade is authoritative.
+  // Do not restore an old, higher score from an improvement-history entry.
+  if(row.adminOverride===true){
+    const value=row.attendance==="absent"?null:row.mark;
+    const numeric=(value===null||value===undefined||value==="")?null:Number(value);
+    const max=Number(fullMark);
+    const valid=numeric!==null&&Number.isFinite(numeric)&&numeric>=0&&(!(max>0)||numeric<=max);
+    const stamped=row.adminOverrideAt?.toMillis?.()||row.updatedAt?.toMillis?.()||0;
+    if(!current._adminOverride||stamped>=current._overrideTime){
+      marks.set(code,{mark:valid?numeric:null,absent:row.attendance==="absent",_adminOverride:true,_overrideTime:stamped});
+    }
+    return;
+  }
+  if(current._adminOverride)return;
   current.absent ||= row.attendance==='absent';
   const history=Array.isArray(row.improvementHistory)?row.improvementHistory:[];
   const candidates=[row.attendance==='absent'?null:row.mark,row.originalMark,row.lastImprovementMark];
