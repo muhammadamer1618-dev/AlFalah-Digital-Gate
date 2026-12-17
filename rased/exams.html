@@ -20,6 +20,8 @@
 const firebaseConfig={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd",storageBucket:"results2026-7c0dd.firebasestorage.app",messagingSenderId:"241421115694",appId:"1:241421115694:web:96f55fd9fd1d5b18b31abf"};
 firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 let st=null,ex=null,qs=[],left=0,timerId=null;
+const studentPreview=window.parent!==window&&new URLSearchParams(location.search).get("mode")==="teacher-preview";
+let previewPayload=null,previewFinished=false;
 function view(x){["login","list","take","result"].forEach(i=>document.getElementById(i).classList.toggle("hidden",i!==x))}
 function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function normalizeArabicDigits(v){
@@ -199,6 +201,7 @@ function questionDir(q){
  return /[\u0600-\u06FF]/.test(String(q?.text||""))?"rtl":"ltr";
 }
 async function loginStudent(){
+ if(studentPreview)return;
  let c=code.value.trim();
  if(!c)return alert("أدخل رقم هوية الطالب.");
 
@@ -341,6 +344,7 @@ function correctTextFor(q){
  return q.correctText||"";
 }
 async function startExam(id){
+ if(studentPreview)return;
  let d=await db.collection("onlineExams").doc(id).get();ex={id:d.id,...d.data()};
  if(!targets(ex))return alert("الاختبار غير مخصص لهذا الطالب.");
  if(ex.active===false)return alert("الاختبار غير متاح حاليًا.");
@@ -348,12 +352,18 @@ async function startExam(id){
  if(deadlineEnded(ex))return alert("انتهى موعد الاختبار.");
  let old=await db.collection("examAttempts").where("examId","==",id).where("studentCode","==",String(st.code)).get(),max=(ex.maxAttempts===undefined?1:Number(ex.maxAttempts));if(max!==0&&old.size>=max)return alert("اكتملت المحاولات المسموحة لهذا التدريب.");
  let s=await db.collection("onlineExams").doc(id).collection("questions").get();qs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));if(!qs.length)return alert("لا توجد أسئلة.");
+ beginExam();
+}
+function beginExam(){
+ previewFinished=false;
  examName.textContent=ex.name;const seenPassages=new Set();questions.innerHTML=qs.map((q,i)=>renderStudentQuestion(q,i,seenPassages)).join("");
  left=Number(ex.durationMinutes||0)*60;view("take");tick();clearInterval(timerId);if(left>0)timerId=setInterval(()=>{left--;tick();if(left<=0){clearInterval(timerId);submitExam(true)}},1000);
 }
 function tick(){timer.textContent=left?`⏱️ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`:""}
 async function submitExam(auto){
+ if(!ex||(studentPreview&&previewFinished))return;
  if(!auto&&!confirm("تسليم الاختبار الآن؟"))return;clearInterval(timerId);
+ if(studentPreview)previewFinished=true;
  let score=0,total=0,answers=[];qs.forEach(q=>{let g=gradeQuestion(q),p=Number(q.points||1);total+=p;if(g.correct)score+=p;answers.push({
    questionId:q.id,
    type:q.type||"mcq",
@@ -371,19 +381,44 @@ async function submitExam(auto){
    passageGroupId:String(q.passageGroupId||"")
  })});
  let full=Number(ex.fullMark||total||1),mark=total?Number((score/total*full).toFixed(2)):0;
+ if(!studentPreview){
  let previous=await db.collection("examAttempts").where("examId","==",ex.id).where("studentCode","==",String(st.code)).get();
  await db.collection("examAttempts").add({examId:ex.id,examName:ex.name||"",subjectId:ex.subjectId||"",subjectName:ex.subjectName||"English",teacherEmail:ex.teacherEmail||"",teacherName:ex.teacherName||"",studentCode:String(st.code),studentName:st.name||"",grade:st.grade||"",section:st.section||"",attemptNumber:previous.size+1,mark,fullMark:full,answers,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ }
  let correction="";
  if(ex.showCorrections===true){
    correction=`<div style="margin-top:15px;text-align:right">${qs.map((q,i)=>{let a=answers.find(x=>x.questionId===q.id),chosen=answerText(q,a?.answer),right=correctTextFor(q);return `<div class="q" dir="${questionDir(q)}"><b>${i+1}) ${esc(q.text)}</b><br>إجابتك: ${esc(chosen)} ${a?.correct?"✅":"❌"}<br>الإجابة الصحيحة: <b>${esc(right)}</b></div>`}).join("")}</div>`;
  }
- resultBody.innerHTML=`<h2>تم تسليم التدريب بنجاح</h2><h1>${mark} / ${full}</h1>${correction}<button onclick="loadExams()">العودة للاختبارات</button><div style="margin-top:16px;padding-top:10px;border-top:1px solid #d7e0e8;text-align:center;font-size:11px;font-weight:bold;color:#5f7284">تصميم محمد عامر أحمد</div>`;view("result");
+ const resultTitle=studentPreview?"نتيجة المعاينة · لا تُحفظ":"تم تسليم التدريب بنجاح";
+ const resultAction=studentPreview?'<button onclick="beginExam()">إعادة المعاينة</button>':'<button onclick="loadExams()">العودة للاختبارات</button>';
+ resultBody.innerHTML=`<h2>${resultTitle}</h2><h1>${mark} / ${full}</h1>${correction}${resultAction}<div style="margin-top:16px;padding-top:10px;border-top:1px solid #d7e0e8;text-align:center;font-size:11px;font-weight:bold;color:#5f7284">تصميم محمد عامر أحمد</div>`;view("result");
 }
 function logout(){st=null;code.value="";view("login")}
-</script><script src="rased-student-sso.js?v=20261127-logout-1"></script>
+if(studentPreview){
+ view(null);
+ const banner=document.createElement("p");
+ banner.className="timer";
+ banner.textContent="معاينة كطالب · الإجابات والنتيجة للتجربة فقط";
+ document.querySelector(".wrap").prepend(banner);
+ window.addEventListener("message",event=>{
+   if(event.origin!==location.origin||event.source!==window.parent||previewPayload||
+      event.data?.type!=="rased-exam-preview"||!Array.isArray(event.data.questions)||!event.data.questions.length)return;
+   previewPayload=event.data;
+   ex=previewPayload.exam;
+   qs=previewPayload.questions.sort((a,b)=>(a.order||0)-(b.order||0));
+   beginExam();
+ });
+ window.parent.postMessage({type:"rased-exam-preview-ready"},location.origin);
+}else{
+ const studentSso=document.createElement("script");
+ studentSso.src="rased-student-sso.js?v=20261127-logout-1";
+ document.head.appendChild(studentSso);
+}
+</script>
 
 <script>
 (function(){
+  if(studentPreview)return;
   try{
     const raw=localStorage.getItem("rased.student.session.v1");
     if(!raw)return;
