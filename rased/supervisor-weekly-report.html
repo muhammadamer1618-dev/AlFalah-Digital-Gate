@@ -230,9 +230,9 @@ function renderWeekly(forPrint=false){
      const grade=String(v?.grade||""),section=String(v?.section||"");
      const td=categories.map(x=>'<td class="check-cell">'+(marks.has(x)?"✓":"")+'</td>').join("");
      const dayCell=j===0?'<td class="day-column" rowspan="'+printableRows.length+'"><strong>'+days[i]+'</strong><span class="day-stamp">'+esc(date||"—")+'</span></td>':"";
-     const teacherName='<td class="name-column">'+esc(t?shortTeacherName(t.name||t.email||"—"):"")+'</td>';
+     const teacherName='<td class="name-column">'+esc(t?shortTeacherName(t.name||t.email||"—") :"—")+'</td>';
      const teacherDetails=showNote?(j===0?'<td class="day-note-cell" rowspan="'+printableRows.length+'" colspan="4">'+esc(note.text)+'</td>':""):
-      '<td>'+esc(t?([grade,section].filter(Boolean).join(" / ")||"—"):"")+'</td><td>'+esc(t?(v?.subject||"—"):"")+'</td><td class="lesson-column">'+esc(t?(v?.lessonPeriod?("الحصة "+v.lessonPeriod):"—"):"")+'</td><td class="score-column">'+esc(t?(v?.finalScore??"—"):"")+'</td>';
+      '<td>'+esc(t?([grade,section].filter(Boolean).join(" / ")||"—") :"—")+'</td><td>'+esc(t?(v?.subject||"—") :"—")+'</td><td class="lesson-column">'+esc(t?(v?.lessonPeriod?("الحصة "+v.lessonPeriod):"—") :"—")+'</td><td class="score-column">'+esc(t?(v?.finalScore??"—") :"—")+'</td>';
      const teacherCells=teacherName+teacherDetails;
      body+='<tr>'+dayCell+teacherCells+td+'</tr>';
     });
