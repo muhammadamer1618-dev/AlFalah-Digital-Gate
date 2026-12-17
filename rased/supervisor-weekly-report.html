@@ -221,20 +221,23 @@ function renderWeekly(forPrint=false){
     :dailyTeachers[i].slice(pageIndex*3,pageIndex*3+3);
    const note=dayNote(i);
    const showNote=note.enabled&&note.text;
-   if(dayTeachers.length){
-    dayTeachers.forEach((t,j)=>{
-     const marks=rowMarks(t,date),v=latestVisit(t,date);
+   const printableRows=printManager
+    ?Array.from({length:teachersPerDay},(_,index)=>dayTeachers[index]??null)
+    :dayTeachers;
+   if(printableRows.length){
+    printableRows.forEach((t,j)=>{
+     const marks=t?rowMarks(t,date):new Set(),v=t?latestVisit(t,date):null;
      const grade=String(v?.grade||""),section=String(v?.section||"");
      const td=categories.map(x=>'<td class="check-cell">'+(marks.has(x)?"✓":"")+'</td>').join("");
-     const dayCell=j===0?'<td class="day-column" rowspan="'+dayTeachers.length+'"><strong>'+days[i]+'</strong><span class="day-stamp">'+esc(date||"—")+'</span></td>':"";
-     const teacherName='<td class="name-column">'+esc(shortTeacherName(t.name||t.email||"—"))+'</td>';
-     const teacherDetails=showNote?(j===0?'<td class="day-note-cell" rowspan="'+dayTeachers.length+'" colspan="4">'+esc(note.text)+'</td>':""):
-      '<td>'+esc([grade,section].filter(Boolean).join(" / ")||"—")+'</td><td>'+esc(v?.subject||"—")+'</td><td class="lesson-column">'+esc(v?.lessonPeriod?("الحصة "+v.lessonPeriod):"—")+'</td><td class="score-column">'+esc(v?.finalScore??"—")+'</td>';
+     const dayCell=j===0?'<td class="day-column" rowspan="'+printableRows.length+'"><strong>'+days[i]+'</strong><span class="day-stamp">'+esc(date||"—")+'</span></td>':"";
+     const teacherName='<td class="name-column">'+esc(t?shortTeacherName(t.name||t.email||"—"):"")+'</td>';
+     const teacherDetails=showNote?(j===0?'<td class="day-note-cell" rowspan="'+printableRows.length+'" colspan="4">'+esc(note.text)+'</td>':""):
+      '<td>'+esc(t?([grade,section].filter(Boolean).join(" / ")||"—"):"")+'</td><td>'+esc(t?(v?.subject||"—"):"")+'</td><td class="lesson-column">'+esc(t?(v?.lessonPeriod?("الحصة "+v.lessonPeriod):"—"):"")+'</td><td class="score-column">'+esc(t?(v?.finalScore??"—"):"")+'</td>';
      const teacherCells=teacherName+teacherDetails;
      body+='<tr>'+dayCell+teacherCells+td+'</tr>';
     });
    }
-   if(!dayTeachers.length)body+='<tr><td class="day-column">'+days[i]+'<span class="day-stamp">'+esc(date||"—")+'</span></td><td colspan="'+(5+categories.length)+'">'+(manager?(showNote?esc(note.text):""):"لا يوجد معلمون في هذه المجموعة")+'</td></tr>';
+   if(!printableRows.length)body+='<tr><td class="day-column">'+days[i]+'<span class="day-stamp">'+esc(date||"—")+'</span></td><td colspan="'+(5+categories.length)+'">'+(manager?(showNote?esc(note.text):""):"لا يوجد معلمون في هذه المجموعة")+'</td></tr>';
   }
   const header='<div class="report-header"><div class="report-top"><div>المملكة العربية السعودية<br>الإدارة العامة للتعليم بالمنطقة الشرقية<br>مدارس الفلاح الأهلية (بنين)</div><img src="logo.jpeg" alt="شعار المدرسة"><div lang="en">Kingdom of Saudi Arabia<br>General Management of Eastern Province Education<br>Al-Falah National Schools (Boys)</div></div><div class="report-title">خطة متابعة أعمال الإشراف التعليمية الأسبوعية</div><div class="report-meta"><span>الأسبوع ( '+esc(week)+' )</span><span>من '+esc(from)+' إلى '+esc(to)+'</span><span>'+ (isManagerReport()?"اسم المدير":"اسم المشرف التعليمي")+': '+esc(el("supervisorName").value||"—")+'</span><span>التخصص: '+esc(el("specialty").value||"—")+'</span></div><div class="page-counter">صفحة '+(pageIndex+1)+' من '+pageCount+(manager?' — المعلمون المختارون في الزيارات والأعمال الأسبوعية':' — ترتيب المعلمين حسب وجود الزيارة في كل يوم')+'</div></div>';
   const columns=printManager?'<colgroup><col style="width:15mm"><col style="width:28mm"><col style="width:13mm"><col style="width:17mm"><col style="width:11mm"><col style="width:11mm">'+categories.map(()=>'<col>').join("")+'</colgroup>':"";
