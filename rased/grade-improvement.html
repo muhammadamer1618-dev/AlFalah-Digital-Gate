@@ -67,6 +67,7 @@ function effectiveOriginal(g){
  if(!g)return null;
  // Older admin corrections kept an outdated originalMark; their approved mark
  // is the best available corrected baseline until a new correction is made.
+ if(g.correctedOriginalMark!==undefined)return g.correctedOriginalMark;
  if(g.adminOverride===true&&g.firstRecordedMark===undefined)return g.attendance==="absent"?null:g.mark;
  return g.originalMark!==undefined?g.originalMark:(g.attendance==="absent"?null:g.mark);
 }
@@ -145,7 +146,7 @@ async function saveAllImprovements(){
    }
    const hadMark=!!old&&old.attendance!=="absent"&&old.mark!==null&&old.mark!==undefined&&old.mark!=="";
    const before=hadMark&&Number.isFinite(Number(old.mark))?Number(old.mark):null;
-   const original=old?(old.originalMark!==undefined?old.originalMark:before):null;
+   const original=old?(old.correctedOriginalMark!==undefined?old.correctedOriginalMark:old.adminOverride===true&&old.firstRecordedMark===undefined?before:old.originalMark!==undefined?old.originalMark:before):null;
    const correctedBaseline=adminCorrection?x.mark:original;
    const approved=adminCorrection?x.mark:Math.max(before===null?0:before,x.mark);
    const firstEntry=!hadMark;
@@ -162,7 +163,7 @@ async function saveAllImprovements(){
     next:{mark:approved,attemptMark:x.mark},originalMark:original,...(adminCorrection?{reason:correctionReason}:{}),
     createdAt:firebase.firestore.FieldValue.serverTimestamp()}});
    const fields={teacherEmail:selectedTeacher,teacherName,
-    originalMark:correctedBaseline,originalAttendance:adminCorrection?"present":(old?.originalAttendance||(old?old.attendance:"not_recorded")),
+    originalMark:correctedBaseline,correctedOriginalMark:adminCorrection?x.mark:(old?.correctedOriginalMark!==undefined?old.correctedOriginalMark:old?.adminOverride===true?before:correctedBaseline),originalAttendance:adminCorrection?"present":(old?.originalAttendance||(old?old.attendance:"not_recorded")),
     ...(adminCorrection?{firstRecordedMark:old?.firstRecordedMark??old?.originalMark??before??null}:{}),
     mark:approved,attendance:"present",
     ...(adminCorrection?{adminOverride:true,adminOverrideReason:correctionReason,adminOverrideBy:account,adminOverrideAt:firebase.firestore.FieldValue.serverTimestamp(),...(old?{lastImprovementMark:firebase.firestore.FieldValue.delete()}:{})}:{lastImprovementMark:x.mark}),
