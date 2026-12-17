@@ -11468,9 +11468,15 @@ async function saveAdminGradeMatrix(){
     const {t,st,mark,attendance}=item;
     const ref=db.collection("grades").doc(adminMatrixDocIds.get(adminMatrixKey(t,st.code))||adminMatrixKey(t,st.code));
     const before=adminMatrixOriginal.get(adminMatrixKey(t,st.code))||null;
-    const data={...(before||{}),testId:t.id,studentCode:String(st.code),studentName:st.name||"",subjectId:t.subjectId||"",subjectName:t.subjectName||"",grade:st.grade||"",section:st.section||"",testName:t.name||"",testDate:t.date||"",fullMark:Number(t.fullMark),teacherEmail:before?.teacherEmail||"",teacherName:before?.teacherName||"",attendance,mark,adminOverride:true,adminOverrideReason:reason,adminOverrideBy:actor.username,adminOverrideAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    const data={...(before||{}),testId:t.id,studentCode:String(st.code),studentName:st.name||"",subjectId:t.subjectId||"",subjectName:t.subjectName||"",grade:st.grade||"",section:st.section||"",testName:t.name||"",testDate:t.date||"",fullMark:Number(t.fullMark),teacherEmail:before?.teacherEmail||"",teacherName:before?.teacherName||"",attendance,mark,
+      // Preserve the originally entered score for audit, but use the corrected
+      // original as the baseline in improvement forms and parent messages.
+      firstRecordedMark:before?.firstRecordedMark??before?.originalMark??before?.mark??null,
+      originalMark:mark,originalAttendance:val==="غ"?"absent":val===""?"not_recorded":"present",
+      lastImprovementMark:firebase.firestore.FieldValue.delete(),
+      adminOverride:true,adminOverrideReason:reason,adminOverrideBy:actor.username,adminOverrideAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
     batch.set(ref,data);
-    batch.set(db.collection("auditLogs").doc(),{action:"admin_grade_override",entityType:"grade",entityId:ref.id,studentCode:String(st.code),studentName:st.name||"",testId:t.id,testName:t.name||"",subjectName:t.subjectName||"",reason,actor,previous:before?{attendance:before.attendance,mark:before.mark}:null,next:{attendance,mark},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    batch.set(db.collection("auditLogs").doc(),{action:"admin_grade_override",entityType:"grade",entityId:ref.id,studentCode:String(st.code),studentName:st.name||"",testId:t.id,testName:t.name||"",subjectName:t.subjectName||"",reason,actor,previous:before?{attendance:before.attendance,mark:before.mark,originalMark:before.originalMark??null,lastImprovementMark:before.lastImprovementMark??null}:null,next:{attendance,mark},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    }
    await batch.commit();
   }
