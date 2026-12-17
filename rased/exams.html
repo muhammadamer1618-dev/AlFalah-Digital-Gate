@@ -22,6 +22,9 @@ firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 let st=null,ex=null,qs=[],left=0,timerId=null;
 const studentPreview=window.parent!==window&&new URLSearchParams(location.search).get("mode")==="teacher-preview";
 let previewPayload=null,previewFinished=false;
+let submittingExam=false;
+const answerImages=new Map();
+const pendingImages=new Map();
 function view(x){["login","list","take","result"].forEach(i=>document.getElementById(i).classList.toggle("hidden",i!==x))}
 function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function normalizeArabicDigits(v){
@@ -292,6 +295,65 @@ function chooseMatchAnswer(button,qid,index,value){
  const select=document.querySelector(`.match-answer[data-q="${CSS.escape(qid)}"][data-index="${index}"]`);
  if(select){select.value=String(value);button.parentElement.querySelectorAll(".match-preview").forEach(x=>x.classList.remove("selected"));button.classList.add("selected");}
 }
+async function prepareAnswerImage(file){
+ if(!file.type.startsWith("image/")||file.size>8*1024*1024)throw Error("اختر صورة بحجم لا يتجاوز ٨ ميجابايت.");
+ const image=await createImageBitmap(file);
+ try{
+   const canvas=document.createElement("canvas");
+   for(const maxSide of [1400,1100,850,650]){
+     const scale=Math.min(1,maxSide/Math.max(image.width,image.height));
+     canvas.width=Math.max(1,Math.round(image.width*scale));
+     canvas.height=Math.max(1,Math.round(image.height*scale));
+     const context=canvas.getContext("2d");
+     context.fillStyle="#fff";
+     context.fillRect(0,0,canvas.width,canvas.height);
+     context.drawImage(image,0,0,canvas.width,canvas.height);
+     const data=canvas.toDataURL("image/jpeg",0.72);
+     if(data.length<=120000&&data.startsWith("data:image/jpeg;base64,"))return data;
+   }
+   throw Error("تعذر ضغط الصورة. اختر صورة أصغر.");
+ }finally{image.close();}
+}
+
+function removeAnswerImage(button){
+ const box=button.closest(".answer-attachment");
+ const input=box.querySelector("input");
+ if(submittingExam||input.disabled)return;
+ answerImages.delete(input.dataset.questionId);
+ box.querySelector("img").removeAttribute("src");
+ box.querySelector("img").hidden=true;
+ button.hidden=true;
+ box.querySelector("[role=status]").textContent="";
+}
+
+function selectAnswerImage(input){
+ const file=input.files?.[0];
+ if(!file||submittingExam)return;
+ const id=input.dataset.questionId;
+ const box=input.closest(".answer-attachment");
+ const status=box.querySelector("[role=status]");
+ const preview=box.querySelector("img");
+ input.disabled=true;
+ status.textContent="جارٍ تجهيز الصورة…";
+ const task=prepareAnswerImage(file).then(image=>{
+   if(!input.isConnected)return;
+   const used=[...answerImages.entries()].reduce((size,[key,value])=>size+(key===id?0:value.length),0);
+   if(used+image.length>360000)throw Error("وصلت للحد الإجمالي للصور. احذف مرفقًا أو اختر صورة أصغر.");
+   answerImages.set(id,image);
+   preview.src=image;
+   preview.hidden=false;
+   box.querySelector("button").hidden=false;
+   status.textContent="تم تجهيز الصورة للتسليم.";
+ }).catch(error=>{
+   status.textContent=error.message||"تعذر قراءة الصورة. اختر صورة أخرى.";
+ }).finally(()=>{
+   input.disabled=false;
+   input.value="";
+   if(pendingImages.get(id)===task)pendingImages.delete(id);
+ });
+ pendingImages.set(id,task);
+}
+
 function renderStudentQuestion(q,i,seenPassages){
  let t=q.type||"mcq",d=questionDir(q),body="";
  if(q.imageUrl)body+=`<img class="question-image zoomable-image" src="${esc(q.imageUrl)}" alt="صورة السؤال" onclick="openExamImageFromElement(this);event.stopPropagation()">`;
@@ -308,6 +370,13 @@ function renderStudentQuestion(q,i,seenPassages){
    body+=(q.options||[]).map((o,j)=>`<label class="opt"><input type="radio" name="q_${q.id}" value="${j}"> ${esc(o)}</label>`).join("");
  }else if(["fill","short"].includes(t)){
    body+=`<input class="text-answer" id="ans_${q.id}" placeholder="اكتب إجابتك">`;
+   if(q.allowAnswerImage===true){
+     body+=`<div class="answer-attachment" dir="rtl" style="margin-top:8px">
+       <label>إرفاق صورة للإجابة <input type="file" accept="image/*" data-question-id="${esc(q.id)}" onchange="selectAnswerImage(this)"></label>
+       <span role="status"></span><img hidden alt="معاينة صورة الإجابة" style="max-width:100%;max-height:240px">
+       <button type="button" hidden onclick="removeAnswerImage(this)">حذف الصورة</button>
+     </div>`;
+   }
  }else if(t==="order"){
    let words=String(q.correctText||"").split(/\s+/).filter(Boolean).sort(()=>Math.random()-.5);
    body+=`<div class="info">${words.map(esc).join(" — ")}</div><input class="text-answer" id="ans_${q.id}" placeholder="اكتب الجملة بالترتيب الصحيح">`;
@@ -322,7 +391,7 @@ function gradeQuestion(q){
  if(["mcq","truefalse","reading"].includes(t)){
    let r=document.querySelector(`input[name="q_${CSS.escape(q.id)}"]:checked`);answer=r?Number(r.value):null;correct=answer!==null&&answer===Number(q.correctIndex);
  }else if(["fill","short"].includes(t)){
-   answer=document.getElementById("ans_"+q.id)?.value||"";let accepted=String(q.correctText||"").split("|").map(normalized);correct=accepted.includes(normalized(answer));
+   answer=document.getElementById("ans_"+q.id)?.value||"";let accepted=String(q.correctText||"").split("|").map(normalized);correct=accepted.includes(normalized(answer))&&(!q.allowAnswerImage||Boolean(normalized(answer)));
  }else if(t==="order"){
    answer=document.getElementById("ans_"+q.id)?.value||"";correct=normalized(answer)===normalized(q.correctText);
  }else if(t==="matching"){
@@ -356,18 +425,24 @@ async function startExam(id){
 }
 function beginExam(){
  previewFinished=false;
+ answerImages.clear();
+ pendingImages.clear();
  examName.textContent=ex.name;const seenPassages=new Set();questions.innerHTML=qs.map((q,i)=>renderStudentQuestion(q,i,seenPassages)).join("");
  left=Number(ex.durationMinutes||0)*60;view("take");tick();clearInterval(timerId);if(left>0)timerId=setInterval(()=>{left--;tick();if(left<=0){clearInterval(timerId);submitExam(true)}},1000);
 }
 function tick(){timer.textContent=left?`⏱️ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`:""}
 async function submitExam(auto){
- if(!ex||(studentPreview&&previewFinished))return;
- if(!auto&&!confirm("تسليم الاختبار الآن؟"))return;clearInterval(timerId);
- if(studentPreview)previewFinished=true;
- let score=0,total=0,answers=[];qs.forEach(q=>{let g=gradeQuestion(q),p=Number(q.points||1);total+=p;if(g.correct)score+=p;answers.push({
+ if(!ex||submittingExam||(studentPreview&&previewFinished))return;
+ if(!auto&&!confirm("تسليم الاختبار الآن؟"))return;
+ clearInterval(timerId);
+ submittingExam=true;
+ try{
+ await Promise.all(pendingImages.values());
+ let score=0,total=0,answers=[];qs.forEach(q=>{let g=gradeQuestion(q),p=Number(q.points||1),image=answerImages.get(q.id);if(image)g.correct=false;total+=p;if(g.correct)score+=p;answers.push({
    questionId:q.id,
    type:q.type||"mcq",
    answer:g.answer,
+   ...(image?{answerImage:image}:{}),
    correct:g.correct,
    points:p,
    awardedPoints:g.correct?p:0,
@@ -387,11 +462,16 @@ async function submitExam(auto){
  }
  let correction="";
  if(ex.showCorrections===true){
-   correction=`<div style="margin-top:15px;text-align:right">${qs.map((q,i)=>{let a=answers.find(x=>x.questionId===q.id),chosen=answerText(q,a?.answer),right=correctTextFor(q);return `<div class="q" dir="${questionDir(q)}"><b>${i+1}) ${esc(q.text)}</b><br>إجابتك: ${esc(chosen)} ${a?.correct?"✅":"❌"}<br>الإجابة الصحيحة: <b>${esc(right)}</b></div>`}).join("")}</div>`;
+   correction=`<div style="margin-top:15px;text-align:right">${qs.map((q,i)=>{let a=answers.find(x=>x.questionId===q.id),chosen=answerText(q,a?.answer),right=correctTextFor(q);return `<div class="q" dir="${questionDir(q)}"><b>${i+1}) ${esc(q.text)}</b><br>إجابتك: ${esc(chosen)} ${a?.answerImage?"· صورة مرفقة":a?.correct?"✅":"❌"}<br>الإجابة الصحيحة: <b>${esc(right)}</b></div>`}).join("")}</div>`;
  }
  const resultTitle=studentPreview?"نتيجة المعاينة · لا تُحفظ":"تم تسليم التدريب بنجاح";
  const resultAction=studentPreview?'<button onclick="beginExam()">إعادة المعاينة</button>':'<button onclick="loadExams()">العودة للاختبارات</button>';
- resultBody.innerHTML=`<h2>${resultTitle}</h2><h1>${mark} / ${full}</h1>${correction}${resultAction}<div style="margin-top:16px;padding-top:10px;border-top:1px solid #d7e0e8;text-align:center;font-size:11px;font-weight:bold;color:#5f7284">تصميم محمد عامر أحمد</div>`;view("result");
+ resultBody.innerHTML=`<h2>${resultTitle}</h2><h1>${mark} / ${full}</h1>${answers.some(answer=>answer.answerImage)?'<p>الدرجة الحالية قبل مراجعة الإجابات المرفقة كصور.</p>':""}${correction}${resultAction}<div style="margin-top:16px;padding-top:10px;border-top:1px solid #d7e0e8;text-align:center;font-size:11px;font-weight:bold;color:#5f7284">تصميم محمد عامر أحمد</div>`;view("result");
+ if(studentPreview)previewFinished=true;
+ }catch(error){
+   alert("تعذر تسليم الاختبار. حاول مرة أخرى.");
+   console.error(error);
+ }finally{submittingExam=false;}
 }
 function logout(){st=null;code.value="";view("login")}
 if(studentPreview){
