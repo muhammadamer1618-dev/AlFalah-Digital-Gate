@@ -876,6 +876,8 @@ let gradingWindows=[];
 let gradingLockContext=null;
 let currentSupervisorType="general_supervisor";
 let assignedTeacherEmails=[];
+let monitorSupervisorVerified=false;
+let monitorSupervisorName="";
 
 function protect(){
   const role=(rasedAuthGet("currentUserRole")||"").toLowerCase();
@@ -895,14 +897,22 @@ function protect(){
 
 async function loadSupervisorScope(){
   const role=(rasedAuthGet("currentUserRole")||"").toLowerCase();
+  monitorSupervisorVerified=false;
+  monitorSupervisorName="";
   if(role!=="supervisor"){currentSupervisorType="general_supervisor";assignedTeacherEmails=[];return}
   const u=(rasedAuthGet("currentUserEmail")||rasedAuthGet("currentUser")||"").trim().toLowerCase();
   if(!u)return;
   const d=await db.collection("users").doc(u).get();
   if(!d.exists)return;
   const x=d.data()||{};
+  if(String(x.role||"").trim().toLowerCase()!=="supervisor"||x.active===false)return;
   currentSupervisorType=String(x.supervisorType||"general_supervisor").toLowerCase();
   assignedTeacherEmails=Array.isArray(x.assignedTeacherEmails)?x.assignedTeacherEmails.map(v=>String(v||"").trim().toLowerCase()).filter(Boolean):[];
+  const permissions=x.permissions&&typeof x.permissions==="object"?x.permissions:{};
+  // Supervisors must have explicit access to grading monitoring; executive
+  // read-only impersonation must never expose communication actions.
+  monitorSupervisorVerified=permissions.monitoringView!==false&&currentSupervisorType!=="executive_viewer";
+  monitorSupervisorName=String(x.name||"").trim();
 }
 
 
@@ -1817,7 +1827,17 @@ el("monitoringInfographic").addEventListener("click",event=>{
 });
 
 function monitorCanMessageTeachers(){
- return ["admin","superadmin"].includes(String(rasedAuthGet("currentUserRole")||"").trim().toLowerCase());
+ const role=String(rasedAuthGet("currentUserRole")||"").trim().toLowerCase();
+ if(sessionStorage.getItem("rasedExecutiveReadOnly")==="1")return false;
+ return role==="admin"||role==="superadmin"||(role==="supervisor"&&monitorSupervisorVerified);
+}
+function monitorTeacherInScope(email){
+ const role=String(rasedAuthGet("currentUserRole")||"").trim().toLowerCase();
+ if(!monitorCanMessageTeachers())return false;
+ if(role!=="supervisor")return true;
+ const normalized=String(email||"").trim().toLowerCase();
+ if(currentSupervisorType==="supervisor"&&!assignedTeacherEmails.includes(normalized))return false;
+ return teachers.some(t=>String(t.email||"").trim().toLowerCase()===normalized);
 }
 function monitoringTeacherPhone(teacher){
  let phone=String(teacher?.phone||teacher?.mobile||teacher?.phoneNumber||"").replace(/\D/g,"");
@@ -1827,7 +1847,7 @@ function monitoringTeacherPhone(teacher){
  return /^9665\d{8}$/.test(phone)?phone:"";
 }
 function sendTeacherGradingStatusWhatsApp(email){
- if(!monitorCanMessageTeachers()){alert("إرسال حالة الرصد عبر واتساب متاح للإدارة فقط.");return;}
+ if(!monitorTeacherInScope(email)){alert("لا تملك صلاحية مراسلة هذا المعلم من حالة الرصد.");return;}
  const teacher=teachers.find(t=>String(t.email||"").trim().toLowerCase()===String(email||"").trim().toLowerCase());
  if(!teacher){alert("لم يتم العثور على بيانات المعلم.");return;}
  const phone=monitoringTeacherPhone(teacher);
@@ -1853,7 +1873,8 @@ function sendTeacherGradingStatusWhatsApp(email){
   completed?"نرجو مراجعة النتائج للتأكد من صحتها.":"الدرجات المتبقية للرصد: "+missing+"."
  ];
  if(!completed)lines.push("الفصول / الاختبارات غير المكتملة:",...details,"نرجو سرعة استكمال رصد الدرجات المطلوبة في نظام راصد، وإبلاغ الإدارة فور الانتهاء.");
- lines.push("مع خالص التقدير.","إدارة المدرسة");
+ const isSupervisor=String(rasedAuthGet("currentUserRole")||"").trim().toLowerCase()==="supervisor";
+ lines.push("مع خالص التقدير.",isSupervisor?"المشرف التربوي: "+(monitorSupervisorName||rasedAuthGet("currentUserName")||""):"إدارة المدرسة");
  const message=lines.join("\n");
  const preview="المعلم: "+(teacher.name||email)+"\nنوع الاختبار: "+testCategoryLabel(category)+"\nالحالة: "+(completed?"مكتمل":"غير مكتمل")+"\nالرصد: "+saved+"/"+total+"\n\nهل تريد فتح واتساب بهذه الرسالة؟\n\n"+message;
  if(!confirm(preview))return;
@@ -1901,7 +1922,7 @@ function renderComprehensiveRows(){
       <td class="no-print">
          <div class="monitor-row-actions">
            ${gradingLockActionsHtml(r)}
-           ${monitorCanMessageTeachers()&&r.testId?'<button type="button" class="btn monitor-whatsapp" data-monitor-teacher="'+esc(r.teacherEmail)+'" title="إبلاغ المعلم بحالة الرصد الحالية">📱 واتساب حالة الرصد</button>':""}
+           ${monitorTeacherInScope(r.teacherEmail)&&r.testId?'<button type="button" class="btn monitor-whatsapp" data-monitor-teacher="'+esc(r.teacherEmail)+'" title="إبلاغ المعلم بحالة الرصد الحالية">📱 واتساب حالة الرصد</button>':""}
          </div>
        </td>
     </tr>
