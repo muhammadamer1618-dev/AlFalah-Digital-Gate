@@ -169,8 +169,12 @@ table{max-width:100%;}
 </div>
 </div></div>
 
+<dialog id="studentPreviewDialog" aria-labelledby="studentPreviewTitle" style="width:min(1100px,calc(100% - 24px));max-width:none;padding:12px;border:1px solid #d7e0e8;border-radius:14px">
+ <div class="qhead"><b id="studentPreviewTitle">معاينة كطالب</b><form method="dialog"><button class="light">إغلاق المعاينة</button></form></div>
+ <iframe id="studentPreviewFrame" title="معاينة الاختبار كطالب" style="width:100%;height:76vh;border:0"></iframe>
+</dialog>
 <div id="questionCard" class="card hidden">
-<div class="card-title">❓ أسئلة الاختبار: <span id="currentExamLabel"></span></div>
+<div class="card-title">❓ أسئلة الاختبار: <span id="currentExamLabel"></span> <button type="button" class="light" onclick="previewAsStudent(selectedExamId,this)">معاينة كطالب</button></div>
 <div class="card-body">
 
 <div class="pdf-import">
@@ -1032,7 +1036,7 @@ async function loadExams(){
    let e=examsData[i],qc=await db.collection("onlineExams").doc(e.id).collection("questions").get();
    let cls=examTargetText(e);
    const toggleBtn=examHasPublication(e)?` <button class="light" onclick="toggleExam('${e.id}')">${e.active!==false?"إيقاف":"تفعيل"}</button>`:"";
-   examRows.insertAdjacentHTML("beforeend",`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td>${esc(e.subjectName)}</td><td>${esc(cls)}</td><td>${esc(e.fullMark)}</td><td>${esc(e.durationMinutes)} د</td><td>${esc(publishTimeText(e))}</td><td>${e.deadline?esc(new Date(e.deadline).toLocaleString("en-GB-u-ca-gregory", {day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})):"بدون موعد"}</td><td>${esc(examAdminStatus(e))}</td><td>${qc.size}</td><td><button class="primary" onclick="editExam('${e.id}')">تعديل</button> <button class="light" onclick="copyExam('${e.id}')">📄 نسخ</button> <button class="green" onclick="openQuestions('${e.id}')">الأسئلة</button> <button class="gold" onclick="openPublish('${e.id}')">📢 النشر</button> <button class="gold" onclick="showResults('${e.id}')">النتائج</button>${toggleBtn} <button class="gold" onclick="deleteExamResults('${e.id}')">حذف النتائج</button> <button class="red" onclick="deleteExam('${e.id}')">حذف</button></td></tr>`);
+   examRows.insertAdjacentHTML("beforeend",`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td>${esc(e.subjectName)}</td><td>${esc(cls)}</td><td>${esc(e.fullMark)}</td><td>${esc(e.durationMinutes)} د</td><td>${esc(publishTimeText(e))}</td><td>${e.deadline?esc(new Date(e.deadline).toLocaleString("en-GB-u-ca-gregory", {day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})):"بدون موعد"}</td><td>${esc(examAdminStatus(e))}</td><td>${qc.size}</td><td><button class="primary" onclick="editExam('${e.id}')">تعديل</button> <button class="light" onclick="copyExam('${e.id}')">📄 نسخ</button> <button class="green" onclick="openQuestions('${e.id}')">الأسئلة</button> <button type="button" class="light" onclick="previewAsStudent('${e.id}',this)">معاينة كطالب</button> <button class="gold" onclick="openPublish('${e.id}')">📢 النشر</button> <button class="gold" onclick="showResults('${e.id}')">النتائج</button>${toggleBtn} <button class="gold" onclick="deleteExamResults('${e.id}')">حذف النتائج</button> <button class="red" onclick="deleteExam('${e.id}')">حذف</button></td></tr>`);
  }
 }
 async function copyExam(id){
@@ -2132,6 +2136,38 @@ function renderQuestionEditor(q=null){
    answerBox.innerHTML=`<div id="pairsBox"></div><button type="button" class="light" onclick="addPair()">➕ إضافة زوج</button><div class="note" style="margin-top:8px">أدخل عنصر الطرف الأول وما يقابله في الطرف الثاني.</div>`;
    const pairs=Array.isArray(q?.pairs)&&q.pairs.length?q.pairs:[{left:"",right:""},{left:"",right:""}];
    pairs.forEach(p=>addPair(p.left||"",p.right||"",p.leftImageUrl||"",p.rightImageUrl||""));
+ }
+}
+
+const studentPreviewDialog=document.getElementById("studentPreviewDialog");
+const studentPreviewFrame=document.getElementById("studentPreviewFrame");
+let pendingStudentPreview=null;
+studentPreviewDialog.addEventListener("close",()=>{
+ pendingStudentPreview=null;
+ studentPreviewFrame.removeAttribute("src");
+});
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==studentPreviewFrame.contentWindow||
+    event.data?.type!=="rased-exam-preview-ready"||!studentPreviewDialog.open||!pendingStudentPreview)return;
+ event.source.postMessage(pendingStudentPreview,location.origin);
+ pendingStudentPreview=null;
+});
+
+async function previewAsStudent(id,button){
+ if(!id||button.disabled||studentPreviewDialog.open)return;
+ button.disabled=true;
+ try{
+   const exam=await requireOwnedExam(id);
+   const snap=await db.collection("onlineExams").doc(id).collection("questions").get();
+   if(snap.empty)return alert("أضف سؤالًا واحدًا على الأقل قبل المعاينة.");
+   if(studentPreviewDialog.open)return;
+   pendingStudentPreview={type:"rased-exam-preview",exam,questions:snap.docs.map(doc=>({...doc.data(),id:doc.id}))};
+   studentPreviewDialog.showModal();
+   studentPreviewFrame.src="exams.html?mode=teacher-preview";
+ }catch(error){
+   alert("تعذر فتح معاينة الاختبار: "+error.message);
+ }finally{
+   button.disabled=false;
  }
 }
 
