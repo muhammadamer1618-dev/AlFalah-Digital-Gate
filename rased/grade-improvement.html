@@ -253,10 +253,15 @@ function sendImprovementNotice(code){
  if(attempt==null||attempt===""||approved==null||approved===""){
   return say("احفظ درجة اختبار التحسين لهذا الطالب أولًا قبل إرسال النتيجة.");
  }
+ const original=g.originalMark!==undefined?g.originalMark:history[0]?.beforeMark;
+ const hasOriginal=original!=null&&original!==""&&g.originalAttendance!=="absent"&&g.originalAttendance!=="not_recorded";
+ const originalDisplay=hasOriginal?original+" من "+max:g.originalAttendance==="absent"?"غائب":"لم تُرصد درجة";
  const message=[
   "المكرم ولي أمر الطالب "+(st.name||g.studentName||"")+"،",
-  "نحيطكم علمًا بأن ابنكم أدى اختبار التحسين لاختبار «"+(test.name||test.title||"الاختبار")+"» في مادة «"+subject+"»، وحصل فيه على "+attempt+" من "+max+".",
-  "وبعد مقارنة الدرجات، تم اعتماد الدرجة الأعلى وهي "+approved+" من "+max+".",
+  "نحيطكم علمًا بنتيجة الاختبار والتحسين لاختبار «"+(test.name||test.title||"الاختبار")+"» في مادة «"+subject+"».",
+  "درجة الاختبار الأصلي: "+originalDisplay+".",
+  "درجة اختبار التحسين: "+attempt+" من "+max+".",
+  (hasOriginal?"الدرجة الأعلى المعتمدة: ":"الدرجة المعتمدة: ")+approved+" من "+max+".",
   "مع خالص التقدير.",
   (role==="supervisor"?"المشرف التربوي: ":"معلم المادة: ")+actorName
  ].join("\n");
