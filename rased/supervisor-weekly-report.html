@@ -200,18 +200,25 @@ function selectedForManagerReport(teacher,date){
    action.targetTeacherEmails.some(ref=>ref&&matchTeacher(teacher,ref));
  });
 }
-function renderWeekly(){
+function renderWeekly(forPrint=false){
  const week=el("weekNumber").value||"—",from=el("weekFrom").value||"—",to=el("weekTo").value||"—";
  const headers=categories.map(x=>'<th class="vertical"><span>'+esc(x)+'</span></th>').join("");
  const manager=isManagerReport();
  const managerTeachers=manager?teachers.slice().sort((a,b)=>String(a.name||a.email||"").localeCompare(String(b.name||b.email||""),"ar")):[];
  const dailyTeachers=manager?[]:days.map((_,i)=>teachers.slice().sort((a,b)=>Number(!!latestVisit(b,dayDate(i)))-Number(!!latestVisit(a,dayDate(i)))));
- const pageCount=manager?1:Math.max(1,Math.ceil(teachers.length/3));
+ const managerDays=manager?days.map((_,i)=>managerTeachers.filter(teacher=>selectedForManagerReport(teacher,dayDate(i)))):[];
+ const selectedTeachers=manager?managerTeachers.filter(teacher=>managerDays.some(day=>day.includes(teacher))):[];
+ const splitManager=manager&&forPrint===true&&selectedTeachers.length>1;
+ const half=Math.ceil(selectedTeachers.length/2);
+ const pageCount=manager?(splitManager?2:1):Math.max(1,Math.ceil(teachers.length/3));
  const pages=Array.from({length:pageCount},(_,pageIndex)=>{
+  const managerGroup=splitManager?new Set(selectedTeachers.slice(pageIndex*half,(pageIndex+1)*half)):null;
   let body="";
   for(let i=0;i<5;i++){
    const date=dayDate(i);
-   const dayTeachers=manager?managerTeachers.filter(teacher=>selectedForManagerReport(teacher,date)):dailyTeachers[i].slice(pageIndex*3,pageIndex*3+3);
+   const dayTeachers=manager
+    ?(managerGroup?managerDays[i].filter(teacher=>managerGroup.has(teacher)):managerDays[i])
+    :dailyTeachers[i].slice(pageIndex*3,pageIndex*3+3);
    const note=dayNote(i);
    const showNote=note.enabled&&note.text;
    if(dayTeachers.length){
@@ -227,14 +234,16 @@ function renderWeekly(){
      body+='<tr>'+dayCell+teacherCells+td+'</tr>';
     });
    }
-   if(!dayTeachers.length)body+='<tr><td class="day-column">'+days[i]+'<span class="day-stamp">'+esc(date||"—")+'</span></td><td colspan="'+(5+categories.length)+'">'+(manager?(showNote?esc(note.text):"لا توجد زيارات أو أعمال مسجلة للمعلمين في هذا اليوم"):"لا يوجد معلمون في هذه المجموعة")+'</td></tr>';
+   if(!dayTeachers.length)body+='<tr><td class="day-column">'+days[i]+'<span class="day-stamp">'+esc(date||"—")+'</span></td><td colspan="'+(5+categories.length)+'">'+(manager?(showNote?esc(note.text):""):"لا يوجد معلمون في هذه المجموعة")+'</td></tr>';
   }
   const header='<div class="report-header"><div class="report-top"><div>المملكة العربية السعودية<br>الإدارة العامة للتعليم بالمنطقة الشرقية<br>مدارس الفلاح الأهلية (بنين)</div><img src="logo.jpeg" alt="شعار المدرسة"><div lang="en">Kingdom of Saudi Arabia<br>General Management of Eastern Province Education<br>Al-Falah National Schools (Boys)</div></div><div class="report-title">خطة متابعة أعمال الإشراف التعليمية الأسبوعية</div><div class="report-meta"><span>الأسبوع ( '+esc(week)+' )</span><span>من '+esc(from)+' إلى '+esc(to)+'</span><span>'+ (isManagerReport()?"اسم المدير":"اسم المشرف التعليمي")+': '+esc(el("supervisorName").value||"—")+'</span><span>التخصص: '+esc(el("specialty").value||"—")+'</span></div><div class="page-counter">صفحة '+(pageIndex+1)+' من '+pageCount+(manager?' — المعلمون المختارون في الزيارات والأعمال الأسبوعية':' — ترتيب المعلمين حسب وجود الزيارة في كل يوم')+'</div></div>';
   const table='<table class="weekly-table"><thead><tr><th colspan="6">متابعة حضور المعلمين</th><th colspan="'+categories.length+'">الأعمال المنجزة</th></tr><tr><th class="day-column">اليوم / التاريخ</th><th class="name-column">اسم المعلم</th><th>الصف والفصل</th><th>المادة</th><th class="lesson-column">الحصة</th><th class="score-column">مستوى الأداء</th>'+headers+'</tr></thead><tbody>'+body+'</tbody></table>';
   const signatures='<div class="signature"><div>'+(isManagerReport()?'المدير':'المشرف التعليمي')+'<small>الاسم: '+esc(el("supervisorName").value)+'<br>التوقيع: ...........................</small></div>'+(isManagerReport()?'':'<div>المشرف على المدارس<small>الاسم: '+esc(el("generalSupervisor").value)+'<br>التوقيع: ...........................</small></div>')+'<div>يعتمد – المديرة العامة للمجمعات<small>'+esc(el("generalDirector").value)+'</small></div></div>';
   return '<section class="report-page'+(manager?' manager-weekly-report':'')+'">'+header+table+signatures+'</section>';
  });
- el("weeklyPreview").innerHTML=pages.join("");
+ const report=pages.join("");
+ if(forPrint===true)return report;
+ el("weeklyPreview").innerHTML=report;
 }
 function renderLogs(){
  const dates=new Set(days.map((_,i)=>dayDate(i)).filter(Boolean));
@@ -310,12 +319,12 @@ async function loadSavedWeeks(){
  el("weeksBody").innerHTML=savedWeeks.map(x=>'<tr><td>'+esc(x.weekNumber||"—")+'</td><td>'+esc(x.from||"—")+' — '+esc(x.to||"—")+'</td><td>'+esc(x.supervisorName||"—")+'</td><td><button class="secondary" onclick="loadSavedWeek(\''+esc(x.id)+'\')">تعديل / فتح</button> <button class="red" onclick="deleteSavedWeek(\''+esc(x.id)+'\')">حذف الأسبوع</button></td></tr>').join("")||'<tr><td colspan="4">لا توجد أسابيع محفوظة حتى الآن.</td></tr>';
 }
 function printWeekly(){
- if(!authorized)return;renderWeekly();
- const content=el("weeklyPreview").innerHTML;
+ if(!authorized)return;
+ const content=renderWeekly(true);
  const css=document.querySelector("style").textContent;
  const printStyles='@page{size:A4 landscape;margin:4mm}html,body{background:#fff;margin:0;padding:0;color:#111;font-family:Arial,Tahoma,sans-serif;font-size:9px}main{max-width:none;margin:0;padding:0}.screen-report{border:0;padding:0}.report-page{width:100%;height:202mm;box-sizing:border-box;display:flex;flex-direction:column;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}.report-page:last-child{break-after:auto;page-break-after:auto}.weekly-table{width:100%;height:100%;flex:1;min-width:0;table-layout:fixed;font-family:Arial,Tahoma,sans-serif;font-size:8px;border-collapse:collapse}.weekly-table th,.weekly-table td{padding:2px 2px;border:1px solid #333;line-height:1.22}.weekly-table .vertical{height:94px;min-width:0;width:auto;padding:0}.weekly-table .vertical>span{display:flex;align-items:center;justify-content:center;text-align:center;font-size:7px;padding:5px 1px;font-family:Arial,Tahoma,sans-serif;width:100%;height:100%}.weekly-table .vertical,.weekly-table .check-cell{text-align:center!important;vertical-align:middle!important}.weekly-table .check-cell{font-size:10px}.weekly-table tbody tr{height:25px;break-inside:avoid;page-break-inside:avoid}.weekly-table .day-column{width:15mm;font-size:8.5px}.weekly-table .day-stamp{font-size:8px}.weekly-table .name-column{width:28mm;font-size:8.5px;font-weight:700}.weekly-table .lesson-column,.weekly-table .score-column{width:12mm;font-size:8px}.weekly-table .check-cell{font-size:9px}.day-note-cell{font-family:Arial,Tahoma,sans-serif;font-size:14px!important}.report-top{font-size:8.5px}.report-top img{height:42px}.report-header{margin-bottom:5px;padding-bottom:4px}.report-title{font-size:14px;margin:5px 0}.report-meta{font-size:8.5px;margin:5px 0}.page-counter{display:none!important}.signature{font-size:8.5px;margin-top:auto;padding-top:7px}.signature small{font-size:8px;margin-top:5px}';
  const printLayoutFix='@page{size:A4 landscape;margin:4mm 8mm}html,body{width:auto!important;min-width:0!important;overflow:visible!important}main,.screen-report,.report-page{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}.screen-report{padding:0!important;border:0!important;overflow:visible!important}.report-page{height:202mm!important;max-height:202mm!important;padding:0 1mm!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}.weekly-table{display:table!important;width:100%!important;height:auto!important;max-height:none!important;max-width:100%!important;min-width:0!important;min-height:0!important;flex:1 1 auto!important;table-layout:fixed!important;box-sizing:border-box!important;margin:0 auto!important;border-collapse:collapse!important;direction:rtl!important}.weekly-table th,.weekly-table td{box-sizing:border-box!important;overflow-wrap:anywhere!important;word-break:normal!important}.weekly-table .day-column{width:14mm!important}.weekly-table .name-column{width:28mm!important}.weekly-table .lesson-column,.weekly-table .score-column{width:11mm!important}.weekly-table .check-cell{width:7.1mm!important;min-width:0!important;padding-left:1px!important;padding-right:1px!important}.report-header{max-width:100%!important;box-sizing:border-box!important;flex:0 0 auto!important}.signature{max-width:100%!important;box-sizing:border-box!important;flex:0 0 auto!important;break-inside:avoid!important;page-break-inside:avoid!important;margin-top:5px!important;padding-top:5px!important}';
- const managerPrintStyles=isManagerReport()?'.report-page.manager-weekly-report{height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;break-inside:auto!important;page-break-inside:auto!important}.manager-weekly-report .weekly-table thead{display:table-header-group!important}':"";
+ const managerPrintStyles=isManagerReport()?'.report-page.manager-weekly-report{height:auto!important;min-height:198mm!important;max-height:none!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important}.manager-weekly-report .weekly-table{flex:0 0 auto!important}.manager-weekly-report .weekly-table tbody tr{height:21px}.manager-weekly-report .weekly-table thead{display:table-header-group!important}.manager-weekly-report .signature{margin-top:auto!important}':"";
  const w=window.open("","_blank");if(!w)return alert("اسمح بالنوافذ المنبثقة للطباعة.");
  w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>خطة متابعة أعمال الإشراف الأسبوعية</title><base href="'+esc(location.href)+'"><style>'+css+printStyles+printLayoutFix+managerPrintStyles+'</style></head><body><main><div class="screen-report">'+content+'</div></main></body></html>');w.document.close();w.onload=()=>{w.focus();w.print()};
 }
