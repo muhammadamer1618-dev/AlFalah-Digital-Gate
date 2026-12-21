@@ -1770,6 +1770,7 @@ body{
 <div class="card-title">📨 سجل رسائلي لأولياء الأمور</div>
 <div class="card-body">
 <div class="message-tools">
+<select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessageLogs()"><option value="">كل الصفوف</option></select><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessageLogs()"><option value="">كل الشعب</option></select>
 <input id="messageLogSearch" class="message-search" placeholder="بحث باسم الطالب أو نص الرسالة" oninput="renderMessageLogs()">
 <button class="action-btn print-btn" onclick="printMessageLog()">🖨️ طباعة سجل الرسائل</button>
 
@@ -4824,9 +4825,24 @@ renderMessageLogs();
 }catch(error){console.error(error);el("messageLogsBody").innerHTML='<tr><td colspan="9">تعذر تحميل سجل الرسائل.</td></tr>';}
 }
 
+function filterMessageLogClasses(rows){
+ const gradeSelect=document.getElementById("messageLogGradeFilter");
+ const sectionSelect=document.getElementById("messageLogSectionFilter");
+ const fill=(select,field,label,scope)=>{
+  const current=select.value;
+  const values=[...new Set(scope.map(row=>String(row[field]??"").trim()).filter(Boolean))]
+   .sort((a,b)=>a.localeCompare(b,"ar",{numeric:true}));
+  select.replaceChildren(new Option(label,""),...values.map(value=>new Option(value,value)));
+  select.value=values.includes(current)?current:"";
+ };
+ fill(gradeSelect,"grade","كل الصفوف",rows);
+ const byGrade=gradeSelect.value?rows.filter(row=>String(row.grade??"").trim()===gradeSelect.value):rows;
+ fill(sectionSelect,"section","كل الشعب",byGrade);
+ return sectionSelect.value?byGrade.filter(row=>String(row.section??"").trim()===sectionSelect.value):byGrade;
+}
 function getFilteredTeacherLogs(){
 const q=String(el("messageLogSearch")?.value||"").trim().toLowerCase();
-return messageLogs.filter(log=>{if(!q)return true;return [log.studentName,log.studentCode,log.subjectName,log.testName,log.message,log.guardianPhone].map(v=>String(v||"").toLowerCase()).join(" ").includes(q);});
+return filterMessageLogClasses(messageLogs).filter(log=>{if(!q)return true;return [log.studentName,log.studentCode,log.subjectName,log.testName,log.message,log.guardianPhone].map(v=>String(v||"").toLowerCase()).join(" ").includes(q);});
 }
 
 function renderMessageLogs(){
