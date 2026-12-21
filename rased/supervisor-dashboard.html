@@ -199,7 +199,7 @@
 <div class="box" id="subjectsBox" data-perm="subjectsView"><div class="title">📚 المواد</div><div class="body"><div id="subjectsArea"></div></div></div>
 <div class="box" id="testsBox" data-perm="testsView"><div class="title">📝 الاختبارات</div><div class="body"><div class="filters"><input id="testSearch" placeholder="بحث باسم الاختبار أو المادة" oninput="renderTests()"></div><div class="table"><table><thead><tr><th>#</th><th>الاختبار</th><th>المادة</th><th>الدرجة</th><th>التاريخ</th><th>الفصول</th><th>ولي الأمر</th></tr></thead><tbody id="testsBody"></tbody></table></div></div></div>
 <div class="box" id="schedulesBox" data-perm="examSchedulesView"><div class="title">🗓️ جداول الاختبارات</div><div class="body"><div class="table"><table><thead><tr><th>#</th><th>اسم الجدول</th><th>عدد الأيام</th><th>آخر تحديث</th><th>النشر لولي الأمر</th></tr></thead><tbody id="schedulesBody"></tbody></table></div></div></div>
-<div class="box" id="messagesBox" data-perm="messagesView"><div class="title">📨 سجل رسائل أولياء الأمور</div><div class="body"><div class="filters"><select id="messageTeacherFilter" aria-label="اختيار المعلم" onchange="renderMessages()" style="min-width:220px"><option value="">جميع المعلمين</option></select><select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessages()"><option value="">كل الصفوف</option></select><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessages()"><option value="">كل الشعب</option></select><button type="button" onclick="printSupervisorMessages()" style="background:#004c3f;color:white;border:0;border-radius:9px;padding:10px 16px;font-weight:bold;cursor:pointer;white-space:nowrap">🖨️ طباعة الرسائل</button></div><div class="table"><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>المعلم</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>النوع/الاختبار</th><th>الجوال</th><th>الرسالة</th></tr></thead><tbody id="messagesBody"></tbody></table></div></div></div>
+<div class="box" id="messagesBox" data-perm="messagesView"><div class="title">📨 سجل رسائل أولياء الأمور</div><div class="body"><div class="filters"><select id="messageTeacherFilter" aria-label="اختيار المعلم" onchange="renderMessages()" style="min-width:220px"><option value="">جميع المعلمين</option></select><select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessages()"><option value="">كل الصفوف</option></select><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessages()"><option value="">كل الشعب</option></select><select id="messageLogTestTypeFilter" aria-label="نوع الاختبار" onchange="renderMessages()"><option value="">كل أنواع الاختبارات</option></select><button type="button" onclick="printSupervisorMessages()" style="background:#004c3f;color:white;border:0;border-radius:9px;padding:10px 16px;font-weight:bold;cursor:pointer;white-space:nowrap">🖨️ طباعة الرسائل</button></div><div class="table"><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>المعلم</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>النوع/الاختبار</th><th>الجوال</th><th>الرسالة</th></tr></thead><tbody id="messagesBody"></tbody></table></div></div></div>
 <div class="foot">نظام راصد - مدارس الفلاح الأهلية | الصلاحيات حسب إعداد الإدارة</div></div>
 <script>
 
@@ -433,6 +433,39 @@ function formatLoggedMessageDate(value){
  const time=messageTimeMillis(value);
  return Number.isFinite(time)?messageDateFormatter.format(time):"—";
 }
+const messageTestTypeLabels={
+ period1:"الفترة الأولى",period2:"الفترة الثانية",diagnostic:"تشخيصي",
+ unit:"اختبار وحدة",short:"اختبار قصير / عادي",final:"اختبار نهائي",
+ other:"اختبار غير مصنف",general:"رسالة عامة"
+};
+function messageTestTypes(log,testsById){
+ if(log.messageType==="custom")return ["general"];
+ const items=Array.isArray(log.selectedTests)&&log.selectedTests.length?log.selectedTests:[log];
+ return [...new Set(items.map(item=>{
+  const test=testsById.get(String(item.testId||""));
+  const known=String(item.examCategory||test?.examCategory||"").trim();
+  if(Object.hasOwn(messageTestTypeLabels,known)&&known!=="other")return known;
+  const name=String(item.testName||test?.name||"").replace(/[أإآ]/g,"ا").replace(/[\u064b-\u065f]/g,"").trim();
+  if(/فتر[ةه]\s*(?:ال)?[اأ]ول[ىي]|فتر[ةه]\s*[1١]/.test(name))return "period1";
+  if(/فتر[ةه]\s*(?:ال)?ثاني[ةه]|فتر[ةه]\s*[2٢]/.test(name))return "period2";
+  if(/تشخيص/.test(name))return "diagnostic";
+  if(/نهائي/.test(name))return "final";
+  if(/وحد[ةه]/.test(name))return "unit";
+  if(/قصير|عادي/.test(name))return "short";
+  return name||item.testId||known?"other":"general";
+ }))];
+}
+function filterMessageLogTestType(rows,catalog){
+ const select=document.getElementById("messageLogTestTypeFilter");
+ const selected=select.value;
+ const testsById=new Map(catalog.map(test=>[String(test.id),test]));
+ const classified=rows.map(row=>({row,types:messageTestTypes(row,testsById)}));
+ const types=new Set(classified.flatMap(item=>item.types));
+ select.replaceChildren(new Option("كل أنواع الاختبارات",""),...Object.entries(messageTestTypeLabels)
+  .filter(([key])=>types.has(key)||key===selected).map(([key,label])=>new Option(label,key)));
+ select.value=selected;
+ return selected?classified.filter(item=>item.types.includes(selected)).map(item=>item.row):rows;
+}
 function filterMessageLogClasses(rows){
  const gradeSelect=document.getElementById("messageLogGradeFilter");
  const sectionSelect=document.getElementById("messageLogSectionFilter");
@@ -451,7 +484,7 @@ function filterMessageLogClasses(rows){
 function getFilteredSupervisorMessages(){
  const teacher=document.getElementById("messageTeacherFilter").value;
  const scoped=messages.filter(row=>!teacher||String(row.teacherName||"").trim()===teacher);
- return filterMessageLogClasses(scoped).slice().sort((a,b)=>(messageTimeMillis(b.sentAt)||0)-(messageTimeMillis(a.sentAt)||0));
+ return filterMessageLogTestType(filterMessageLogClasses(scoped),tests).slice().sort((a,b)=>(messageTimeMillis(b.sentAt)||0)-(messageTimeMillis(a.sentAt)||0));
 }
 function printSupervisorMessages(){
  const rows=getFilteredSupervisorMessages();
