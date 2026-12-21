@@ -2649,6 +2649,10 @@ onclick="clearCurrentTeacherAssignments()">
 </div>
 
 <div>
+<label for="messageLogGradeFilter">الصف</label><select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessageLogs()"><option value="">كل الصفوف</option></select>
+</div>
+<div><label for="messageLogSectionFilter">الشعبة</label><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessageLogs()"><option value="">كل الشعب</option></select></div>
+<div>
 <label>التاريخ</label>
 <input id="messageDateFilter" type="date" onchange="renderMessageLogs()">
 </div>
@@ -8909,6 +8913,21 @@ let selectedMessageLogIds=new Set();
 function toggleMessageLog(id,checked){if(checked)selectedMessageLogIds.add(id);else selectedMessageLogIds.delete(id)}
 function toggleAllMessageLogs(checked){getFilteredMessageLogs().forEach(log=>checked?selectedMessageLogIds.add(log.id):selectedMessageLogIds.delete(log.id));renderMessageLogs()}
 function printSelectedMessageLogs(){const rows=getFilteredMessageLogs().filter(log=>selectedMessageLogIds.has(log.id));if(!rows.length)return alert("حدد رسالة واحدة على الأقل للطباعة.");const bodyRows=rows.map((log,index)=>"<tr><td>"+(index+1)+"</td><td>"+escapeHtml(log.studentName||"-")+"</td><td>"+escapeHtml((log.grade||"-")+" / "+(log.section||"-"))+"</td><td>"+escapeHtml(log.message||"-")+"</td></tr>").join("");const w=window.open("","_blank");if(!w)return alert("اسمح بالنوافذ المنبثقة للطباعة.");w.document.write("<html dir='rtl'><head><title>الرسائل المحددة</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:7px}th{background:#eaf1f7}</style></head><body><h2>الرسائل المحددة</h2><table><tr><th>#</th><th>الطالب</th><th>الصف / الفصل</th><th>الرسالة</th></tr>"+bodyRows+"</table><script>window.onload=function(){window.print()}<\/script></body></html>");w.document.close()}
+function filterMessageLogClasses(rows){
+ const gradeSelect=document.getElementById("messageLogGradeFilter");
+ const sectionSelect=document.getElementById("messageLogSectionFilter");
+ const fill=(select,field,label,scope)=>{
+  const current=select.value;
+  const values=[...new Set(scope.map(row=>String(row[field]??"").trim()).filter(Boolean))]
+   .sort((a,b)=>a.localeCompare(b,"ar",{numeric:true}));
+  select.replaceChildren(new Option(label,""),...values.map(value=>new Option(value,value)));
+  select.value=values.includes(current)?current:"";
+ };
+ fill(gradeSelect,"grade","كل الصفوف",rows);
+ const byGrade=gradeSelect.value?rows.filter(row=>String(row.grade??"").trim()===gradeSelect.value):rows;
+ fill(sectionSelect,"section","كل الشعب",byGrade);
+ return sectionSelect.value?byGrade.filter(row=>String(row.section??"").trim()===sectionSelect.value):byGrade;
+}
 function getFilteredMessageLogs(){
 
 const search=
@@ -8925,7 +8944,7 @@ document.getElementById("messageSubjectFilter").value;
 const date=
 document.getElementById("messageDateFilter").value;
 
-return messageLogs.filter(log=>{
+return filterMessageLogClasses(messageLogs).filter(log=>{
 
 if(teacher==="__admin__"){
 if(log.senderRole!=="admin"&&log.senderRole!=="superadmin"&&String(log.teacherName||"")!=="الإدارة")return false;
@@ -9055,6 +9074,8 @@ document.getElementById("messageSearch").value="";
 document.getElementById("messageTeacherFilter").value="";
 document.getElementById("messageSubjectFilter").value="";
 document.getElementById("messageDateFilter").value="";
+document.getElementById("messageLogGradeFilter").value="";
+document.getElementById("messageLogSectionFilter").value="";
 
 renderMessageLogs();
 
