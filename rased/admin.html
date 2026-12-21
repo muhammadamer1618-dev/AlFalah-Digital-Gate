@@ -3506,6 +3506,30 @@ return "—";
 
 }
 
+function messageTimeMillis(value){
+ if(value==null||value==="")return NaN;
+ if(typeof value.toMillis==="function")return value.toMillis();
+ const seconds=value.seconds??value._seconds;
+ if(typeof seconds==="number")return seconds*1000+Math.floor((value.nanoseconds??value._nanoseconds??0)/1e6);
+ if(typeof value==="number")return Math.abs(value)<1e11?value*1000:value;
+ return new Date(value).getTime();
+}
+const messageDateFormatter=new Intl.DateTimeFormat("ar-SA-u-ca-gregory",{
+ timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"
+});
+function formatLoggedMessageDate(value){
+ const time=messageTimeMillis(value);
+ return Number.isFinite(time)?messageDateFormatter.format(time):"—";
+}
+const messageDayFormatter=new Intl.DateTimeFormat("en-GB",{
+ timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"
+});
+function messageLogDay(value){
+ const time=messageTimeMillis(value);
+ if(!Number.isFinite(time))return "";
+ const [day,month,year]=messageDayFormatter.format(time).split("/");
+ return [year,month,day].join("-");
+}
 function timestampDateKey(value){
 
 if(!value) return "";
@@ -8852,21 +8876,8 @@ id:doc.id,
 
 messageLogs.sort((a,b)=>{
 
-const aMs=
-a.sentAt &&
-typeof a.sentAt.toMillis==="function"
-?
-a.sentAt.toMillis()
-:
-0;
-
-const bMs=
-b.sentAt &&
-typeof b.sentAt.toMillis==="function"
-?
-b.sentAt.toMillis()
-:
-0;
+const aMs=messageTimeMillis(a.sentAt)||0;
+const bMs=messageTimeMillis(b.sentAt)||0;
 
 return bMs-aMs;
 
@@ -8931,7 +8942,7 @@ return false;
 
 if(
 date &&
-timestampDateKey(log.sentAt)!==date
+messageLogDay(log.sentAt)!==date
 ){
 return false;
 }
@@ -8993,7 +9004,7 @@ tr.innerHTML=`
 <td><input type="checkbox" ${selectedMessageLogIds.has(log.id)?"checked":""} onchange="toggleMessageLog(${JSON.stringify(log.id)},this.checked)"></td><td>${index+1}</td><td>${index+1}</td>
 
 <td class="message-date">
-${escapeHtml(formatTimestamp(log.sentAt))}
+${escapeHtml(formatLoggedMessageDate(log.sentAt))}
 </td>
 
 <td>
@@ -9166,7 +9177,7 @@ rows.map((log,index)=>`
 
 <td>${index+1}</td>
 
-<td>${escapeHtml(formatTimestamp(log.sentAt))}</td>
+<td>${escapeHtml(formatLoggedMessageDate(log.sentAt))}</td>
 
 <td>${escapeHtml(log.teacherName||"-")}</td>
 
