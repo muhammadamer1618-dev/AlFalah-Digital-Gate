@@ -1356,7 +1356,7 @@ function buildPeriodSummary(category){
     `).join("");
 
     return `
-        <details class="period-card" ${category==="period1"?"open":""}>
+        <details class="period-card" open>
             <summary>
                 <span class="period-name">${info.icon} ${info.label}</span>
                 <span class="period-percent">${aggregate.percent===null?"—":aggregate.percent.toFixed(1)+"%"}</span>
