@@ -1770,7 +1770,7 @@ body{
 <div class="card-title">📨 سجل رسائلي لأولياء الأمور</div>
 <div class="card-body">
 <div class="message-tools">
-<select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessageLogs()"><option value="">كل الصفوف</option></select><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessageLogs()"><option value="">كل الشعب</option></select>
+<select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessageLogs()"><option value="">كل الصفوف</option></select><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessageLogs()"><option value="">كل الشعب</option></select><select id="messageLogTestTypeFilter" aria-label="نوع الاختبار" onchange="renderMessageLogs()"><option value="">كل أنواع الاختبارات</option></select>
 <input id="messageLogSearch" class="message-search" placeholder="بحث باسم الطالب أو نص الرسالة" oninput="renderMessageLogs()">
 <button class="action-btn print-btn" onclick="printMessageLog()">🖨️ طباعة سجل الرسائل</button>
 
@@ -4702,7 +4702,7 @@ async function logAndOpenWhatsApp(student,phone,message,type,attendance=null,mar
    studentCode:String(student.code||""),studentName:student.name||"",guardianPhone:phone,
    subjectId:selectedSubjectId||"",subjectName:selectedSubjectName||"",
    grade:selectedGrade||student.grade||"",section:selectedSection||"",
-   testId:selectedTest?.id||"",testName:selectedTest?.name||"",testDate:selectedTest?.date||"",
+   testId:selectedTest?.id||"",testName:selectedTest?.name||"",examCategory:type==="custom"?"":(selectedTest?.examCategory||""),testDate:selectedTest?.date||"",
    attendance,mark:attendance==="absent"?null:(mark===""||mark===null?null:Number(mark)),
    fullMark:selectedTest?Number(selectedTest.fullMark):null,messageType:type,message,
    provider:"teacher-whatsapp-link",providerStatus:"opened-not-confirmed",
@@ -4825,6 +4825,39 @@ renderMessageLogs();
 }catch(error){console.error(error);el("messageLogsBody").innerHTML='<tr><td colspan="9">تعذر تحميل سجل الرسائل.</td></tr>';}
 }
 
+const messageTestTypeLabels={
+ period1:"الفترة الأولى",period2:"الفترة الثانية",diagnostic:"تشخيصي",
+ unit:"اختبار وحدة",short:"اختبار قصير / عادي",final:"اختبار نهائي",
+ other:"اختبار غير مصنف",general:"رسالة عامة"
+};
+function messageTestTypes(log,testsById){
+ if(log.messageType==="custom")return ["general"];
+ const items=Array.isArray(log.selectedTests)&&log.selectedTests.length?log.selectedTests:[log];
+ return [...new Set(items.map(item=>{
+  const test=testsById.get(String(item.testId||""));
+  const known=String(item.examCategory||test?.examCategory||"").trim();
+  if(Object.hasOwn(messageTestTypeLabels,known)&&known!=="other")return known;
+  const name=String(item.testName||test?.name||"").replace(/[أإآ]/g,"ا").replace(/[\u064b-\u065f]/g,"").trim();
+  if(/فتر[ةه]\s*(?:ال)?[اأ]ول[ىي]|فتر[ةه]\s*[1١]/.test(name))return "period1";
+  if(/فتر[ةه]\s*(?:ال)?ثاني[ةه]|فتر[ةه]\s*[2٢]/.test(name))return "period2";
+  if(/تشخيص/.test(name))return "diagnostic";
+  if(/نهائي/.test(name))return "final";
+  if(/وحد[ةه]/.test(name))return "unit";
+  if(/قصير|عادي/.test(name))return "short";
+  return name||item.testId||known?"other":"general";
+ }))];
+}
+function filterMessageLogTestType(rows,catalog){
+ const select=document.getElementById("messageLogTestTypeFilter");
+ const selected=select.value;
+ const testsById=new Map(catalog.map(test=>[String(test.id),test]));
+ const classified=rows.map(row=>({row,types:messageTestTypes(row,testsById)}));
+ const types=new Set(classified.flatMap(item=>item.types));
+ select.replaceChildren(new Option("كل أنواع الاختبارات",""),...Object.entries(messageTestTypeLabels)
+  .filter(([key])=>types.has(key)||key===selected).map(([key,label])=>new Option(label,key)));
+ select.value=selected;
+ return selected?classified.filter(item=>item.types.includes(selected)).map(item=>item.row):rows;
+}
 function filterMessageLogClasses(rows){
  const gradeSelect=document.getElementById("messageLogGradeFilter");
  const sectionSelect=document.getElementById("messageLogSectionFilter");
@@ -4842,7 +4875,7 @@ function filterMessageLogClasses(rows){
 }
 function getFilteredTeacherLogs(){
 const q=String(el("messageLogSearch")?.value||"").trim().toLowerCase();
-return filterMessageLogClasses(messageLogs).filter(log=>{if(!q)return true;return [log.studentName,log.studentCode,log.subjectName,log.testName,log.message,log.guardianPhone].map(v=>String(v||"").toLowerCase()).join(" ").includes(q);});
+return filterMessageLogTestType(filterMessageLogClasses(messageLogs),allTests).filter(log=>{if(!q)return true;return [log.studentName,log.studentCode,log.subjectName,log.testName,log.message,log.guardianPhone].map(v=>String(v||"").toLowerCase()).join(" ").includes(q);});
 }
 
 function renderMessageLogs(){
