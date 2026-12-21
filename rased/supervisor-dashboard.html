@@ -199,7 +199,7 @@
 <div class="box" id="subjectsBox" data-perm="subjectsView"><div class="title">📚 المواد</div><div class="body"><div id="subjectsArea"></div></div></div>
 <div class="box" id="testsBox" data-perm="testsView"><div class="title">📝 الاختبارات</div><div class="body"><div class="filters"><input id="testSearch" placeholder="بحث باسم الاختبار أو المادة" oninput="renderTests()"></div><div class="table"><table><thead><tr><th>#</th><th>الاختبار</th><th>المادة</th><th>الدرجة</th><th>التاريخ</th><th>الفصول</th><th>ولي الأمر</th></tr></thead><tbody id="testsBody"></tbody></table></div></div></div>
 <div class="box" id="schedulesBox" data-perm="examSchedulesView"><div class="title">🗓️ جداول الاختبارات</div><div class="body"><div class="table"><table><thead><tr><th>#</th><th>اسم الجدول</th><th>عدد الأيام</th><th>آخر تحديث</th><th>النشر لولي الأمر</th></tr></thead><tbody id="schedulesBody"></tbody></table></div></div></div>
-<div class="box" id="messagesBox" data-perm="messagesView"><div class="title">📨 سجل رسائل أولياء الأمور</div><div class="body"><div class="filters"><select id="messageTeacherFilter" aria-label="اختيار المعلم" onchange="renderMessages()" style="min-width:220px"><option value="">جميع المعلمين</option></select><button type="button" onclick="printSupervisorMessages()" style="background:#004c3f;color:white;border:0;border-radius:9px;padding:10px 16px;font-weight:bold;cursor:pointer;white-space:nowrap">🖨️ طباعة الرسائل</button></div><div class="table"><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>المعلم</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>النوع/الاختبار</th><th>الجوال</th><th>الرسالة</th></tr></thead><tbody id="messagesBody"></tbody></table></div></div></div>
+<div class="box" id="messagesBox" data-perm="messagesView"><div class="title">📨 سجل رسائل أولياء الأمور</div><div class="body"><div class="filters"><select id="messageTeacherFilter" aria-label="اختيار المعلم" onchange="renderMessages()" style="min-width:220px"><option value="">جميع المعلمين</option></select><select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessages()"><option value="">كل الصفوف</option></select><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessages()"><option value="">كل الشعب</option></select><button type="button" onclick="printSupervisorMessages()" style="background:#004c3f;color:white;border:0;border-radius:9px;padding:10px 16px;font-weight:bold;cursor:pointer;white-space:nowrap">🖨️ طباعة الرسائل</button></div><div class="table"><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>المعلم</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>النوع/الاختبار</th><th>الجوال</th><th>الرسالة</th></tr></thead><tbody id="messagesBody"></tbody></table></div></div></div>
 <div class="foot">نظام راصد - مدارس الفلاح الأهلية | الصلاحيات حسب إعداد الإدارة</div></div>
 <script>
 
@@ -433,16 +433,35 @@ function formatLoggedMessageDate(value){
  const time=messageTimeMillis(value);
  return Number.isFinite(time)?messageDateFormatter.format(time):"—";
 }
-function printSupervisorMessages(){
+function filterMessageLogClasses(rows){
+ const gradeSelect=document.getElementById("messageLogGradeFilter");
+ const sectionSelect=document.getElementById("messageLogSectionFilter");
+ const fill=(select,field,label,scope)=>{
+  const current=select.value;
+  const values=[...new Set(scope.map(row=>String(row[field]??"").trim()).filter(Boolean))]
+   .sort((a,b)=>a.localeCompare(b,"ar",{numeric:true}));
+  select.replaceChildren(new Option(label,""),...values.map(value=>new Option(value,value)));
+  select.value=values.includes(current)?current:"";
+ };
+ fill(gradeSelect,"grade","كل الصفوف",rows);
+ const byGrade=gradeSelect.value?rows.filter(row=>String(row.grade??"").trim()===gradeSelect.value):rows;
+ fill(sectionSelect,"section","كل الشعب",byGrade);
+ return sectionSelect.value?byGrade.filter(row=>String(row.section??"").trim()===sectionSelect.value):byGrade;
+}
+function getFilteredSupervisorMessages(){
  const teacher=document.getElementById("messageTeacherFilter").value;
- const rows=messages.filter(x=>!teacher||String(x.teacherName||"")===teacher).sort((a,b)=>(messageTimeMillis(b.sentAt)||0)-(messageTimeMillis(a.sentAt)||0));
+ const scoped=messages.filter(row=>!teacher||String(row.teacherName||"").trim()===teacher);
+ return filterMessageLogClasses(scoped).slice().sort((a,b)=>(messageTimeMillis(b.sentAt)||0)-(messageTimeMillis(a.sentAt)||0));
+}
+function printSupervisorMessages(){
+ const rows=getFilteredSupervisorMessages();
  if(!rows.length){alert("لا توجد رسائل للطباعة وفق البحث الحالي");return;}
  const win=window.open("","_blank","width=1100,height=750");
  if(!win){alert("اسمح بالنوافذ المنبثقة لطباعة الرسائل");return;}
  const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>سجل رسائل أولياء الأمور</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#172b3f}h2{text-align:center;color:#004c3f;margin-bottom:5px}p{text-align:center;color:#666}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #bbc9c3;padding:7px 5px;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf3ef}thead{display:table-header-group}tr{break-inside:avoid}.msg{white-space:pre-wrap;min-width:190px}@media print{button{display:none}}</style></head><body><h2>مدارس الفلاح الأهلية — سجل رسائل أولياء الأمور</h2><p>عدد الرسائل: '+rows.length+' | تاريخ الطباعة: '+esc(new Date().toLocaleDateString("ar-SA"))+'</p><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>المعلم</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>النوع / الاختبار</th><th>الجوال</th><th>نص الرسالة</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(formatLoggedMessageDate(x.sentAt))+'</td><td>'+esc(x.teacherName||"")+'</td><td>'+esc(x.studentName||"")+'</td><td>'+esc((x.grade||"")+"/"+(x.section||""))+'</td><td>'+esc(x.subjectName||"")+'</td><td>'+esc(x.messageType==="custom"?"رسالة عامة":(x.testName||"نتيجة اختبار"))+'</td><td>'+esc(x.guardianPhone||"")+'</td><td class="msg">'+esc(x.message||"")+'</td></tr>').join("")+'</tbody></table></body></html>';
  win.document.open();win.document.write(html);win.document.close();win.focus();win.addEventListener("load",()=>win.print(),{once:true});
 }
-function renderMessages(){const filter=document.getElementById("messageTeacherFilter");const selected=filter.value;const names=[...new Set(messages.map(x=>String(x.teacherName||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));filter.innerHTML='<option value="">جميع المعلمين</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");filter.value=names.includes(selected)?selected:"";const teacher=filter.value;const rows=messages.filter(x=>!teacher||String(x.teacherName||"").trim()===teacher).sort((a,b)=>(messageTimeMillis(b.sentAt)||0)-(messageTimeMillis(a.sentAt)||0));messagesBody.innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(formatLoggedMessageDate(x.sentAt))}</td><td>${esc(x.teacherName||"")}</td><td>${esc(x.studentName||"")}</td><td>${esc((x.grade||"")+"/"+(x.section||""))}</td><td>${esc(x.subjectName||"")}</td><td>${esc(x.messageType==='custom'?'رسالة عامة':(x.testName||'نتيجة اختبار'))}</td><td>${esc(x.guardianPhone||"")}</td><td style="text-align:right;white-space:pre-wrap;max-width:360px">${esc(x.message||"")}</td></tr>`).join('')||'<tr><td colspan="9">لا توجد رسائل.</td></tr>'}
+function renderMessages(){const filter=document.getElementById("messageTeacherFilter");const selected=filter.value;const names=[...new Set(messages.map(x=>String(x.teacherName||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));filter.innerHTML='<option value="">جميع المعلمين</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");filter.value=names.includes(selected)?selected:"";const rows=getFilteredSupervisorMessages();messagesBody.innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(formatLoggedMessageDate(x.sentAt))}</td><td>${esc(x.teacherName||"")}</td><td>${esc(x.studentName||"")}</td><td>${esc((x.grade||"")+"/"+(x.section||""))}</td><td>${esc(x.subjectName||"")}</td><td>${esc(x.messageType==='custom'?'رسالة عامة':(x.testName||'نتيجة اختبار'))}</td><td>${esc(x.guardianPhone||"")}</td><td style="text-align:right;white-space:pre-wrap;max-width:360px">${esc(x.message||"")}</td></tr>`).join('')||'<tr><td colspan="9">لا توجد رسائل.</td></tr>'}
 async function start(){if(!protect())return;try{if(sessionStorage.getItem("rasedExecutiveReadOnly")==="1"){document.getElementById("executiveReturn").style.display="block";document.querySelector(".logout").style.display="none";document.getElementById("portalRoleTitle").textContent="عرض بوابة المشرف — المدير العام (قراءة فقط)";}if(await verifyAccount()===false)return;await loadAll()}catch(e){console.error(e);alert("تعذر تحميل بوابة المشرف:\\n"+e.message);location.href="index.html"}}start();
 </script>
 <style id="unifiedWorkspaceStyle">
