@@ -2651,7 +2651,7 @@ onclick="clearCurrentTeacherAssignments()">
 <div>
 <label for="messageLogGradeFilter">الصف</label><select id="messageLogGradeFilter" aria-label="اختيار الصف" onchange="renderMessageLogs()"><option value="">كل الصفوف</option></select>
 </div>
-<div><label for="messageLogSectionFilter">الشعبة</label><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessageLogs()"><option value="">كل الشعب</option></select></div>
+<div><label for="messageLogSectionFilter">الشعبة</label><select id="messageLogSectionFilter" aria-label="اختيار الشعبة" onchange="renderMessageLogs()"><option value="">كل الشعب</option></select></div><div><label for="messageLogTestTypeFilter">نوع الاختبار</label><select id="messageLogTestTypeFilter" aria-label="نوع الاختبار" onchange="renderMessageLogs()"><option value="">كل أنواع الاختبارات</option></select></div>
 <div>
 <label>التاريخ</label>
 <input id="messageDateFilter" type="date" onchange="renderMessageLogs()">
@@ -8913,6 +8913,39 @@ let selectedMessageLogIds=new Set();
 function toggleMessageLog(id,checked){if(checked)selectedMessageLogIds.add(id);else selectedMessageLogIds.delete(id)}
 function toggleAllMessageLogs(checked){getFilteredMessageLogs().forEach(log=>checked?selectedMessageLogIds.add(log.id):selectedMessageLogIds.delete(log.id));renderMessageLogs()}
 function printSelectedMessageLogs(){const rows=getFilteredMessageLogs().filter(log=>selectedMessageLogIds.has(log.id));if(!rows.length)return alert("حدد رسالة واحدة على الأقل للطباعة.");const bodyRows=rows.map((log,index)=>"<tr><td>"+(index+1)+"</td><td>"+escapeHtml(log.studentName||"-")+"</td><td>"+escapeHtml((log.grade||"-")+" / "+(log.section||"-"))+"</td><td>"+escapeHtml(log.message||"-")+"</td></tr>").join("");const w=window.open("","_blank");if(!w)return alert("اسمح بالنوافذ المنبثقة للطباعة.");w.document.write("<html dir='rtl'><head><title>الرسائل المحددة</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:7px}th{background:#eaf1f7}</style></head><body><h2>الرسائل المحددة</h2><table><tr><th>#</th><th>الطالب</th><th>الصف / الفصل</th><th>الرسالة</th></tr>"+bodyRows+"</table><script>window.onload=function(){window.print()}<\/script></body></html>");w.document.close()}
+const messageTestTypeLabels={
+ period1:"الفترة الأولى",period2:"الفترة الثانية",diagnostic:"تشخيصي",
+ unit:"اختبار وحدة",short:"اختبار قصير / عادي",final:"اختبار نهائي",
+ other:"اختبار غير مصنف",general:"رسالة عامة"
+};
+function messageTestTypes(log,testsById){
+ if(log.messageType==="custom")return ["general"];
+ const items=Array.isArray(log.selectedTests)&&log.selectedTests.length?log.selectedTests:[log];
+ return [...new Set(items.map(item=>{
+  const test=testsById.get(String(item.testId||""));
+  const known=String(item.examCategory||test?.examCategory||"").trim();
+  if(Object.hasOwn(messageTestTypeLabels,known)&&known!=="other")return known;
+  const name=String(item.testName||test?.name||"").replace(/[أإآ]/g,"ا").replace(/[\u064b-\u065f]/g,"").trim();
+  if(/فتر[ةه]\s*(?:ال)?[اأ]ول[ىي]|فتر[ةه]\s*[1١]/.test(name))return "period1";
+  if(/فتر[ةه]\s*(?:ال)?ثاني[ةه]|فتر[ةه]\s*[2٢]/.test(name))return "period2";
+  if(/تشخيص/.test(name))return "diagnostic";
+  if(/نهائي/.test(name))return "final";
+  if(/وحد[ةه]/.test(name))return "unit";
+  if(/قصير|عادي/.test(name))return "short";
+  return name||item.testId||known?"other":"general";
+ }))];
+}
+function filterMessageLogTestType(rows,catalog){
+ const select=document.getElementById("messageLogTestTypeFilter");
+ const selected=select.value;
+ const testsById=new Map(catalog.map(test=>[String(test.id),test]));
+ const classified=rows.map(row=>({row,types:messageTestTypes(row,testsById)}));
+ const types=new Set(classified.flatMap(item=>item.types));
+ select.replaceChildren(new Option("كل أنواع الاختبارات",""),...Object.entries(messageTestTypeLabels)
+  .filter(([key])=>types.has(key)||key===selected).map(([key,label])=>new Option(label,key)));
+ select.value=selected;
+ return selected?classified.filter(item=>item.types.includes(selected)).map(item=>item.row):rows;
+}
 function filterMessageLogClasses(rows){
  const gradeSelect=document.getElementById("messageLogGradeFilter");
  const sectionSelect=document.getElementById("messageLogSectionFilter");
@@ -8944,7 +8977,7 @@ document.getElementById("messageSubjectFilter").value;
 const date=
 document.getElementById("messageDateFilter").value;
 
-return filterMessageLogClasses(messageLogs).filter(log=>{
+return filterMessageLogTestType(filterMessageLogClasses(messageLogs),tests).filter(log=>{
 
 if(teacher==="__admin__"){
 if(log.senderRole!=="admin"&&log.senderRole!=="superadmin"&&String(log.teacherName||"")!=="الإدارة")return false;
@@ -9076,6 +9109,7 @@ document.getElementById("messageSubjectFilter").value="";
 document.getElementById("messageDateFilter").value="";
 document.getElementById("messageLogGradeFilter").value="";
 document.getElementById("messageLogSectionFilter").value="";
+document.getElementById("messageLogTestTypeFilter").value="";
 
 renderMessageLogs();
 
