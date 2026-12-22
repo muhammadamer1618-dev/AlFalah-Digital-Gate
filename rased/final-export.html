@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>راصد | التصدير النهائي</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="rased-readonly-guard.js?v=20261120-3"></script>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:#183b39;font-family:Tahoma,Arial,sans-serif}button,select{font:inherit}button,a{cursor:pointer}header{background:#075347;color:#fff;padding:18px 4vw;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header .brand{display:flex;align-items:center;gap:14px}header img{width:57px;height:57px;object-fit:contain;background:#fff;border-radius:10px}header h1{font-size:23px;margin:0 0 5px}header p{margin:0;font-size:13px;color:#e6f0e9}header a{color:white;text-decoration:none;border:1px solid #a7d3c4;padding:10px 14px;border-radius:9px}
+main{max-width:1240px;padding:24px;margin:auto}.panel{background:white;padding:22px;border:1px solid #d1e0dc;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #163b3910}.panel h2{margin:0 0 16px;font-size:19px}.filters{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:210px}.field label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}select{width:100%;padding:12px;border-radius:8px;background:white;color:#183b39;border:1px solid #b7cfca}button{padding:12px 18px;border:1px solid #075347;border-radius:8px;background:#075347;color:white;font-weight:bold}button.secondary{background:white;color:#075347}button:disabled,select:disabled{opacity:.5;cursor:not-allowed}.status{margin:13px 0 0;line-height:1.7;font-size:14px}.hint{color:#516b66;font-size:13px;line-height:1.8;margin:10px 0 0}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar .field{max-width:430px}.preview{overflow:auto;max-width:100%}.sheet{background:#fff;color:#172f31;border:1px solid #b5cbc6;padding:22px;margin:0 auto 16px;width:1030px;max-width:100%;min-height:590px;display:flex;flex-direction:column;gap:12px;box-shadow:0 3px 15px #1a433518}
+.cert-head{display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:12px;align-items:center;text-align:center;padding-bottom:10px;border-bottom:2px solid #9c813f}.cert-logo{width:76px;height:76px;object-fit:contain;justify-self:start}.cert-head h2{font-size:21px;margin:2px 0 7px;color:#075347}.cert-head p{font-size:13px;margin:3px 0;line-height:1.5}.cert-head .school-info{color:#234e43;font-size:12px}.cert-head .kind{font-size:13px;color:#605537;justify-self:end}.meta{display:grid;grid-template-columns:2fr 1.25fr 1fr;gap:8px}.meta div{border:1px solid #bdcfca;border-radius:6px;padding:8px 11px;font-size:14px}.meta small{font-size:11px;color:#526862;display:block;margin-bottom:4px}.meta b{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b8cbc6;padding:7px 5px;font-size:13px;line-height:1.3;text-align:center;overflow-wrap:anywhere}th{background:#e1eee9;font-weight:bold;color:#17483a}td:first-child,th:first-child{text-align:right;padding-right:8px;width:25%}td:last-child,th:last-child{width:20%}td:nth-last-child(2),th:nth-last-child(2){width:15%}.score{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;display:inline-block}.partial{font-size:10px;display:block;color:#855a23}.issue{color:#8a461c}.total{display:grid;grid-template-columns:1.3fr 1fr 1.6fr;gap:8px;text-align:center}.total div{border:1px solid #9ebcb1;border-radius:6px;padding:8px;font-size:14px}.total small{display:block;font-size:12px;margin-bottom:4px;color:#526862}.total b{font-size:16px}.cert-note{font-size:11px;color:#526862;margin:0;line-height:1.5}.signs{display:grid;grid-template-columns:1fr 1fr;gap:35px;text-align:center;margin-top:auto;padding-top:8px}.signs span{display:block;font-size:12px;color:#526862;margin-bottom:4px}.signs b{font-size:13px}.cert-foot{border-top:1px solid #b8cbc6;padding-top:6px;text-align:center;font-size:10px;color:#526862;display:flex;justify-content:space-between}.print-only{display:none}
+@media(max-width:760px){main{padding:12px}.panel{padding:15px}.sheet{width:1030px;max-width:none}.toolbar button{flex:1}}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+html,body{margin:0!important;padding:0!important;background:white!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>header,.no-print,#preview,.preview,.alfalah-designer-credit,#alfalah-designer-credit{display:none!important}main{max-width:none;margin:0;padding:0}.print-only{display:block}.sheet{width:100%;max-width:none;min-height:0;height:auto;box-shadow:none;border:1px solid #9eb7ae;padding:4mm;margin:0;gap:2mm;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}.sheet:last-child{break-after:auto;page-break-after:auto}.cert-head{padding-bottom:1.8mm;gap:2mm}.cert-logo{width:18mm;height:18mm}.cert-head h2{font-size:17pt;margin:0 0 1mm}.cert-head p{font-size:10pt;margin:.4mm 0}.cert-head .school-info,.cert-head .kind{font-size:9pt}.meta{gap:1.5mm}.meta div{padding:1.5mm 2mm;font-size:11pt}.meta small{font-size:8.5pt;margin-bottom:.5mm}th,td{font-size:10pt;padding:1.5mm 1mm;line-height:1.2}th{background:#e5eeea!important}.partial{font-size:8pt}.total{gap:2mm}.total div{padding:1.5mm;font-size:11pt}.total small{font-size:9pt;margin-bottom:.5mm}.total b{font-size:13pt}.cert-note{font-size:8.5pt}.signs{padding-top:1.5mm;gap:15mm}.signs span{font-size:9pt;margin:0 0 .5mm}.signs b{font-size:10pt}.cert-foot{font-size:8pt;padding-top:1mm}body.print-one #printSheets .sheet:not(.selected-sheet){display:none!important}body.print-one #printSheets .sheet.selected-sheet.last-student-page{break-after:auto;page-break-after:auto}
+}
+</style></head>
+<body>
+<header><div class="brand"><img src="logo.jpeg" alt="شعار المدرسة"><div><h1>التصدير النهائي</h1><p>راصد | مدارس الفلاح الأهلية</p></div></div><a id="back" href="analysis.html">العودة إلى التحليل</a></header>
+<main>
+<section class="panel no-print"><h2>إصدار شهادات الصف</h2><div class="filters"><div class="field"><label for="grade">الصف الدراسي (جميع الشعب)</label><select id="grade" disabled><option value="">جاري التحميل…</option></select></div><div class="field"><label for="scope">نطاق الدرجات</label><select id="scope"><option value="official">الفترتان والاختبار النهائي</option><option value="final">الاختبارات النهائية فقط</option><option value="period1">الفترة الأولى فقط</option><option value="period2">الفترة الثانية فقط</option><option value="all">جميع الاختبارات المسجلة</option></select></div><button id="show" disabled>عرض الشهادات</button></div><p class="hint">لا حاجة لاختيار شعبة. تُجمع جميع الشعب، وتظهر الدرجات المعتمدة في راصد لكل مادة، بما فيها المواد التي لم يُرصد لها اختبار.</p><p id="status" class="status" role="status" aria-live="polite">جاري التحقق من الحساب…</p></section>
+<section id="resultPanel" class="panel no-print" hidden><div class="toolbar"><div class="field"><label for="previewStudent">معاينة شهادة الطالب</label><select id="previewStudent"></select></div><button id="printAll">طباعة / PDF لجميع الطلاب</button><button id="printOne" class="secondary">طباعة / PDF للطالب</button><button id="excel" class="secondary">تصدير Excel</button></div><p class="hint">الطباعة أفقية A4، شهادة مستقلة لكل طالب. اختر «حفظ بتنسيق PDF» في نافذة الطباعة للتصدير.</p></section>
+<div id="preview" class="preview no-print"></div><div id="printSheets" class="print-only"></div>
+</main>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd",storageBucket:"results2026-7c0dd.firebasestorage.app",messagingSenderId:"241421115694",appId:"1:241421115694:web:96f55fd9fd1d5b18b31abf"};
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
+const el=id=>document.getElementById(id), txt=v=>String(v??"").trim(), norm=v=>txt(v).toLowerCase(), esc=v=>txt(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CAT={period1:"الفترة الأولى",period2:"الفترة الثانية",final:"النهائي",other:"اختبارات أخرى"}, colKeys=["period1","period2","final","other"];
+const sort=(a,b)=>txt(a).localeCompare(txt(b),"ar",{numeric:true}), key=(...parts)=>JSON.stringify(parts.map(txt));
+const fmt=n=>Number.isFinite(n)?Number(n.toFixed(2)).toString():"—";
+const authGet=k=>(sessionStorage.getItem("rasedTabAuthReady")==="1"?sessionStorage.getItem(k):sessionStorage.getItem(k)||localStorage.getItem(k))||"";
+const role=norm(authGet("currentUserRole")),actor=norm(authGet("currentUserEmail")||authGet("currentUser"));
+let students=[],tests=[],subjects=[],teachers=[],allowedTeachers=null,models=[],activeCols=[],activeScope="",generation=0,ready=false;
+function status(s){el("status").textContent=s}
+function readDocs(snap){return snap.docs.map(d=>({...d.data(),id:d.id}))}
+function teacherId(t){return norm(t.id||t.email||t.username)}
+function teacherAllowed(t){return !allowedTeachers||allowedTeachers.has(teacherId(t))||allowedTeachers.has(norm(t.email))}
+function testOwner(t){return norm(t.teacherEmail||t.teacherUsername||t.createdByEmail)}
+function testApplies(t,s){return Array.isArray(t.classes)&&t.classes.some(c=>txt(c.grade)===txt(s.grade)&&txt(c.section)===txt(s.section))}
+function assignmentApplies(a,s){return txt(a.grade)===txt(s.grade)&&txt(a.section)===txt(s.section)&&txt(a.subjectId)}
+function category(t){return ["period1","period2","final"].includes(t.examCategory)?t.examCategory:"other"}
+function selectedTest(t,scope){return scope==="all"||(scope==="official"?category(t)!=="other":category(t)===scope)}
+async function protect(){
+ if(!actor||!["admin","superadmin","manager","supervisor"].includes(role))throw Error("هذه الصفحة للإدارة والإشراف المصرح لهما فقط.");
+ if(role!=="supervisor")return;
+ const d=await db.collection("users").doc(actor).get(),u=d.data()||{};
+ if(!d.exists||norm(u.role)!=="supervisor"||u.active===false||u.permissions?.analysisView===false||u.permissions?.studentReportView===false||u.permissions?.gradesView===false)throw Error("حسابك لا يملك صلاحية تصدير شهادات الطلاب.");
+ const type=norm(u.supervisorType||"general_supervisor");
+ if(type==="supervisor")allowedTeachers=new Set((u.assignedTeacherEmails||[]).map(norm));
+ else if(!["general_supervisor","manager","deputy"].includes(type))throw Error("هذه الصفحة غير متاحة لنوع الحساب الحالي.");
+}
+function subjectIdsFor(s){return new Set([...teachers.flatMap(t=>(t.assignments||[]).filter(a=>assignmentApplies(a,s)).map(a=>txt(a.subjectId))),...tests.filter(t=>testApplies(t,s)&&txt(t.subjectId)).map(t=>txt(t.subjectId))])}
+function gradePermitted(g){
+ if(!allowedTeachers)return true;
+ const sections=[...new Set(students.filter(s=>txt(s.grade)===g).map(s=>txt(s.section)))];
+ return sections.length>0&&sections.every(section=>{
+  const s={grade:g,section},ids=subjectIdsFor(s);
+  const covered=new Set(teachers.filter(teacherAllowed).flatMap(t=>(t.assignments||[]).filter(a=>assignmentApplies(a,s)).map(a=>txt(a.subjectId))));
+  return section&&ids.size>0&&[...ids].every(id=>covered.has(id))&&tests.filter(t=>testApplies(t,s)).every(t=>!testOwner(t)||allowedTeachers.has(testOwner(t)));
+ });
+}
+async function init(){
+ try{
+  await protect();
+  status("جاري تحميل الصفوف والمواد والإسنادات…");
+  const [ss,ts,su,tr]=await Promise.all([db.collection("students").get(),db.collection("tests").get(),db.collection("subjects").get(),db.collection("teachers").get()]);
+  students=readDocs(ss).map(s=>({...s,code:txt(s.code||s.id)}));
+  tests=readDocs(ts).filter(t=>txt(t.subjectId));subjects=readDocs(su);teachers=readDocs(tr);
+  const grades=[...new Set(students.map(s=>txt(s.grade)).filter(Boolean))].sort(sort).filter(gradePermitted);
+  el("grade").replaceChildren(new Option("اختر الصف",""),...grades.map(g=>new Option(g,g)));
+  if(!grades.length)throw Error(allowedTeachers?"لا يوجد صف كامل ضمن نطاق جميع المواد والشعب المسندة إليك. يلزم حساب مصرح لكامل الصف.":"لا توجد صفوف مسجلة.");
+  el("grade").disabled=false;ready=true;status("اختر الصف لعرض شهادات جميع طلابه.");
+ }catch(e){status("تعذر فتح التصدير النهائي: "+e.message);el("grade").disabled=true}
+}
+function invalidate(){generation++;models=[];el("resultPanel").hidden=true;el("preview").replaceChildren();el("printSheets").replaceChildren();el("show").disabled=!ready||!el("grade").value;}
+function millis(v){if(!v)return 0;try{return typeof v.toMillis==="function"?v.toMillis():typeof v.seconds==="number"?v.seconds*1000:Date.parse(v)||0}catch{return 0}}
+function recordTime(r){return Math.max(millis(r?.updatedAt),millis(r?.adminOverrideAt),millis(r?.createdAt),millis(r?.lastImprovementAt))}
+function betterRecord(old,row,canonical){if(!old)return true;const a=recordTime(row),b=recordTime(old);if(a!==b)return a>b;return row.id===canonical&&old.id!==canonical}
+function sameRecord(r,t,s){return (!txt(r.testId)||txt(r.testId)===t.id)&&(!txt(r.studentCode)||txt(r.studentCode)===s.code)&&(!txt(r.grade)||txt(r.grade)===txt(s.grade))&&(!txt(r.section)||txt(r.section)===txt(s.section))&&(!txt(r.subjectId)||txt(r.subjectId)===txt(t.subjectId))}
+async function pool(items,n,fn){let next=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(next<items.length){const i=next++;await fn(items[i],i)}}))}
+async function readMarks(test,roster,map){
+ const relevant=roster.filter(s=>testApplies(test,s)),byCode=new Map(relevant.map(s=>[s.code,s])),found=new Map(),canonicalSeen=new Set();
+ const snap=await db.collection("grades").where("testId","==",test.id).get();
+ snap.docs.forEach(d=>{const r={...d.data(),id:d.id},code=txt(r.studentCode),s=byCode.get(code);if(!s||!sameRecord(r,test,s))return;const canonical=test.id+"_"+code;if(d.id===canonical)canonicalSeen.add(code);if(betterRecord(found.get(code),r,canonical))found.set(code,r)});
+ await pool(relevant.filter(s=>!canonicalSeen.has(s.code)),8,async s=>{
+  const canonical=test.id+"_"+s.code,d=await db.collection("grades").doc(canonical).get();
+  if(!d.exists)return;
+  const r={...d.data(),id:d.id};if(sameRecord(r,test,s)&&betterRecord(found.get(s.code),r,canonical))found.set(s.code,r);
+ });
+ found.forEach((r,code)=>map.set(key(test.id,code),r));
+}
+function resultOf(t,r){
+ const full=Number(t.fullMark??r?.fullMark);const validFull=Number.isFinite(full)&&full>0;
+ if(!validFull)return {mark:null,full:0,state:"invalid"};
+ if(!r)return {mark:null,full,state:"missing"};
+ if(norm(r.attendance)==="absent")return {mark:null,full,state:"absent"};
+ const raw=r.mark,mark=Number(raw);
+ return raw!==null&&raw!==undefined&&txt(raw)!==""&&Number.isFinite(mark)&&mark>=0&&mark<=full?{mark,full,state:"recorded"}:{mark:null,full,state:"missing"};
+}
+function sum(items){const y={earned:0,max:0,count:items.length,recorded:0,absent:0,missing:0};for(const i of items){y.max+=i.full;if(i.state==="recorded"){y.earned+=i.mark;y.recorded++}else if(i.state==="absent")y.absent++;else y.missing++}return y}
+function complete(a){return a.count>0&&a.recorded===a.count&&a.max>0}
+function buildStudent(s,scope,marks){
+ const list=tests.filter(t=>testApplies(t,s)&&selectedTest(t,scope)),ids=subjectIdsFor(s);
+ const rows=[...ids].map(id=>{
+  const items=list.filter(t=>txt(t.subjectId)===id).map(t=>({cat:category(t),...resultOf(t,marks.get(key(t.id,s.code)))}));
+  const name=subjects.find(x=>txt(x.id)===id)?.name||tests.find(t=>txt(t.subjectId)===id)?.subjectName||teachers.flatMap(t=>t.assignments||[]).find(a=>txt(a.subjectId)===id)?.subjectName||id;
+  return {id,name,items,groups:Object.fromEntries(colKeys.map(c=>[c,sum(items.filter(i=>i.cat===c))])),total:sum(items)};
+ }).sort((a,b)=>sort(a.name,b.name));
+ const total=sum(rows.flatMap(r=>r.items)),noTests=rows.filter(r=>!r.items.length).length;
+ return {student:s,rows,total,noTests,complete:rows.length>0&&!noTests&&complete(total)};
+}
+function scoreCell(a){
+ if(!a.count)return "—";
+ if(!a.recorded)return a.absent===a.count?"غائب":"لم يُرصد";
+ return '<span class="score">'+fmt(a.earned)+' / '+fmt(a.max)+'</span>'+(!complete(a)?'<span class="partial">جزئي</span>':'');
+}
+function rowStatus(a){if(!a.count)return "لا يوجد اختبار";if(complete(a))return "مكتمل";return [a.missing?a.missing+" غير مرصود":"",a.absent?a.absent+" غياب":""].filter(Boolean).join("، ")||"غير مكتمل"}
+function scopeLabel(){return el("scope").selectedOptions[0]?.textContent||""}
+function certificatePages(model,index){
+ const {student:s,rows,total}=model,sets=[];for(let i=0;i<rows.length;i+=13)sets.push(rows.slice(i,i+13));if(!sets.length)sets.push([]);
+ return sets.map((part,i)=>{
+  const last=i===sets.length-1,label=sets.length>1?" • صفحة "+(i+1)+" / "+sets.length:"";
+  const table='<table><thead><tr><th>المادة</th>'+activeCols.map(c=>'<th>'+CAT[c]+'</th>').join("")+'<th>المجموع</th><th>حالة الرصد</th></tr></thead><tbody>'+part.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td>'+activeCols.map(c=>'<td>'+scoreCell(r.groups[c])+'</td>').join("")+'<td>'+scoreCell(r.total)+'</td><td class="'+(complete(r.total)?"":"issue")+'">'+esc(rowStatus(r.total))+'</td></tr>').join("")+(part.length?"":'<tr><td colspan="'+(activeCols.length+3)+'">لا توجد مواد مرتبطة بهذا الطالب.</td></tr>')+'</tbody></table>';
+  const totalHtml=last?'<div class="total"><div><small>مجموع الدرجات</small><b>'+ (model.complete?scoreCell(total):'غير مكتمل') +'</b></div><div><small>النسبة العامة</small><b>'+(model.complete?fmt(total.earned/total.max*100)+"%":"—")+'</b></div><div><small>حالة الشهادة</small><b class="'+(model.complete?"":"issue")+'">'+(model.complete?"مكتملة الرصد":"تحتاج استكمال الرصد")+'</b></div></div>':'';
+  return '<article class="sheet '+(last?"last-student-page":"")+'" data-student-index="'+index+'"><div class="cert-head"><img class="cert-logo" src="logo.jpeg" alt="شعار مدارس الفلاح"><div><p class="school-info">المملكة العربية السعودية | وزارة التعليم<br>مدارس الفلاح الأهلية</p><h2>شهادة درجات الطالب</h2><p>'+esc(activeScope)+esc(label)+'</p></div><div class="kind">نظام راصد<br>كشف درجات مدرسي</div></div><div class="meta"><div><small>اسم الطالب</small><b>'+esc(s.name||"—")+'</b></div><div><small>الصف / الشعبة</small><b>'+esc(s.grade+" / "+(s.section||"—"))+'</b></div><div><small>رقم الطالب / الهوية</small><b>'+esc(s.code)+'</b></div></div>'+table+totalHtml+'<p class="cert-note">الدرجات حسب الاختبارات المسجلة في النطاق المختار. الغياب والدرجات غير المرصودة لا تُحسب صفرًا. لا تُحتسب نسبة عامة قبل اكتمال الرصد.</p><div class="signs"><div><span>المشرف العام</span><b>أحمد سمير عباس</b></div><div><span>مدير المدرسة</span><b>عبد العزيز بن إبراهيم القحطاني</b></div></div><div class="cert-foot"><span>مدارس الفلاح الأهلية — راصد</span><span>تصميم محمد عامر أحمد</span></div></article>';
+ }).join("");
+}
+function showPreview(){
+ const index=Number(el("previewStudent").value);
+ el("preview").innerHTML=models[index]?certificatePages(models[index],index):"";
+ el("printSheets").querySelectorAll(".sheet").forEach(s=>s.classList.toggle("selected-sheet",Number(s.dataset.studentIndex)===index));
+}
+async function show(){
+ invalidate();const token=generation,g=el("grade").value,scope=el("scope").value;
+ if(!ready||!g||!gradePermitted(g))return;
+ el("show").disabled=true;status("جاري تجميع الدرجات لجميع شعب الصف…");
+ try{
+  const roster=students.filter(s=>txt(s.grade)===g).sort((a,b)=>sort(a.section,b.section)||sort(a.name,b.name)||sort(a.code,b.code));
+  if(new Set(roster.map(s=>s.code)).size!==roster.length)throw Error("توجد أرقام طلاب مكررة في الصف؛ راجع بيانات الطلاب قبل التصدير.");
+  if(!roster.length)throw Error("لا يوجد طلاب في الصف.");
+  const relevant=tests.filter(t=>selectedTest(t,scope)&&roster.some(s=>testApplies(t,s))),marks=new Map();
+  if(!relevant.length)throw Error("لا توجد اختبارات في النطاق المختار. اختر نطاقًا آخر أو راجع تسجيل الاختبارات.");
+  await pool(relevant,4,t=>readMarks(t,roster,marks));if(token!==generation)return;
+  activeCols=scope==="official"?colKeys.slice(0,3):scope==="all"?colKeys:[scope];activeScope=scopeLabel();
+  models=roster.map(s=>buildStudent(s,scope,marks));
+  el("printSheets").innerHTML=models.map(certificatePages).join("");
+  el("previewStudent").replaceChildren(...models.map((m,i)=>new Option(m.student.name+" — "+(m.student.section||"بدون شعبة"),String(i))));
+  el("resultPanel").hidden=false;showPreview();
+  status("تم تجهيز "+models.length+" شهادة في "+new Set(roster.map(s=>s.section)).size+" شعبة، منها "+models.filter(m=>m.complete).length+" مكتملة الرصد.");
+ }catch(e){if(token===generation)status("تعذر تجهيز الشهادات: "+e.message)}
+ finally{if(token===generation)el("show").disabled=false}
+}
+function print(one){if(!models.length)return;document.body.classList.toggle("print-one",one);window.print()}
+window.addEventListener("afterprint",()=>document.body.classList.remove("print-one"));
+function plain(a){return !a.count?"—":!a.recorded?(a.absent===a.count?"غائب":"لم يُرصد"):fmt(a.earned)+" / "+fmt(a.max)+(complete(a)?"":" (جزئي)")}
+function exportExcel(){
+ if(!models.length)return;
+ const rows=[["الصف","الشعبة","رقم الطالب","اسم الطالب","المادة",...activeCols.map(c=>CAT[c]),"مجموع المادة","حالة الرصد","المجموع العام","النسبة العامة"]];
+ for(const m of models){for(const r of m.rows){rows.push([m.student.grade,m.student.section,m.student.code,m.student.name,r.name,...activeCols.map(c=>plain(r.groups[c])),plain(r.total),rowStatus(r.total),m.complete?plain(m.total):"غير مكتمل",m.complete?fmt(m.total.earned/m.total.max*100)+"%":"—"])}}
+ if(typeof XLSX==="undefined"){const quote=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"',csv="\uFEFF"+rows.map(r=>r.map(quote).join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="شهادات-"+el("grade").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((_,i)=>({wch:i===3?36:i===4?26:20}));wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"درجات الصف");XLSX.writeFile(wb,"شهادات-"+el("grade").value+".xlsx");
+}
+el("grade").addEventListener("change",invalidate);el("scope").addEventListener("change",invalidate);el("show").addEventListener("click",show);el("previewStudent").addEventListener("change",showPreview);el("printAll").addEventListener("click",()=>print(false));el("printOne").addEventListener("click",()=>print(true));el("excel").addEventListener("click",exportExcel);init();
+</script>
+<!-- alfalah-designer-credit:start -->
+<style id="alfalah-designer-credit-style">#alfalah-designer-credit{position:fixed;bottom:8px;left:12px;font:600 11px Tahoma,Arial,sans-serif;color:#195b57;background:#fff;padding:5px 9px;border-radius:6px;box-shadow:0 1px 5px #0002;pointer-events:none}@media print{#alfalah-designer-credit{display:none!important}}</style>
+<div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
+<!-- alfalah-designer-credit:end -->
+</body></html>
