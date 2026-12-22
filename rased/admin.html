@@ -1115,7 +1115,7 @@ body{color:#142b51}
 
 <link rel="stylesheet" href="rased-theme.css">
 <link rel="stylesheet" href="rased-workspace.css?v=20261127-1">
-<script defer src="rased-workspace.js?v=20261127-1"></script>
+<script defer src="rased-workspace.js?v=20261222-analysis2"></script>
 <script src="rased-logout.js?v=20261127-1"></script>
 </head>
 
@@ -1402,6 +1402,7 @@ id="statClasses">
     <button class="admin-dashboard-tool" onclick="openSupportStudents()"><span>👥</span><strong>متابعة الطلاب الضعاف</strong><small>متابعة حالات الدعم الأكاديمي</small></button>
     <button class="admin-dashboard-tool" onclick="location.href='students-without-marks.html'"><span>📋</span><strong>طلاب بدون درجات</strong><small>متابعة الرصد</small></button>
 <button class="admin-dashboard-tool" onclick="openAnalysis()"><span>📊</span><strong>تحليل النتائج</strong><small>تحليل نتائج الطلاب والفصول</small></button>
+    <button class="admin-dashboard-tool" onclick="location.href='final-export.html'"><span>📄</span><strong>التصدير النهائي</strong><small>شهادات جميع طلاب الصف وطباعتها وتصديرها</small></button>
     <button class="admin-dashboard-tool" onclick="location.href='student-report.html'"><span>📄</span><strong>تقرير الطالب الشامل</strong><small>عرض التقرير الكامل للطالب</small></button>
     <button class="admin-dashboard-tool" onclick="location.href='top10.html'"><span>🏆</span><strong>أوائل الطلاب</strong><small>عرض وترتيب الطلاب المتفوقين</small></button>
     <button class="admin-dashboard-tool" onclick="openComparison()"><span>📈</span><strong>مقارنة النتائج</strong><small>مقارنة الأداء والنتائج</small></button>
@@ -11594,7 +11595,7 @@ window.addEventListener("load",loadStudentPortalControls);
 <div id="supervisorPortalToggles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
 <button type="button" class="btn-primary" onclick="saveRolePortal('supervisor')">💾 حفظ إعدادات بوابة المشرف</button>
 <span id="supervisorPortalStatus" role="status"></span></section><script>
-const rolePortalNames={"teacher":["إصدار كشف درجات فارغ","تحسين الدرجات","","حصر مستحقي إعادة الاختبار","رصد الدرجات","متابعة الطالب","الخطة الأسبوعية","زياراتي الفنية","عرض مستوى الطالب","سجل رسائل أولياء الأمور","تحليل نتائج الفصل","الاختبارات الإلكترونية","الأنشطة التفاعلية","مركز الملفات والتوثيق","الدورات والاجتماعات","","رفع أوراق العمل","أنشطة اللغة الإنجليزية","الأنشطة والتقارير","رفع ملف وتوليد رابط","تغيير كلمة المرور","سجل المتابعة"],"supervisor":["متابعة الخطة الأسبوعية","الزيارات الفنية","تقارير الأنشطة","متابعة بنوك الأسئلة","إدارة أنشطة اللغة الإنجليزية","تحليل النتائج","مقارنة النتائج","إصدار كشف فارغ مرن","تحسين الدرجات","","حصر مستحقي إعادة الاختبار","طباعة كشف الدرجات","متابعة الطلاب","حالة الرصد","الطلاب المحتاجون للدعم","متابعة الاختبارات الإلكترونية","إنشاء وإدارة الاختبارات","أوائل الطلاب","تقرير الطالب الشامل","الأرشيف","التوجيه الطلابي","الملفات والتوثيق","الدورات والاجتماعات","","الطلاب","المعلمون","المواد","الاختبارات","جداول الاختبارات","سجل الرسائل","تغيير كلمة المرور"]};
+const rolePortalNames={"teacher":["إصدار كشف درجات فارغ","تحسين الدرجات","طلاب بدون درجات","حصر مستحقي إعادة الاختبار","رصد الدرجات","متابعة الطالب","الخطة الأسبوعية","زياراتي الفنية","عرض مستوى الطالب","سجل رسائل أولياء الأمور","تحليل نتائج الفصل","الاختبارات الإلكترونية","الأنشطة التفاعلية","مركز الملفات والتوثيق","الدورات والاجتماعات","","رفع أوراق العمل","أنشطة اللغة الإنجليزية","الأنشطة والتقارير","رفع ملف وتوليد رابط","تغيير كلمة المرور","سجل المتابعة"],"supervisor":["متابعة الخطة الأسبوعية","الزيارات الفنية","تقارير الأنشطة","متابعة بنوك الأسئلة","إدارة أنشطة اللغة الإنجليزية","تحليل النتائج","مقارنة النتائج","إصدار كشف فارغ مرن","تحسين الدرجات","طلاب بدون درجات","حصر مستحقي إعادة الاختبار","طباعة كشف الدرجات","متابعة الطلاب","حالة الرصد","الطلاب المحتاجون للدعم","متابعة الاختبارات الإلكترونية","إنشاء وإدارة الاختبارات","أوائل الطلاب","تقرير الطالب الشامل","الأرشيف","التوجيه الطلابي","الملفات والتوثيق","الدورات والاجتماعات","","الطلاب","المعلمون","المواد","الاختبارات","جداول الاختبارات","سجل الرسائل","تغيير كلمة المرور","التصدير النهائي"]};
 function renderRolePortal(role,flags={}){
  const box=document.getElementById(role+"PortalToggles");
  box.innerHTML=rolePortalNames[role].map((name,i)=>name?'<label style="display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #d7e5dc;border-radius:12px;background:#f7faf8"><input type="checkbox" data-role="'+role+'" data-card="card'+i+'" '+((role==="teacher"&&i===21?flags.card21===true:flags["card"+i]!==false)?"checked":"")+' style="width:20px;height:20px"><span>'+name+'</span></label>':"").join("");
