@@ -86,6 +86,28 @@ body #analysisArea .report .print-signatures{display:grid!important;grid-templat
 body #analysisArea .report{break-inside:avoid!important;zoom:var(--rased-print-scale,1)}
 }
 </style>
+<style id="analysis-monochrome-print">
+@media print{
+@page{size:A4 portrait;margin:5mm}
+body #analysisArea .report .report-logo{width:14mm!important;height:14mm!important;object-fit:contain;filter:grayscale(1)}
+body #analysisArea .report .report-header{padding:1mm!important;margin-bottom:1mm!important}
+body #analysisArea .report .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1mm!important}
+body #analysisArea .report .kpis .kpi{min-height:5.5mm!important;padding:.6mm 1.5mm!important;background:white!important;color:#111!important}
+body #analysisArea .report .kpi-label{font-size:8pt!important;color:#111!important}
+body #analysisArea .report .kpi-value{font-size:11pt!important;color:#111!important}
+body #analysisArea .report .students-box table td,body #analysisArea .report .students-box table th{font-size:8.5pt!important;height:4.8mm!important;padding:.35mm .8mm!important;line-height:1.1!important;background:white!important;color:#111!important;border-color:#aaa!important}
+body #analysisArea .report .students-box table td.student-name{font-size:9pt!important;color:#111!important}
+body #analysisArea .report .students-title,body #analysisArea .report .meta-label,body #analysisArea .report .teacher-meta-label,body #analysisArea .report .level,body #analysisArea .report .legend{background:white!important;color:#111!important;border:1px solid #aaa!important}
+body #analysisArea .report .bar{background:#ddd!important;border:1px solid #777!important}
+body #analysisArea .report .chart-area{height:21mm!important}
+body #analysisArea .report .axis,body #analysisArea .report .plot{height:16mm!important}
+body #analysisArea .report .bar-label{top:16.5mm!important}
+body #analysisArea .report .level-box,body #analysisArea .report .chart-box{margin-bottom:1mm!important}
+body #analysisArea .report .print-signatures{font-size:9pt!important}
+body #analysisArea .report .report-footer{font-size:7pt!important}
+body #analysisArea .report .dot{background:#ddd!important;border:1px solid #777!important}
+}
+</style>
 </head>
 <body>
 <header class="screen-header"><img src="logo.jpeg" class="screen-logo" alt="شعار المدرسة"><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد - تحليل نتائج الاختبار</p><div class="screen-actions"><button class="back-btn" onclick="goBack()">↩ رجوع</button><button class="print-btn" onclick="printAnalysis()">🖨️ طباعة / PDF</button></div></header>
