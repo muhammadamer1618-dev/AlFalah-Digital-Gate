@@ -15,13 +15,13 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px so
 @media(max-width:760px){main{padding:12px}.panel{padding:15px}.sheet{width:1030px;max-width:none}.toolbar button{flex:1}}
 @page{size:A4 landscape;margin:8mm}
 @media print{
-html,body{margin:0!important;padding:0!important;background:white!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>header,.no-print,#preview,.preview,.alfalah-designer-credit,#alfalah-designer-credit{display:none!important}main{max-width:none;margin:0;padding:0}.print-only{display:block}.sheet{width:100%;max-width:none;min-height:0;height:auto;box-shadow:none;border:1px solid #9eb7ae;padding:4mm;margin:0;gap:2mm;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}.sheet:last-child{break-after:auto;page-break-after:auto}.cert-head{padding-bottom:1.8mm;gap:2mm}.cert-logo{width:18mm;height:18mm}.cert-head h2{font-size:17pt;margin:0 0 1mm}.cert-head p{font-size:10pt;margin:.4mm 0}.cert-head .school-info,.cert-head .kind{font-size:9pt}.meta{gap:1.5mm}.meta div{padding:1.5mm 2mm;font-size:11pt}.meta small{font-size:8.5pt;margin-bottom:.5mm}th,td{font-size:10pt;padding:1.5mm 1mm;line-height:1.2}th{background:#e5eeea!important}.partial{font-size:8pt}.total{gap:2mm}.total div{padding:1.5mm;font-size:11pt}.total small{font-size:9pt;margin-bottom:.5mm}.total b{font-size:13pt}.cert-note{font-size:8.5pt}.signs{padding-top:1.5mm;gap:15mm}.signs span{font-size:9pt;margin:0 0 .5mm}.signs b{font-size:10pt}.cert-foot{font-size:8pt;padding-top:1mm}body.print-one #printSheets .sheet:not(.selected-sheet){display:none!important}body.print-one #printSheets .sheet.selected-sheet.last-student-page{break-after:auto;page-break-after:auto}
+html,body{margin:0!important;padding:0!important;background:white!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>header,.no-print,#preview,.preview,.alfalah-designer-credit,html body #alfalah-designer-credit{display:none!important}main{max-width:none;margin:0;padding:0}.print-only{display:block}.sheet{width:100%;max-width:none;min-height:0;height:auto;box-shadow:none;border:1px solid #9eb7ae;padding:4mm;margin:0;gap:2mm;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}.sheet:last-child{break-after:auto;page-break-after:auto}.cert-head{padding-bottom:1.8mm;gap:2mm}.cert-logo{width:18mm;height:18mm}.cert-head h2{font-size:17pt;margin:0 0 1mm}.cert-head p{font-size:10pt;margin:.4mm 0}.cert-head .school-info,.cert-head .kind{font-size:9pt}.meta{gap:1.5mm}.meta div{padding:1.5mm 2mm;font-size:11pt}.meta small{font-size:8.5pt;margin-bottom:.5mm}th,td{font-size:10pt;padding:1.5mm 1mm;line-height:1.2}th{background:#e5eeea!important}.partial{font-size:8pt}.total{gap:2mm}.total div{padding:1.5mm;font-size:11pt}.total small{font-size:9pt;margin-bottom:.5mm}.total b{font-size:13pt}.cert-note{font-size:8.5pt}.signs{padding-top:1.5mm;gap:15mm}.signs span{font-size:9pt;margin:0 0 .5mm}.signs b{font-size:10pt}.cert-foot{font-size:8pt;padding-top:1mm}body.print-one #printSheets .sheet:not(.selected-sheet){display:none!important}body.print-one #printSheets .sheet.selected-sheet.last-student-page{break-after:auto;page-break-after:auto}
 }
 </style></head>
 <body>
 <header><div class="brand"><img src="logo.jpeg" alt="شعار المدرسة"><div><h1>التصدير النهائي</h1><p>راصد | مدارس الفلاح الأهلية</p></div></div><nav style="display:flex;gap:9px;flex-wrap:wrap"><a href="grade-export.html" style="background:#fff;color:#075347;font-weight:bold">كشف درجات الصف (مجمّع)</a><a id="back" href="analysis.html">العودة إلى التحليل</a></nav></header>
 <main>
-<section class="panel no-print"><h2>إصدار شهادات الصف</h2><div class="filters"><div class="field"><label for="grade">الصف الدراسي</label><select id="grade" disabled><option value="">جاري التحميل…</option></select></div><div class="field"><label for="section">الشعبة</label><select id="section" disabled><option value="">اختر الصف أولًا</option></select></div><div class="field"><label for="scope">نوع الاختبار / نطاق الدرجات</label><select id="scope"><option value="official">الفترتان والاختبار النهائي</option><option value="final">الاختبارات النهائية فقط</option><option value="period1">الفترة الأولى فقط</option><option value="period2">الفترة الثانية فقط</option><option value="diagnostic">اختبار تشخيصي</option><option value="unit">اختبار وحدة</option><option value="short">اختبار قصير / عادي</option><option value="other">أخرى / غير مصنف</option><option value="all">جميع الاختبارات المسجلة</option></select></div><button id="show" disabled>عرض الشهادات</button></div><p class="hint">اختر الصف ثم الشعبة. يمكنك اختيار الصف كاملًا إذا كانت صلاحيات حسابك تسمح بذلك. تظهر جميع مواد طلاب النطاق المختار وفق صلاحية تقرير الطالب الشامل.</p><p id="status" class="status" role="status" aria-live="polite">جاري التحقق من الحساب…</p></section>
+<section class="panel no-print"><h2>إصدار شهادات الصف</h2><div class="filters"><div class="field"><label for="grade">الصف الدراسي</label><select id="grade" disabled><option value="">جاري التحميل…</option></select></div><div class="field"><label for="section">الشعبة</label><select id="section" disabled><option value="">اختر الصف أولًا</option></select></div><div class="field"><label for="scope">نوع الاختبار / نطاق الدرجات</label><select id="scope"><option value="official">الفترتان والاختبار النهائي</option><option value="final">الاختبارات النهائية فقط</option><option value="period1">الفترة الأولى فقط</option><option value="period2">الفترة الثانية فقط</option><option value="diagnostic">اختبار تشخيصي</option><option value="unit">اختبار وحدة</option><option value="short">اختبار قصير / عادي</option><option value="other">أخرى / غير مصنف</option><option value="all">جميع الاختبارات المسجلة</option></select></div><button id="show" disabled>عرض الشهادات</button></div><p class="hint">اختر الصف ثم الشعبة. يمكنك اختيار الصف كاملًا إذا كانت صلاحيات حسابك تسمح بذلك. تظهر فقط المواد التي تم رصد درجاتها فعليًا أو تسجيل الغياب فيها، وفق صلاحية تقرير الطالب الشامل.</p><p id="status" class="status" role="status" aria-live="polite">جاري التحقق من الحساب…</p></section>
 <section id="resultPanel" class="panel no-print" hidden><div class="toolbar"><div class="field"><label for="previewStudent">معاينة شهادة الطالب</label><select id="previewStudent"></select></div><button id="printAll">طباعة / PDF لطلاب الاختيار</button><button id="printOne" class="secondary">طباعة / PDF للطالب</button><button id="excel" class="secondary">تصدير Excel</button></div><p class="hint">الطباعة أفقية A4، شهادة مستقلة لكل طالب. اختر «حفظ بتنسيق PDF» في نافذة الطباعة للتصدير.</p></section>
 <div id="preview" class="preview no-print"></div><div id="printSheets" class="print-only"></div>
 </main>
@@ -115,39 +115,45 @@ async function readMarks(test,roster,map){
  found.forEach((r,code)=>map.set(key(test.id,code),r));
 }
 function resultOf(t,r){
- const full=Number(t.fullMark??r?.fullMark);const validFull=Number.isFinite(full)&&full>0;
- if(!validFull)return {mark:null,full:0,state:"invalid"};
- if(!r)return {mark:null,full,state:"missing"};
- if(norm(r.attendance)==="absent")return {mark:null,full,state:"absent"};
+ const testFull=Number(t.fullMark),recordFull=Number(r?.fullMark),full=Number.isFinite(testFull)&&testFull>0?testFull:recordFull,validFull=Number.isFinite(full)&&full>0;
+ if(!r)return {mark:null,full:validFull?full:0,state:"missing"};
+ if(norm(r.attendance)==="absent")return {mark:null,full:validFull?full:0,state:"absent"};
  const raw=r.mark,mark=Number(raw);
- return raw!==null&&raw!==undefined&&txt(raw)!==""&&Number.isFinite(mark)&&mark>=0&&mark<=full?{mark,full,state:"recorded"}:{mark:null,full,state:"missing"};
+ return validFull&&raw!==null&&raw!==undefined&&txt(raw)!==""&&Number.isFinite(mark)&&mark>=0&&mark<=full?{mark,full,state:"recorded"}:{mark:null,full:validFull?full:0,state:"missing"};
 }
-function sum(items){const y={earned:0,max:0,count:items.length,recorded:0,absent:0,missing:0};for(const i of items){y.max+=i.full;if(i.state==="recorded"){y.earned+=i.mark;y.recorded++}else if(i.state==="absent")y.absent++;else y.missing++}return y}
+function reportable(i){return i.state==="recorded"||i.state==="absent"}
+function sum(items){
+ const y={earned:0,max:0,count:0,recorded:0,absent:0};
+ for(const i of items){if(!reportable(i))continue;y.count++;if(i.state==="recorded"){y.earned+=i.mark;y.max+=i.full;y.recorded++}else y.absent++}
+ return y;
+}
 function complete(a){return a.count>0&&a.recorded===a.count&&a.max>0}
 function buildStudent(s,scope,marks){
- const list=tests.filter(t=>testApplies(t,s)&&selectedTest(t,scope)),ids=subjectIdsFor(s);
- const rows=[...ids].map(id=>{
-  const items=list.filter(t=>txt(t.subjectId)===id).map(t=>({cat:category(t),...resultOf(t,marks.get(key(t.id,s.code)))}));
-  const name=subjects.find(x=>txt(x.id)===id)?.name||tests.find(t=>txt(t.subjectId)===id)?.subjectName||teachers.flatMap(t=>t.assignments||[]).find(a=>txt(a.subjectId)===id)?.subjectName||id;
+ const list=tests.filter(t=>testApplies(t,s)&&selectedTest(t,scope));
+ const grouped=new Map();
+ for(const t of list){const result=resultOf(t,marks.get(key(t.id,s.code)));if(!reportable(result))continue;const id=txt(t.subjectId);if(!grouped.has(id))grouped.set(id,[]);grouped.get(id).push({cat:category(t),...result})}
+ const rows=[...grouped].map(([id,items])=>{
+  const name=subjects.find(x=>txt(x.id)===id)?.name||list.find(t=>txt(t.subjectId)===id)?.subjectName||id;
   return {id,name,items,groups:Object.fromEntries(colKeys.map(c=>[c,sum(items.filter(i=>i.cat===c))])),total:sum(items)};
  }).sort((a,b)=>sort(a.name,b.name));
- const total=sum(rows.flatMap(r=>r.items)),noTests=rows.filter(r=>!r.items.length).length;
- return {student:s,rows,total,noTests,complete:rows.length>0&&!noTests&&complete(total)};
+ const total=sum(rows.flatMap(r=>r.items));return {student:s,rows,total,hasResults:rows.length>0,hasNumeric:total.recorded>0&&total.max>0};
 }
 function scoreCell(a){
  if(!a.count)return "—";
- if(!a.recorded)return a.absent===a.count?"غائب":"لم يُرصد";
- return '<span class="score">'+fmt(a.earned)+' / '+fmt(a.max)+'</span>'+(!complete(a)?'<span class="partial">جزئي</span>':'');
+ if(!a.recorded)return "غائب";
+ return '<span class="score">'+fmt(a.earned)+' / '+fmt(a.max)+'</span>'+(a.absent?'<span class="partial">غياب: '+a.absent+'</span>':'');
 }
-function rowStatus(a){if(!a.count)return "لا يوجد اختبار";if(complete(a))return "مكتمل";return [a.missing?a.missing+" غير مرصود":"",a.absent?a.absent+" غياب":""].filter(Boolean).join("، ")||"غير مكتمل"}
+function rowStatus(a){if(!a.count)return "—";if(!a.recorded)return "غائب";return a.absent?"مرصود + غياب":"مرصود"}
+function overallScore(m){return m.hasNumeric?fmt(m.total.earned)+" / "+fmt(m.total.max):"—"}
+function overallPct(m){return m.hasNumeric?fmt(m.total.earned/m.total.max*100)+"%":"—"}
 function scopeLabel(){return el("scope").selectedOptions[0]?.textContent||""}
 function certificatePages(model,index){
  const {student:s,rows,total}=model,sets=[];for(let i=0;i<rows.length;i+=13)sets.push(rows.slice(i,i+13));if(!sets.length)sets.push([]);
  return sets.map((part,i)=>{
   const last=i===sets.length-1,label=sets.length>1?" • صفحة "+(i+1)+" / "+sets.length:"";
-  const table='<table><thead><tr><th>المادة</th>'+activeCols.map(c=>'<th>'+esc(columnName(c))+'</th>').join("")+'<th>المجموع</th><th>حالة الرصد</th></tr></thead><tbody>'+part.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td>'+activeCols.map(c=>'<td>'+scoreCell(r.groups[c])+'</td>').join("")+'<td>'+scoreCell(r.total)+'</td><td class="'+(complete(r.total)?"":"issue")+'">'+esc(rowStatus(r.total))+'</td></tr>').join("")+(part.length?"":'<tr><td colspan="'+(activeCols.length+3)+'">لا توجد مواد مرتبطة بهذا الطالب.</td></tr>')+'</tbody></table>';
-  const totalHtml=last?'<div class="total"><div><small>مجموع الدرجات</small><b>'+ (model.complete?scoreCell(total):'غير مكتمل') +'</b></div><div><small>النسبة العامة</small><b>'+(model.complete?fmt(total.earned/total.max*100)+"%":"—")+'</b></div><div><small>حالة الشهادة</small><b class="'+(model.complete?"":"issue")+'">'+(model.complete?"مكتملة الرصد":"تحتاج استكمال الرصد")+'</b></div></div>':'';
-  return '<article class="sheet '+(last?"last-student-page":"")+'" data-student-index="'+index+'"><div class="cert-head"><img class="cert-logo" src="logo.jpeg" alt="شعار مدارس الفلاح"><div><p class="school-info">المملكة العربية السعودية | وزارة التعليم<br>مدارس الفلاح الأهلية</p><h2>شهادة درجات الطالب</h2><p>'+esc(activeScope)+esc(label)+'</p></div><div class="kind">نظام راصد<br>كشف درجات مدرسي</div></div><div class="meta"><div><small>اسم الطالب</small><b>'+esc(s.name||"—")+'</b></div><div><small>الصف / الشعبة</small><b>'+esc(s.grade+" / "+(s.section||"—"))+'</b></div><div><small>رقم الطالب / الهوية</small><b>'+esc(s.code)+'</b></div></div>'+table+totalHtml+'<p class="cert-note">الدرجات حسب الاختبارات المسجلة في النطاق المختار. الغياب والدرجات غير المرصودة لا تُحسب صفرًا. لا تُحتسب نسبة عامة قبل اكتمال الرصد.</p><div class="signs"><div><span>المشرف العام</span><b>أحمد سمير عباس</b></div><div><span>مدير المدرسة</span><b>عبد العزيز بن إبراهيم القحطاني</b></div></div><div class="cert-foot"><span>مدارس الفلاح الأهلية — راصد</span><span>تصميم محمد عامر أحمد</span></div></article>';
+  const table='<table><thead><tr><th>المادة</th>'+activeCols.map(c=>'<th>'+esc(columnName(c))+'</th>').join("")+'<th>المجموع</th><th>حالة الرصد</th></tr></thead><tbody>'+part.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td>'+activeCols.map(c=>'<td>'+scoreCell(r.groups[c])+'</td>').join("")+'<td>'+scoreCell(r.total)+'</td><td class="'+(complete(r.total)?"":"issue")+'">'+esc(rowStatus(r.total))+'</td></tr>').join("")+(part.length?"":'<tr><td colspan="'+(activeCols.length+3)+'">لا توجد درجات أو حالات غياب مرصودة لهذا الطالب في الاختبار المختار.</td></tr>')+'</tbody></table>';
+  const totalHtml=last?'<div class="total"><div><small>الدرجة النهائية للمرصود</small><b>'+esc(overallScore(model))+'</b></div><div><small>النسبة للدرجات المرصودة</small><b>'+esc(overallPct(model))+'</b></div><div><small>المواد التي ظهر لها رصد</small><b>'+model.rows.length+(total.absent?' | غياب: '+total.absent:'')+'</b></div></div>':'';
+  return '<article class="sheet '+(last?"last-student-page":"")+'" data-student-index="'+index+'"><div class="cert-head"><img class="cert-logo" src="logo.jpeg" alt="شعار مدارس الفلاح"><div><p class="school-info">المملكة العربية السعودية | وزارة التعليم<br>مدارس الفلاح الأهلية</p><h2>شهادة درجات الطالب</h2><p>'+esc(activeScope)+esc(label)+'</p></div><div class="kind">نظام راصد<br>كشف درجات مدرسي</div></div><div class="meta"><div><small>اسم الطالب</small><b>'+esc(s.name||"—")+'</b></div><div><small>الصف / الشعبة</small><b>'+esc(s.grade+" / "+(s.section||"—"))+'</b></div><div><small>رقم الطالب / الهوية</small><b>'+esc(s.code)+'</b></div></div>'+table+totalHtml+'<p class="cert-note">تظهر المواد التي لها درجة مرصودة أو غياب مسجل فقط. تُحسب الدرجة النهائية والنسبة من الدرجات الرقمية المرصودة والدرجات العظمى المقابلة لها، بما فيها الصفر؛ ولا يدخل الغياب أو غير المرصود في الحساب.</p><div class="signs"><div><span>المشرف العام</span><b>أحمد سمير عباس</b></div><div><span>مدير المدرسة</span><b>عبد العزيز بن إبراهيم القحطاني</b></div></div><div class="cert-foot"><span>مدارس الفلاح الأهلية — راصد</span><span>تصميم محمد عامر أحمد</span></div></article>';
  }).join("");
 }
 function showPreview(){
@@ -171,17 +177,17 @@ async function show(){
   el("printSheets").innerHTML=models.map(certificatePages).join("");
   el("previewStudent").replaceChildren(...models.map((m,i)=>new Option(m.student.name+" — "+(m.student.section||"بدون شعبة"),String(i))));
   el("resultPanel").hidden=false;showPreview();
-  status("تم تجهيز "+models.length+" شهادة في "+new Set(roster.map(s=>s.section)).size+" شعبة، منها "+models.filter(m=>m.complete).length+" مكتملة الرصد.");
+  status("تم تجهيز "+models.length+" شهادة في "+new Set(roster.map(s=>s.section)).size+" شعبة، منها "+models.filter(m=>m.hasResults).length+" لها درجات أو غياب مرصود، و"+models.filter(m=>m.hasNumeric).length+" لها نسبة محسوبة.");
  }catch(e){if(token===generation)status("تعذر تجهيز الشهادات: "+e.message)}
  finally{if(token===generation)el("show").disabled=!selectionPermitted(el("grade").value,el("section").value)}
 }
 function print(one){if(!models.length)return;document.body.classList.toggle("print-one",one);window.print()}
 window.addEventListener("afterprint",()=>document.body.classList.remove("print-one"));
-function plain(a){return !a.count?"—":!a.recorded?(a.absent===a.count?"غائب":"لم يُرصد"):fmt(a.earned)+" / "+fmt(a.max)+(complete(a)?"":" (جزئي)")}
+function plain(a){return !a.count?"—":!a.recorded?"غائب":fmt(a.earned)+" / "+fmt(a.max)+(a.absent?" (غياب: "+a.absent+")":"")}
 function exportExcel(){
  if(!models.length)return;
- const rows=[["الصف","الشعبة","رقم الطالب","اسم الطالب","المادة",...activeCols.map(columnName),"مجموع المادة","حالة الرصد","المجموع العام","النسبة العامة"]];
- for(const m of models){for(const r of m.rows){rows.push([m.student.grade,m.student.section,m.student.code,m.student.name,r.name,...activeCols.map(c=>plain(r.groups[c])),plain(r.total),rowStatus(r.total),m.complete?plain(m.total):"غير مكتمل",m.complete?fmt(m.total.earned/m.total.max*100)+"%":"—"])}}
+ const rows=[["الصف","الشعبة","رقم الطالب","اسم الطالب","المادة",...activeCols.map(columnName),"مجموع المادة","حالة الرصد","الدرجة النهائية للمرصود","النسبة للدرجات المرصودة"]];
+ for(const m of models){if(!m.rows.length)rows.push([m.student.grade,m.student.section,m.student.code,m.student.name,"—",...activeCols.map(()=>"—"),"—","لا توجد نتائج مرصودة","—","—"]);else for(const r of m.rows){rows.push([m.student.grade,m.student.section,m.student.code,m.student.name,r.name,...activeCols.map(c=>plain(r.groups[c])),plain(r.total),rowStatus(r.total),overallScore(m),overallPct(m)])}}
  if(typeof XLSX==="undefined"){const quote=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"',csv="\uFEFF"+rows.map(r=>r.map(quote).join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=exportFilename()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((_,i)=>({wch:i===3?36:i===4?26:20}));wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"درجات الصف");XLSX.writeFile(wb,exportFilename()+".xlsx");
 }
