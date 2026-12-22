@@ -367,6 +367,10 @@ start();
 </script>
 
 <script src="rased-portal-back.js?v=20261031-universal1"></script>
+<script>
+window.addEventListener("beforeprint",()=>{const report=document.querySelector("#analysisArea .report");if(!report)return;report.style.setProperty("--analysis-print-zoom","1");const height=report.getBoundingClientRect().height;const width=report.getBoundingClientRect().width;const maxHeight=279*96/25.4;const maxWidth=198*96/25.4;const scale=Math.min(1,maxHeight/Math.max(height,1),maxWidth/Math.max(width,1));report.style.setProperty("--analysis-print-zoom",String(scale));});
+window.addEventListener("afterprint",()=>document.querySelector("#analysisArea .report")?.style.removeProperty("--analysis-print-zoom"));
+</script>
 
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
@@ -377,9 +381,5 @@ start();
 </style>
 <div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
 <!-- alfalah-designer-credit:end -->
-<script>
-window.addEventListener("beforeprint",()=>{const report=document.querySelector("#analysisArea .report");if(!report)return;report.style.setProperty("--analysis-print-zoom","1");const height=report.getBoundingClientRect().height;const width=report.getBoundingClientRect().width;const maxHeight=279*96/25.4;const maxWidth=198*96/25.4;const scale=Math.min(1,maxHeight/Math.max(height,1),maxWidth/Math.max(width,1));report.style.setProperty("--analysis-print-zoom",String(scale));});
-window.addEventListener("afterprint",()=>document.querySelector("#analysisArea .report")?.style.removeProperty("--analysis-print-zoom"));
-</script>
 </body>
 </html>
