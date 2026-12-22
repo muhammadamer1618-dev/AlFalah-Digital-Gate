@@ -379,5 +379,28 @@ start();
 </style>
 <div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
 <!-- alfalah-designer-credit:end -->
+<style id="analysis-pdf-reference">
+.analysis-print-signatures{display:none}
+@media print{
+@page{size:A4 portrait;margin:6mm}
+html body .container #analysisArea .report .kpis{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:.7mm!important;margin:1mm 0!important}
+html body .container #analysisArea .report .kpis .kpi{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;min-height:0!important;height:auto!important;padding:.5mm .8mm!important;background:#fff!important;border:1px solid #b9c4cc!important;border-radius:3mm!important;box-shadow:none!important;gap:.6mm!important}
+html body .container #analysisArea .report .kpi-label{font-size:6.2pt!important;min-height:0!important;margin:0!important;line-height:1.15!important}
+html body .container #analysisArea .report .kpi-value{font-size:9pt!important;line-height:1.1!important;margin:0!important}
+.analysis-print-signatures{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;margin-top:1.5mm;text-align:center;font-size:8pt;break-inside:avoid}
+.analysis-print-signatures div{border-top:1px solid #999;padding-top:1mm}.analysis-print-signatures strong{display:block;margin-top:1mm}
+html body .container #analysisArea .report .students-box td{height:auto!important;padding:.65mm .8mm!important;line-height:1.12!important}
+html body .container #analysisArea .report .students-box th{height:auto!important;padding:.7mm!important}
+html body .container #analysisArea .report{break-inside:avoid!important;zoom:var(--report-print-scale,1)}
+}
+</style><script id="analysis-print-reference-fit">
+window.addEventListener("beforeprint",function(){
+ const report=document.querySelector("#analysisArea .report");if(!report)return;
+ let sig=report.querySelector(".analysis-print-signatures");
+ if(!sig){sig=document.createElement("div");sig.className="analysis-print-signatures";const label=role==="teacher"?"المعلم":role==="supervisor"?"المشرف":"الإدارة";const name=(role==="teacher"?currentTeacher?.name:"")||analysisAuthGet("currentUserName")||analysisAuthGet("currentUserEmail")||analysisAuthGet("currentUser")||"غير متاح";[[label,name],["المشرف العام","أحمد سمير"],["مدير المدرسة","عبد العزيز القحطاني"]].forEach(function(pair){const d=document.createElement("div"),b=document.createElement("strong");d.textContent=pair[0];b.textContent=pair[1];d.append(b);sig.append(d)});report.insertBefore(sig,report.querySelector(".report-footer"));}
+ report.style.setProperty("--report-print-scale","1");const h=report.getBoundingClientRect().height;const max=275*96/25.4;if(h>max)report.style.setProperty("--report-print-scale",String(max/h));
+});
+window.addEventListener("afterprint",function(){document.querySelector("#analysisArea .report")?.style.removeProperty("--report-print-scale")});
+</script>
 </body>
 </html>
