@@ -86,31 +86,53 @@ body #analysisArea .report .print-signatures{display:grid!important;grid-templat
 body #analysisArea .report{break-inside:avoid!important;zoom:var(--rased-print-scale,1)}
 }
 </style>
-<style id="analysis-monochrome-print">
+<style id="analysis-print-readable">
 @media print{
-@page{size:A4 portrait;margin:5mm}
-body #analysisArea .report .report-logo{width:14mm!important;height:14mm!important;object-fit:contain;filter:grayscale(1)}
-body #analysisArea .report .report-header{padding:1mm!important;margin-bottom:1mm!important}
-body #analysisArea .report .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1mm!important}
-body #analysisArea .report .kpis .kpi{min-height:5.5mm!important;padding:.6mm 1.5mm!important;background:white!important;color:#111!important}
-body #analysisArea .report .kpi-label{font-size:8pt!important;color:#111!important}
-body #analysisArea .report .kpi-value{font-size:11pt!important;color:#111!important}
-body #analysisArea .report .students-box table td,body #analysisArea .report .students-box table th{font-size:8.5pt!important;height:4.8mm!important;padding:.35mm .8mm!important;line-height:1.1!important;background:white!important;color:#111!important;border-color:#aaa!important}
-body #analysisArea .report .students-box table td.student-name{font-size:9pt!important;color:#111!important}
-body #analysisArea .report .students-title,body #analysisArea .report .meta-label,body #analysisArea .report .teacher-meta-label,body #analysisArea .report .level,body #analysisArea .report .legend{background:white!important;color:#111!important;border:1px solid #aaa!important}
-body #analysisArea .report .bar{background:#ddd!important;border:1px solid #777!important}
+body #analysisArea .report .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body #analysisArea .report .kpis .kpi{min-height:6mm!important;padding:.7mm 1.5mm!important}
+body #analysisArea .report .kpi-label{font-size:8.5pt!important}
+body #analysisArea .report .kpi-value{font-size:12pt!important}
+body #analysisArea .report .report-logo{width:15mm!important;height:15mm!important}
+body #analysisArea .report .students-box table td,body #analysisArea .report .students-box table th{font-size:9.5pt!important;height:5mm!important;padding:.4mm .8mm!important}
+body #analysisArea .report .students-box table td.student-name{font-size:10pt!important}
+body #analysisArea .report .print-signatures{font-size:9pt!important}
 body #analysisArea .report .chart-area{height:21mm!important}
 body #analysisArea .report .axis,body #analysisArea .report .plot{height:16mm!important}
 body #analysisArea .report .bar-label{top:16.5mm!important}
-body #analysisArea .report .level-box,body #analysisArea .report .chart-box{margin-bottom:1mm!important}
-body #analysisArea .report .print-signatures{font-size:9pt!important}
 body #analysisArea .report .report-footer{font-size:7pt!important}
-body #analysisArea .report .dot{background:#ddd!important;border:1px solid #777!important}
+body #analysisArea .report .kpi.total{background:#e7f1f8!important}
+body #analysisArea .report .kpi.green{background:#d8f3df!important}
+body #analysisArea .report .kpi.red{background:#ffd1d4!important}
+body #analysisArea .report .kpi.blue{background:#dceeff!important}
+body #analysisArea .report .kpi.yellow{background:#fff3c4!important}
+body #analysisArea .report .kpi.purple{background:#eee7ff!important}
+}
+</style>
+<style id="analysis-monochrome-print">
+@media print{
+@page{size:A4 portrait;margin:5mm}
+body.print-economy #analysisArea .report .report-logo{width:15mm!important;height:15mm!important;object-fit:contain;filter:grayscale(1)}
+body.print-economy #analysisArea .report .report-header{padding:1mm!important;margin-bottom:1mm!important}
+body.print-economy #analysisArea .report .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1mm!important}
+body.print-economy #analysisArea .report .kpis .kpi{min-height:5.5mm!important;padding:.6mm 1.5mm!important;background:white!important;color:#111!important}
+body.print-economy #analysisArea .report .kpi-label{font-size:8.5pt!important;color:#111!important}
+body.print-economy #analysisArea .report .kpi-value{font-size:12pt!important;color:#111!important}
+body.print-economy #analysisArea .report .students-box table td,body.print-economy #analysisArea .report .students-box table th{font-size:9.5pt!important;height:5mm!important;padding:.35mm .8mm!important;line-height:1.1!important;background:white!important;color:#111!important;border-color:#aaa!important}
+body.print-economy #analysisArea .report .students-box table td.student-name{font-size:10pt!important;color:#111!important}
+body.print-economy #analysisArea .report .students-title,body.print-economy #analysisArea .report .meta-label,body.print-economy #analysisArea .report .teacher-meta-label,body.print-economy #analysisArea .report .level,body.print-economy #analysisArea .report .legend{background:white!important;color:#111!important;border:1px solid #aaa!important}
+body.print-economy #analysisArea .report .bar{background:#ddd!important;border:1px solid #777!important}
+body.print-economy #analysisArea .report .chart-area{height:21mm!important}
+body.print-economy #analysisArea .report .axis,body.print-economy #analysisArea .report .plot{height:16mm!important}
+body.print-economy #analysisArea .report .bar-label{top:16.5mm!important}
+body.print-economy #analysisArea .report .level-box,body.print-economy #analysisArea .report .chart-box{margin-bottom:1mm!important}
+body.print-economy #analysisArea .report .print-signatures{font-size:9pt!important}
+body.print-economy #analysisArea .report .report-footer{font-size:7pt!important}
+body.print-economy #analysisArea .report .dot{background:#ddd!important;border:1px solid #777!important}
 }
 </style>
 </head>
 <body>
-<header class="screen-header"><img src="logo.jpeg" class="screen-logo" alt="شعار المدرسة"><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد - تحليل نتائج الاختبار</p><div class="screen-actions"><button class="back-btn" onclick="goBack()">↩ رجوع</button><button class="print-btn" onclick="printAnalysis()">🖨️ طباعة / PDF</button></div></header>
+<header class="screen-header"><img src="logo.jpeg" class="screen-logo" alt="شعار المدرسة"><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد - تحليل نتائج الاختبار</p><div class="screen-actions"><button class="back-btn" onclick="goBack()">↩ رجوع</button><button class="print-btn" onclick="printAnalysis(true)">🖨️ طباعة اقتصادية</button><button class="print-btn" onclick="printAnalysis(false)">📄 حفظ PDF ملون</button></div></header>
 <div class="container">
 <div class="card selection-card"><div class="card-title">تحديد الاختبار</div><div class="card-body"><div id="modeNote" class="mode-note">جاري تحميل البيانات...</div><div class="filters"><div class="field"><label>المادة</label><select id="subjectSelect" onchange="subjectChanged()"><option value="">اختر المادة</option></select></div><div class="field"><label>الصف</label><select id="gradeSelect" onchange="gradeChanged()"><option value="">اختر الصف</option></select></div><div class="field"><label>الشعبة</label><select id="sectionSelect" onchange="sectionChanged()"><option value="">اختر الشعبة</option></select></div><div class="field"><label>الاختبار</label><select id="testSelect" onchange="testChanged()"><option value="">اختر الاختبار</option></select></div></div><div id="selectedInfo" class="selected-info" style="display:none"></div></div></div>
 <div class="card settings-card"><div class="card-title">حدود تصنيف الطلاب</div><div class="card-body"><div class="settings"><div class="setting"><label>المستوى المرتفع يبدأ من %</label><input id="highMin" type="number" value="85" min="0" max="100"></div><div class="setting"><label>المستوى المتوسط يبدأ من %</label><input id="mediumMin" type="number" value="70" min="0" max="100"></div><div class="setting"><label>أولى بالرعاية تبدأ من %</label><input id="careMin" type="number" value="50" min="0" max="100"></div><button class="analyze-btn" onclick="reanalyze()">إعادة التحليل</button></div></div></div>
@@ -237,8 +259,8 @@ function buildStudentsTable(){if(!analyzedStudents.length)return`<div class="emp
 function setPrintDensity(){document.body.classList.remove("print-small-class","print-large-class");if(analyzedStudents.length<=22)document.body.classList.add("print-small-class");else if(analyzedStudents.length<=30)document.body.classList.add("print-large-class")}
 function showSelectedInfo(){const box=el("selectedInfo");if(!selectedTest){box.style.display="none";return}box.style.display="block";box.textContent=selectedSubjectName+" | "+selectedGrade+" / "+selectedSection+" | "+selectedTest.name+" | الدرجة النهائية: "+selectedTest.fullMark+(selectedTest.date?" | "+selectedTest.date:"")}
 function clearAnalysis(){students=[];gradeRecords=[];analyzedStudents=[];document.body.classList.remove("print-small-class","print-large-class");el("selectedInfo").style.display="none";el("analysisArea").innerHTML=`<div class="empty">اختر المادة والصف والشعبة والاختبار لعرض التحليل.</div>`}
-function printAnalysis(){if(!selectedTest){alert("اختر الاختبار أولًا.");return}if(!students.length){alert("لا توجد بيانات للطباعة.");return}setPrintDensity();const report=document.querySelector("#analysisArea .report");if(report){let sig=report.querySelector(".print-signatures");if(!sig){sig=document.createElement("div");sig.className="print-signatures";report.insertBefore(sig,report.querySelector(".report-footer"))}sig.replaceChildren();const name=analysisAuthGet("currentUserName")||currentTeacher?.name||analysisAuthGet("currentUserEmail")||analysisAuthGet("currentUser")||"غير متاح";[[role==="teacher"?"المعلم":role==="supervisor"?"المشرف":"الإدارة",name],["المشرف العام","أحمد سمير"],["مدير المدرسة","عبد العزيز القحطاني"]].forEach(([label,value])=>{const d=document.createElement("div"),b=document.createElement("b");d.textContent=label;b.textContent=value;d.append(b);sig.append(d)})}window.print()}
-window.addEventListener("beforeprint",()=>{const r=document.querySelector("#analysisArea .report");if(!r)return;r.style.setProperty("--rased-print-scale","1");const h=r.getBoundingClientRect().height;if(h>275*96/25.4)r.style.setProperty("--rased-print-scale",String(275*96/25.4/h))});
+function printAnalysis(economy=false){if(!selectedTest){alert("اختر الاختبار أولًا.");return}if(!students.length){alert("لا توجد بيانات للطباعة.");return}setPrintDensity();document.body.classList.toggle("print-economy",economy);const report=document.querySelector("#analysisArea .report");if(report){let sig=report.querySelector(".print-signatures");if(!sig){sig=document.createElement("div");sig.className="print-signatures";report.insertBefore(sig,report.querySelector(".report-footer"))}sig.replaceChildren();const name=analysisAuthGet("currentUserName")||currentTeacher?.name||analysisAuthGet("currentUserEmail")||analysisAuthGet("currentUser")||"غير متاح";[[role==="teacher"?"المعلم":role==="supervisor"?"المشرف":"الإدارة",name],["المشرف العام","أحمد سمير"],["مدير المدرسة","عبد العزيز القحطاني"]].forEach(([label,value])=>{const d=document.createElement("div"),b=document.createElement("b");d.textContent=label;b.textContent=value;d.append(b);sig.append(d)})}window.print()}
+window.addEventListener("beforeprint",()=>{const r=document.querySelector("#analysisArea .report");if(!r)return;r.style.setProperty("--rased-print-scale","1");const h=r.getBoundingClientRect().height;if(h>281*96/25.4)r.style.setProperty("--rased-print-scale",String(281*96/25.4/h))});
 window.addEventListener("afterprint",()=>document.querySelector("#analysisArea .report")?.style.removeProperty("--rased-print-scale"));
 function goBack(){if(isTeacher)location.href="teacher.html";else location.href=(role==="manager"?"manager.html":(role==="supervisor"?"supervisor-dashboard.html":"admin.html"))}
 function renderMode(){if(role==="supervisor")el("modeNote").innerHTML="<strong>المشرف:</strong> تظهر فقط مواد وفصول المعلمين المسندين إليك ("+supervisorTeacherEmails.size+" معلم)."+(!supervisorTeacherEmails.size?" لا توجد إسنادات؛ راجع الإدارة.":"");else if(role==="manager")el("modeNote").innerHTML="<strong>المشرف العام:</strong> يمكنك تحليل نتائج جميع المواد والفصول في المدرسة (عرض وتحليل فقط).";else if(isAdmin)el("modeNote").innerHTML="<strong>الإدارة:</strong> يمكنك تحليل نتائج جميع المواد والفصول في المدرسة.";else el("modeNote").innerHTML="<strong>المعلم:</strong> يمكنك تحليل نتائج المواد والفصول المسندة إليك فقط."}
