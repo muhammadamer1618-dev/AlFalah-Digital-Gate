@@ -7,6 +7,7 @@
  function category(role,label,target=''){
   const t=normalize(label);
   if(/كلمة المرور/.test(t))return 'account';
+  if(t===normalize('طلاب بدون درجات')||t===normalize('التصدير النهائي'))return role==='teacher'?'followup':'reports';
   if(role==='admin'){
    if(['teachersSection','supervisorsSection','studentCounselorsSection','activityLeadersSection','teacherAssignmentsSection'].includes(target)||/حسابات|اسناد/.test(t))return 'accounts';
    if(/التحكم|الصيانة|اعادة ضبط|تنظيف|الاعدادات/.test(t))return 'settings';
