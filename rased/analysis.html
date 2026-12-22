@@ -85,7 +85,7 @@ tr{break-inside:avoid!important;page-break-inside:avoid!important}.legend{margin
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button id="remedialSaveBtn" type="button" onclick="saveRemedialPlan()" style="background:#087761;color:white;border:0;border-radius:9px;padding:11px 17px;cursor:pointer">💾 حفظ الخطة</button><button type="button" onclick="loadRemedialPlans()" style="background:#075b85;color:white;border:0;border-radius:9px;padding:11px 17px;cursor:pointer">📋 عرض خطط هذا الفصل</button></div>
 <div id="remedialStatus" style="margin-top:12px" aria-live="polite"></div><div id="remedialPlansList" style="margin-top:12px"></div>
 </section>
-<div id="analysisArea"><div class="empty">اختر المادة والصف والشعبة والاختبار لعرض التحليل.</div></div>
+<section id="zeroMarksPanel" class="card" style="margin:12px 0"><div class="card-title">متابعة الطلاب أصحاب الدرجة صفر أو غير المرصود لهم</div><div class="card-body"><label for="zeroMarksFilter">حالة الرصد</label> <select id="zeroMarksFilter"><option value="both">صفر أو لم يتم الرصد</option><option value="zero">درجة صفر فقط</option><option value="missing">لم يتم الرصد فقط</option></select><div id="zeroMarksResults" style="margin-top:10px">اختر المادة والصف والشعبة والاختبار من أعلى الصفحة.</div></div></section><div id="analysisArea"><div class="empty">اختر المادة والصف والشعبة والاختبار لعرض التحليل.</div></div>
 <div class="screen-footer">تصميم محمد عامر أحمد - نظام راصد 2026</div>
 </div>
 <script>
@@ -354,5 +354,28 @@ start();
 </style>
 <div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
 <!-- alfalah-designer-credit:end -->
+<style>@media print{#zeroMarksPanel{display:none!important}}</style>
+<script id="zero-marks-independent">
+(function(){
+ const panel=document.getElementById("zeroMarksResults"), filter=document.getElementById("zeroMarksFilter"), area=document.getElementById("analysisArea");
+ function refresh(){
+  if(!selectedTest||!analyzedStudents.length){panel.textContent="اختر المادة والصف والشعبة والاختبار من أعلى الصفحة.";return;}
+  const rows=analyzedStudents.map(item=>{
+   if(item.attendance==="absent")return null;
+   const raw=item.record?.mark;
+   const missing=item.attendance==="unrecorded"||raw===null||raw===undefined||String(raw).trim()==="";
+   const zero=!missing&&Number(raw)===0;
+   return missing||zero?{item,status:missing?"missing":"zero"}:null;
+  }).filter(x=>x&&(filter.value==="both"||filter.value===x.status));
+  panel.innerHTML='<p>عدد الطلاب: <strong>'+rows.length+'</strong></p>';
+  if(!rows.length){panel.append("لا يوجد طلاب مطابقون.");return;}
+  const table=document.createElement("table");table.innerHTML="<thead><tr><th>م</th><th>اسم الطالب</th><th>حالة الرصد</th></tr></thead><tbody></tbody>";
+  rows.forEach((x,i)=>{const tr=table.tBodies[0].insertRow();[i+1,x.item.student.name,x.status==="missing"?"لم يتم الرصد":"صفر"].forEach(v=>{tr.insertCell().textContent=v;});});panel.append(table);
+ }
+ filter.addEventListener("change",refresh);
+ new MutationObserver(refresh).observe(area,{childList:true});
+ refresh();
+})();
+</script>
 </body>
 </html>
