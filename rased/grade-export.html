@@ -11,9 +11,24 @@
 main{max-width:1500px;margin:auto;padding:22px}.panel{background:#fff;border:1px solid #d3dfdc;border-radius:13px;padding:20px;margin-bottom:17px;box-shadow:0 2px 12px #1e433610}.filters{display:grid;grid-template-columns:minmax(170px,1fr) minmax(170px,1fr) auto;align-items:end;gap:15px}.field label{font-weight:bold;display:block;margin-bottom:7px;font-size:14px}select{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #bdcfc9;background:#fff;color:#173d37}button{border:1px solid #075347;color:#fff;background:#075347;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer}button.secondary{background:#fff;color:#075347}button:disabled,select:disabled{opacity:.45;cursor:not-allowed}h2{margin:0 0 15px;font-size:19px}.hint{color:#4c6960;margin:10px 0 0;font-size:13px;line-height:1.7}.status{font-size:14px;font-weight:bold;line-height:1.6;margin:12px 0 0}.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}.toolbar h2{margin:0 0 5px}.toolbar p{margin:0;color:#526962;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.table-wrap{overflow:auto;border:1px solid #c7d8d2;border-radius:9px;max-height:70vh}
 table{width:100%;border-collapse:collapse;table-layout:fixed;color:#233d38}.screen-table{min-width:700px}.screen-table th{position:sticky;top:0;z-index:1}th,td{border:1px solid #c7d8d2;padding:12px 8px;text-align:center;font-size:14px;line-height:1.35;overflow-wrap:anywhere}th{font-weight:bold;background:#ecf3ef;color:#145447}th small{display:block;font-size:11px;margin-top:3px;color:#526962}td.student,th.student{text-align:right;padding-right:10px}td.student{font-weight:bold}.screen-table tr:nth-child(even){background:#f7faf8}.screen-table tr.section-start td{border-top:2px solid #7faaa0}.score{font-weight:bold;white-space:nowrap;font-variant-numeric:tabular-nums}.muted{color:#60776f}.missing{color:#a2611f}.small{font-size:10px;display:block;margin-top:2px;line-height:1.2}.legend{margin:12px 0 0;font-size:12px;color:#566d65;line-height:1.7}.print-only{display:none}
 @media(max-width:700px){main{padding:12px}.panel{padding:15px}.filters{grid-template-columns:1fr}.actions{width:100%}.actions button{flex:1}header{padding:16px}}
+/* The print-sheet layout is also used for off-screen height measurement. */
+.print-page{display:block;box-sizing:border-box;margin:0;padding:0;min-height:0;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;color:#111;font-family:Tahoma,Arial,sans-serif;background:white}
+.print-page:last-child{break-after:auto;page-break-after:auto}.paper-content{display:block;width:100%;box-sizing:border-box}
+.paper-head{display:grid;grid-template-columns:22mm 1fr 22mm;align-items:center;text-align:center;margin:0 0 1.3mm;border-bottom:1px solid #777;padding:0 0 1.2mm}.paper-head img{width:18mm;height:18mm;object-fit:contain}.paper-head h2{font-size:14.5pt;margin:0 0 .7mm;color:#111}.paper-head p{font-size:10pt;margin:0;line-height:1.2}
+.paper-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1.5mm;margin:0 0 1.4mm;font-size:9.5pt;font-weight:bold;line-height:1.15}
+.paper-table{width:100%;table-layout:fixed;break-inside:avoid;page-break-inside:avoid;border-collapse:collapse;margin:0}
+.paper-table th,.paper-table td{border:1px solid #999;color:#111!important;background:#fff!important;padding:1mm .75mm;font-size:10.5pt;line-height:1.12;vertical-align:middle;text-align:center;overflow-wrap:anywhere}
+.paper-table th{font-weight:bold;background:#f4f4f4!important;font-size:10.1pt}.paper-table th small{font-size:8.3pt;margin-top:.3mm;color:#333!important;display:block}
+.paper-table tbody tr{height:6.6mm}.paper-table tbody td.student{font-size:10.5pt;line-height:1.1;font-weight:bold}.paper-table td.student,.paper-table th.student{text-align:right;padding-right:1.3mm}.paper-table .small{font-size:7.5pt;margin-top:0;color:#333!important;display:block;line-height:1.1}.paper-table tr{break-inside:avoid;page-break-inside:avoid}.paper-table .section-start td{border-top:1.5px solid #555}
+.paper-bottom{display:block;margin:1.5mm 0 0;padding:1.5mm 0 0;border-top:1px solid #aaa;break-inside:avoid;page-break-inside:avoid}
+.paper-sign{display:grid;grid-template-columns:1fr 1fr;column-gap:16mm;text-align:center;font-size:10.3pt;line-height:1.15;margin:0;padding:0}.paper-sign span{display:block;color:#333;font-size:9pt;margin:0 0 .5mm}.paper-sign b{font-size:10.3pt}
+.paper-footer{display:flex;justify-content:space-between;align-items:center;gap:3mm;margin:1.5mm 0 0;padding:0;font-size:8pt;color:#333;line-height:1.15}
+.print-only.print-measure{display:block!important;position:fixed!important;top:0!important;right:-200vw!important;width:281mm!important;visibility:hidden!important;pointer-events:none!important;height:auto!important;overflow:visible!important}
 @page{size:A4 landscape;margin:8mm}
 @media print{
-html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}header,.no-print,#alfalah-designer-credit{display:none!important}main{margin:0;padding:0;max-width:none}.print-only{display:block}.print-page{break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;min-height:188mm}.print-page:last-child{break-after:auto;page-break-after:auto}.paper-head{display:grid;grid-template-columns:22mm 1fr 22mm;align-items:center;text-align:center;margin-bottom:2mm;border-bottom:1px solid #777;padding-bottom:1.6mm}.paper-head img{width:19mm;height:19mm;object-fit:contain}.paper-head h2{font-size:15pt;margin:0 0 1mm;color:#111}.paper-head p{font-size:10.5pt;margin:0;line-height:1.3}.paper-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2mm;margin-bottom:2mm;font-size:9.5pt;font-weight:bold}.paper-table{width:100%;table-layout:fixed;break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #999;color:#111!important;background:#fff!important;padding:1.2mm .8mm;font-size:10.7pt;line-height:1.14;vertical-align:middle}th{font-weight:bold;background:#f4f4f4!important;font-size:10.2pt}th small{font-size:8.5pt;margin-top:.4mm;color:#333!important}.paper-table tbody tr{height:7.1mm}.paper-table tbody td.student{font-size:10.7pt;line-height:1.12}td.student,th.student{padding-right:1.5mm}.small{font-size:7.5pt;margin-top:0;color:#333!important}tr{break-inside:avoid;page-break-inside:avoid}.section-start td{border-top:1.5px solid #555}.paper-footer{margin-top:auto;padding-top:2mm;font-size:8.5pt;color:#333;display:flex;justify-content:space-between;gap:3mm;align-items:center}.paper-sign{display:flex;justify-content:space-evenly;gap:10mm;text-align:center;font-size:9pt;line-height:1.4;margin-top:1.8mm}.paper-sign span{display:block;color:#444;font-size:8pt}
+html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}header,.no-print,html body #alfalah-designer-credit{display:none!important}main{margin:0!important;padding:0!important;max-width:none!important}.print-only,.print-only.print-measure{display:block!important;position:static!important;visibility:visible!important;width:100%!important;height:auto!important;overflow:visible!important}
+.print-page{width:100%;min-height:0!important;height:auto;margin:0;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}.print-page:last-child{break-after:auto;page-break-after:auto}
+.paper-content{break-inside:avoid;page-break-inside:avoid}.paper-bottom{break-inside:avoid;page-break-inside:avoid}
 }
 </style></head>
 <body><header><div class="brand"><img src="logo.jpeg" alt="شعار مدارس الفلاح"><div><h1>كشف درجات الصف</h1><p>راصد | التصدير النهائي</p></div></div><nav><a href="final-export.html" class="primary">الشهادات الفردية</a><a href="analysis.html">العودة إلى التحليل</a></nav></header>
@@ -117,15 +132,43 @@ function cell(v,col){
  return {value:(col.max!==null&&complete(v))?fmt(v.earned):fmt(v.earned)+" / "+fmt(v.max),className:complete(v)?"score":"score missing",detail:complete(v)?"":"جزئي"};
 }
 function tableMarkup(m,rows,cols,printMode=false){
- const studentWidth=printMode?25:24,numberWidth=3,sectWidth=6,subjectWidth=(100-studentWidth-numberWidth-sectWidth)/Math.max(cols.length,1);
+ const studentWidth=printMode?(cols.length<=8?27:25):24,numberWidth=3,sectWidth=6,subjectWidth=(100-studentWidth-numberWidth-sectWidth)/Math.max(cols.length,1);
  return '<table class="'+(printMode?"paper-table":"screen-table")+'" '+(printMode?"":'style="min-width:'+Math.max(700,295+cols.length*100)+'px"')+'><colgroup><col style="width:'+numberWidth+'%"><col style="width:'+studentWidth+'%"><col style="width:'+sectWidth+'%">'+cols.map(()=>'<col style="width:'+subjectWidth+'%">').join("")+'</colgroup><thead><tr><th>م</th><th class="student">اسم الطالب</th><th>الشعبة</th>'+cols.map(c=>'<th>'+esc(c.name)+'<small>'+(c.max!==null?"من "+esc(c.max):c.variable?"حسب الاختبار":"—")+'</small></th>').join("")+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i&&txt(rows[i-1].student.section)!==txt(r.student.section)?"section-start":"")+'"><td>'+r.index+'</td><td class="student">'+esc(r.student.name||"—")+(printMode?"":'<span class="small muted">'+esc(r.student.code)+'</span>')+'</td><td>'+esc(r.student.section||"—")+'</td>'+cols.map(c=>{const x=cell(r.values.get(c.id),c);return '<td class="'+x.className+'" title="'+esc(x.detail)+'">'+esc(x.value)+(x.detail&&x.detail!=="غائب"&&x.detail!=="غير مرصود"?'<span class="small">'+esc(x.detail)+'</span>':'')+'</td>'}).join("")+'</tr>').join("")+'</tbody></table>';
 }
 function printPages(m){
  // Up to 18 students per A4 landscape page; keep all subject columns together when practical.
  const perPage=18,maxCols=11,groups=[];for(let i=0;i<m.columns.length;i+=maxCols)groups.push(m.columns.slice(i,i+maxCols));
  const blocks=[];for(let start=0;start<m.rows.length;start+=perPage){const rows=m.rows.slice(start,start+perPage);groups.forEach((cols,idx)=>blocks.push({rows,cols,idx}))}
- return blocks.map((b,i)=>'<section class="print-page"><div class="paper-head"><img src="logo.jpeg" alt="شعار المدرسة"><div><h2>مدارس الفلاح الأهلية</h2><p>كشف درجات الصف • '+esc(m.scopeLabel)+'</p></div><div></div></div><div class="paper-meta"><span>الصف: '+esc(m.grade)+'</span><span>'+(m.coverage.full?"جميع شعب الصف":"الشعب المصرح بها فقط")+' ('+m.coverage.allowed.length+')</span><span>الطلاب: '+b.rows[0].index+' – '+b.rows.at(-1).index+' من '+m.rows.length+'</span><span>الصفحة '+(i+1)+' من '+blocks.length+(groups.length>1?" | مجموعة مواد "+(b.idx+1)+" من "+groups.length:"")+'</span></div>'+tableMarkup(m,b.rows,b.cols,true)+'<div class="paper-footer"><span>غ = غائب | — = غير مرصود | لا اختبار = غير مسجل | جزئي = غير مكتمل</span><span>تصميم محمد عامر أحمد</span></div><div class="paper-sign"><div><span>المشرف العام</span><b>أحمد سمير عباس</b></div><div><span>مدير المدرسة</span><b>عبد العزيز بن إبراهيم القحطاني</b></div></div></section>').join("");
+ return blocks.map((b,i)=>'<section class="print-page"><div class="paper-content"><div class="paper-head"><img src="logo.jpeg" alt="شعار المدرسة"><div><h2>مدارس الفلاح الأهلية</h2><p>كشف درجات الصف • '+esc(m.scopeLabel)+'</p></div><div></div></div><div class="paper-meta"><span>الصف: '+esc(m.grade)+'</span><span>'+(m.coverage.full?"جميع شعب الصف":"الشعب المصرح بها فقط")+' ('+m.coverage.allowed.length+')</span><span>الطلاب: '+b.rows[0].index+' – '+b.rows.at(-1).index+' من '+m.rows.length+'</span><span>الصفحة '+(i+1)+' من '+blocks.length+(groups.length>1?" | مجموعة مواد "+(b.idx+1)+" من "+groups.length:"")+'</span></div>'+tableMarkup(m,b.rows,b.cols,true)+'<div class="paper-bottom"><div class="paper-sign"><div><span>المشرف العام</span><b>أحمد سمير عباس</b></div><div><span>مدير المدرسة</span><b>عبد العزيز بن إبراهيم القحطاني</b></div></div><div class="paper-footer"><span>غ = غائب | — = غير مرصود | لا اختبار = غير مسجل | جزئي = غير مكتمل</span><span>تصميم محمد عامر أحمد</span></div></div></div></section>').join("");
 }
+// Measure the actual table and attached signature footer at landscape A4 width.
+// Reserve an extra 10 mm below the content to prevent an orphan footer with browser headers/footers.
+function fitPrintPages(){
+ const root=el("printSheets");if(!root||!root.children.length)return;
+ const measuring=!window.matchMedia("print").matches;
+ if(measuring)root.classList.add("print-measure");
+ try{
+  const maxHeight=180*96/25.4;
+  for(const page of root.querySelectorAll(".print-page")){
+   const inner=page.querySelector(".paper-content");if(!inner)continue;
+   inner.style.zoom="1";inner.style.width="100%";
+   const pageWidth=page.getBoundingClientRect().width;
+   let height=inner.getBoundingClientRect().height,scale=1;
+   if(!height)continue;
+   // CSS zoom participates in the layout, unlike a transform, so the footer stays below its table.
+   for(let attempt=0;attempt<5&&height>maxHeight;attempt++){
+    scale=Math.min(scale,scale*maxHeight/height*.985);
+    inner.style.zoom=String(scale);inner.style.width=(pageWidth/scale)+"px";
+    height=inner.getBoundingClientRect().height;
+   }
+   page.dataset.printScale=scale.toFixed(3);
+   page.dataset.printHeightMm=(height*25.4/96).toFixed(1);
+   page.dataset.printWidthMm=(inner.getBoundingClientRect().width*25.4/96).toFixed(1);
+  }
+ }finally{if(measuring)root.classList.remove("print-measure")}
+}
+window.addEventListener("beforeprint",fitPrintPages);
+
 async function show(){
  invalidate();const token=generation,g=el("grade").value,scope=el("scope").value;if(!ready||!g)return;
  const roster=byGrade(g);if(!roster.length){status("لا يوجد طلاب ضمن صلاحيات هذا الصف.");return}
@@ -137,7 +180,7 @@ async function show(){
   const marks=new Map();await pool(relevant,4,t=>readMarks(t,roster,marks));if(token!==generation)return;
   matrix=buildMatrix(g,scope,roster,relevant,marks);el("resultTitle").textContent="كشف درجات "+g+" — "+matrix.scopeLabel;
   const desc=matrix.rows.length+" طالب • "+matrix.columns.length+" مادة • "+matrix.coverage.allowed.length+" شعبة"+(matrix.coverage.full?" (الصف كاملًا)":" من "+matrix.coverage.all.length+" (الشعب المسندة فقط)");
-  el("resultInfo").textContent=desc;el("tableWrap").innerHTML=tableMarkup(matrix,matrix.rows,matrix.columns);el("printSheets").innerHTML=printPages(matrix);el("result").hidden=false;status("تم تجهيز الكشف: "+desc);
+  el("resultInfo").textContent=desc;el("tableWrap").innerHTML=tableMarkup(matrix,matrix.rows,matrix.columns);el("printSheets").innerHTML=printPages(matrix);fitPrintPages();el("result").hidden=false;status("تم تجهيز الكشف: "+desc);
  }catch(e){if(token===generation){matrix=null;status("تعذر تحميل الدرجات: "+e.message)}}
  finally{if(token===generation)el("show").disabled=false}
 }
@@ -148,7 +191,7 @@ function exportExcel(){
  if(typeof XLSX==="undefined"){const quote=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"',csv="\uFEFF"+rows.map(r=>r.map(quote).join(",")).join("\r\n"),a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download=filename+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:6},{wch:20},{wch:38},{wch:10},...m.columns.map(()=>({wch:24}))];wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"كشف الدرجات");XLSX.writeFile(wb,filename+".xlsx");
 }
-el("grade").addEventListener("change",changed);el("scope").addEventListener("change",changed);el("show").addEventListener("click",show);el("print").addEventListener("click",()=>{if(matrix)window.print()});el("excel").addEventListener("click",exportExcel);init();
+el("grade").addEventListener("change",changed);el("scope").addEventListener("change",changed);el("show").addEventListener("click",show);el("print").addEventListener("click",()=>{if(matrix){fitPrintPages();window.print()}});el("excel").addEventListener("click",exportExcel);init();
 </script>
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
