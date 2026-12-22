@@ -52,8 +52,8 @@ async function protect(){
  const d=await db.collection("users").doc(actor).get(),u=d.data()||{};
  if(!d.exists||norm(u.role)!=="supervisor"||u.active===false||u.permissions?.analysisView===false||u.permissions?.studentReportView===false||u.permissions?.gradesView===false)throw Error("حسابك لا يملك صلاحية تصدير شهادات الطلاب.");
  const type=norm(u.supervisorType||"general_supervisor");
- if(type==="supervisor")allowedTeachers=new Set((u.assignedTeacherEmails||[]).map(norm));
- else if(!["general_supervisor","manager","deputy"].includes(type))throw Error("هذه الصفحة غير متاحة لنوع الحساب الحالي.");
+ if(!["supervisor","general_supervisor","manager","deputy"].includes(type))throw Error("هذه الصفحة غير متاحة لنوع الحساب الحالي.");
+ if(type==="supervisor"||u.teacherScopeMode==="assigned")allowedTeachers=new Set((Array.isArray(u.assignedTeacherEmails)?u.assignedTeacherEmails:[]).map(norm).filter(Boolean));
 }
 function subjectIdsFor(s){return new Set([...teachers.flatMap(t=>(t.assignments||[]).filter(a=>assignmentApplies(a,s)).map(a=>txt(a.subjectId))),...tests.filter(t=>testApplies(t,s)&&txt(t.subjectId)).map(t=>txt(t.subjectId))])}
 function sectionsFor(g){return [...new Set(students.filter(s=>txt(s.grade)===g).map(s=>txt(s.section)))].sort(sort)}
@@ -64,15 +64,7 @@ function sectionPermitted(g,section){
  return !!section&&teachers.filter(teacherAllowed).some(t=>(Array.isArray(t.assignments)?t.assignments:[]).some(a=>txt(a.grade)===g&&txt(a.section)===section));
 }
 function allowedSections(g){return sectionsFor(g).filter(section=>sectionPermitted(g,section))}
-function gradePermitted(g){
- if(!allowedTeachers)return true;
- const sections=[...new Set(students.filter(s=>txt(s.grade)===g).map(s=>txt(s.section)))];
- return sections.length>0&&sections.every(section=>{
-  const s={grade:g,section},ids=subjectIdsFor(s);
-  const covered=new Set(teachers.filter(teacherAllowed).flatMap(t=>(t.assignments||[]).filter(a=>assignmentApplies(a,s)).map(a=>txt(a.subjectId))));
-  return section&&ids.size>0&&[...ids].every(id=>covered.has(id))&&tests.filter(t=>testApplies(t,s)).every(t=>!testOwner(t)||allowedTeachers.has(testOwner(t)));
- });
-}
+function gradePermitted(g){return allowedSections(g).length>0}
 async function init(){
  try{
   await protect();
@@ -90,11 +82,11 @@ function selectionPermitted(g,v){return !!g&&(v==="all"?gradePermitted(g):v.star
 function gradeChanged(){
  const g=el("grade").value,section=el("section"),list=g?allowedSections(g):[];
  const options=[new Option(g?"اختر الشعبة":"اختر الصف أولًا","")];
- if(g&&gradePermitted(g))options.push(new Option("الصف كاملًا (جميع الشعب)","all"));
+ if(g&&gradePermitted(g))options.push(new Option(list.length===sectionsFor(g).length?"الصف كاملًا (جميع الشعب)":"جميع الشعب المسندة","all"));
  list.forEach(s=>options.push(new Option(s||"بدون شعبة","s:"+s)));
  section.replaceChildren(...options);section.disabled=!g||!list.length;
  if(g&&gradePermitted(g))section.value="all";else if(list.length===1)section.value="s:"+list[0];
- invalidate();if(g)status(gradePermitted(g)?"اختر الصف كاملًا أو شعبة محددة ونوع الاختبار.":"اختر إحدى الشعب المسندة إلى حسابك ونوع الاختبار.");
+ invalidate();if(g)status("اختر جميع الشعب المصرح بها أو شعبة محددة ونوع الاختبار.");
 }
 function invalidate(){generation++;models=[];el("resultPanel").hidden=true;el("preview").replaceChildren();el("printSheets").replaceChildren();el("show").disabled=!ready||!selectionPermitted(el("grade").value,el("section").value);}
 function exportFilename(){const v=el("section").value;return "شهادات-"+el("grade").value+(v.startsWith("s:")?"-"+(v.slice(2)||"بدون شعبة"):"")}
@@ -164,7 +156,7 @@ function showPreview(){
 async function show(){
  invalidate();const token=generation,g=el("grade").value,v=el("section").value,scope=el("scope").value;
  if(!ready||!selectionPermitted(g,v)){status("اختر صفًا وشعبة ضمن صلاحيات حسابك.");return;}
- el("show").disabled=true;status(v==="all"?"جاري تجميع الدرجات لجميع شعب الصف…":"جاري تجميع الدرجات للشعبة المختارة…");
+ el("show").disabled=true;status(v==="all"?"جاري تجميع الدرجات لجميع الشعب المصرح بها…":"جاري تجميع الدرجات للشعبة المختارة…");
  try{
   const roster=students.filter(s=>txt(s.grade)===g&&(v==="all"||txt(s.section)===v.slice(2))).filter(s=>sectionPermitted(g,txt(s.section))).sort((a,b)=>sort(a.section,b.section)||sort(a.name,b.name)||sort(a.code,b.code));
   if(new Set(roster.map(s=>s.code)).size!==roster.length)throw Error("توجد أرقام طلاب مكررة في الصف؛ راجع بيانات الطلاب قبل التصدير.");
