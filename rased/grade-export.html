@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>راصد | كشف درجات الصف</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="rased-readonly-guard.js?v=20261120-3"></script>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f2;color:#173d37;font-family:Tahoma,Arial,sans-serif}button,select{font:inherit}header{padding:20px 4vw;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#075347;color:#fff}header .brand{display:flex;align-items:center;gap:14px}header img{width:60px;height:60px;object-fit:contain;background:#fff;border-radius:9px}header h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:#e1eee7;font-size:13px}nav{display:flex;gap:10px;flex-wrap:wrap}nav a{text-decoration:none;color:#fff;border:1px solid #abcfc4;border-radius:9px;padding:11px 15px}nav a.primary{background:#fff;color:#075347;font-weight:bold}
+main{max-width:1500px;margin:auto;padding:22px}.panel{background:#fff;border:1px solid #d3dfdc;border-radius:13px;padding:20px;margin-bottom:17px;box-shadow:0 2px 12px #1e433610}.filters{display:grid;grid-template-columns:minmax(170px,1fr) minmax(170px,1fr) auto;align-items:end;gap:15px}.field label{font-weight:bold;display:block;margin-bottom:7px;font-size:14px}select{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #bdcfc9;background:#fff;color:#173d37}button{border:1px solid #075347;color:#fff;background:#075347;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer}button.secondary{background:#fff;color:#075347}button:disabled,select:disabled{opacity:.45;cursor:not-allowed}h2{margin:0 0 15px;font-size:19px}.hint{color:#4c6960;margin:10px 0 0;font-size:13px;line-height:1.7}.status{font-size:14px;font-weight:bold;line-height:1.6;margin:12px 0 0}.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}.toolbar h2{margin:0 0 5px}.toolbar p{margin:0;color:#526962;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.table-wrap{overflow:auto;border:1px solid #c7d8d2;border-radius:9px;max-height:70vh}
+table{width:100%;border-collapse:collapse;table-layout:fixed;color:#233d38}.screen-table{min-width:700px}.screen-table th{position:sticky;top:0;z-index:1}th,td{border:1px solid #c7d8d2;padding:12px 8px;text-align:center;font-size:14px;line-height:1.35;overflow-wrap:anywhere}th{font-weight:bold;background:#ecf3ef;color:#145447}th small{display:block;font-size:11px;margin-top:3px;color:#526962}td.student,th.student{text-align:right;padding-right:10px}td.student{font-weight:bold}.screen-table tr:nth-child(even){background:#f7faf8}.screen-table tr.section-start td{border-top:2px solid #7faaa0}.score{font-weight:bold;white-space:nowrap;font-variant-numeric:tabular-nums}.muted{color:#60776f}.missing{color:#a2611f}.small{font-size:10px;display:block;margin-top:2px;line-height:1.2}.legend{margin:12px 0 0;font-size:12px;color:#566d65;line-height:1.7}.print-only{display:none}
+@media(max-width:700px){main{padding:12px}.panel{padding:15px}.filters{grid-template-columns:1fr}.actions{width:100%}.actions button{flex:1}header{padding:16px}}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}header,.no-print,#alfalah-designer-credit{display:none!important}main{margin:0;padding:0;max-width:none}.print-only{display:block}.print-page{break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;display:block}.print-page:last-child{break-after:auto;page-break-after:auto}.paper-head{display:grid;grid-template-columns:22mm 1fr 22mm;align-items:center;text-align:center;margin-bottom:2mm;border-bottom:1px solid #777;padding-bottom:1.6mm}.paper-head img{width:17mm;height:17mm;object-fit:contain}.paper-head h2{font-size:14pt;margin:0 0 1mm;color:#111}.paper-head p{font-size:10pt;margin:0;line-height:1.4}.paper-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2mm;margin-bottom:2mm;font-size:9.5pt;font-weight:bold}.paper-table{width:100%;table-layout:fixed;break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #999;color:#111!important;background:#fff!important;padding:1.35mm .8mm;font-size:9.8pt;line-height:1.18;vertical-align:middle}th{font-weight:bold;background:#f3f3f3!important;font-size:9.5pt}th small{font-size:8pt;margin-top:.4mm;color:#333!important}td.student,th.student{padding-right:1.5mm}.small{font-size:7.5pt;margin-top:0;color:#333!important}tr{break-inside:avoid;page-break-inside:avoid}.section-start td{border-top:1.5px solid #555}.paper-footer{margin-top:2mm;font-size:8.5pt;color:#333;display:flex;justify-content:space-between;gap:3mm;align-items:center}.paper-sign{display:flex;justify-content:space-evenly;gap:10mm;text-align:center;font-size:9pt;line-height:1.4;margin-top:1.8mm}.paper-sign span{display:block;color:#444;font-size:8pt}
+}
+</style></head>
+<body><header><div class="brand"><img src="logo.jpeg" alt="شعار مدارس الفلاح"><div><h1>كشف درجات الصف</h1><p>راصد | التصدير النهائي</p></div></div><nav><a href="final-export.html" class="primary">الشهادات الفردية</a><a href="analysis.html">العودة إلى التحليل</a></nav></header>
+<main>
+<section class="panel no-print"><h2>الكشف المجمّع للصف الدراسي</h2><div class="filters"><div class="field"><label for="grade">الصف الدراسي</label><select id="grade" disabled><option value="">جاري التحميل…</option></select></div><div class="field"><label for="scope">نوع الاختبار</label><select id="scope"><option value="period1">الفترة الأولى</option><option value="period2">الفترة الثانية</option><option value="final">الاختبار النهائي</option><option value="official">الفترتان والنهائي</option><option value="diagnostic">اختبار تشخيصي</option><option value="unit">اختبار وحدة</option><option value="short">اختبار قصير / عادي</option><option value="other">أخرى / غير مصنف</option><option value="all">جميع الاختبارات المسجلة</option></select></div><button id="show" disabled>عرض كشف الدرجات</button></div><p class="hint">يظهر كل طالب في صف واحد والمواد في أعمدة، لجميع الشعب المصرح بها في الصف المختار.</p><p id="status" class="status" role="status" aria-live="polite">جاري التحقق من الحساب…</p></section>
+<section id="result" class="panel no-print" hidden><div class="toolbar"><div><h2 id="resultTitle">كشف الدرجات</h2><p id="resultInfo"></p></div><div class="actions"><button id="print">طباعة / PDF أفقي</button><button id="excel" class="secondary">تصدير Excel</button></div></div><div class="table-wrap" id="tableWrap"></div><p class="legend">0 = درجة صفر مرصودة. غ = غائب. — = لا توجد درجة مرصودة. لا اختبار = لم يُسجل اختبار لهذه المادة في الشعبة. جزئي = بعض درجات الاختبارات غير مكتملة. إذا تعددت اختبارات النوع الواحد لمادة ما، يُعرض مجموع درجاتها.</p></section>
+<div id="printSheets" class="print-only"></div>
+</main>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd",storageBucket:"results2026-7c0dd.firebasestorage.app",messagingSenderId:"241421115694",appId:"1:241421115694:web:96f55fd9fd1d5b18b31abf"};
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
+const el=id=>document.getElementById(id), txt=v=>String(v??"").trim(), norm=v=>txt(v).toLowerCase(), esc=v=>txt(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CAT={period1:"الفترة الأولى",period2:"الفترة الثانية",final:"النهائي",other:"اختبارات أخرى"}, colKeys=["period1","period2","final","other"];
+const sort=(a,b)=>txt(a).localeCompare(txt(b),"ar",{numeric:true}), key=(...parts)=>JSON.stringify(parts.map(txt));
+const fmt=n=>Number.isFinite(n)?Number(n.toFixed(2)).toString():"—";
+const authGet=k=>(sessionStorage.getItem("rasedTabAuthReady")==="1"?sessionStorage.getItem(k):sessionStorage.getItem(k)||localStorage.getItem(k))||"";
+const role=norm(authGet("currentUserRole")),actor=norm(authGet("currentUserEmail")||authGet("currentUser"));
+let students=[],tests=[],subjects=[],teachers=[],allowedTeachers=null,matrix=null,generation=0,ready=false;
+function status(s){el("status").textContent=s}
+function readDocs(snap){return snap.docs.map(d=>({...d.data(),id:d.id}))}
+function teacherId(t){return norm(t.id||t.email||t.username)}
+function teacherAllowed(t){return !allowedTeachers||allowedTeachers.has(teacherId(t))||allowedTeachers.has(norm(t.email))}
+function testOwner(t){return norm(t.teacherEmail||t.teacherUsername||t.createdByEmail)}
+function testApplies(t,s){return Array.isArray(t.classes)&&t.classes.some(c=>txt(c.grade)===txt(s.grade)&&txt(c.section)===txt(s.section))}
+function assignmentApplies(a,s){return txt(a.grade)===txt(s.grade)&&txt(a.section)===txt(s.section)&&txt(a.subjectId)}
+function rawCategory(t){return ["period1","period2","final","diagnostic","unit","short","other"].includes(t.examCategory)?t.examCategory:"other"}
+function category(t){return ["period1","period2","final"].includes(rawCategory(t))?rawCategory(t):"other"}
+function selectedTest(t,scope){return scope==="all"||(scope==="official"?category(t)!=="other":rawCategory(t)===scope)}
+async function protect(){
+ if(!actor||!["admin","superadmin","manager","supervisor"].includes(role))throw Error("هذه الصفحة للإدارة والإشراف المصرح لهما فقط.");
+ if(role!=="supervisor")return;
+ const d=await db.collection("users").doc(actor).get(),u=d.data()||{};
+ if(!d.exists||norm(u.role)!=="supervisor"||u.active===false||u.permissions?.analysisView===false||u.permissions?.studentReportView===false||u.permissions?.gradesView===false)throw Error("حسابك لا يملك صلاحية تصدير كشوف درجات الطلاب.");
+ const type=norm(u.supervisorType||"general_supervisor");
+ if(type==="supervisor")allowedTeachers=new Set((u.assignedTeacherEmails||[]).map(norm));
+ else if(!["general_supervisor","manager","deputy"].includes(type))throw Error("هذه الصفحة غير متاحة لنوع الحساب الحالي.");
+}
+function subjectIdsFor(s){return new Set([...teachers.flatMap(t=>(t.assignments||[]).filter(a=>assignmentApplies(a,s)).map(a=>txt(a.subjectId))),...tests.filter(t=>testApplies(t,s)&&txt(t.subjectId)).map(t=>txt(t.subjectId))])}
+function sectionsFor(g){return [...new Set(students.filter(s=>txt(s.grade)===g).map(s=>txt(s.section)))].sort(sort)}
+// Match the comprehensive student report: a restricted supervisor may export a class assigned to one of their teachers, never other classes.
+function sectionPermitted(g,section){
+ if(!g||!sectionsFor(g).includes(section))return false;
+ if(!allowedTeachers)return true;
+ return !!section&&teachers.filter(teacherAllowed).some(t=>(Array.isArray(t.assignments)?t.assignments:[]).some(a=>txt(a.grade)===g&&txt(a.section)===section));
+}
+function allowedSections(g){return sectionsFor(g).filter(section=>sectionPermitted(g,section))}
+
+function millis(v){if(!v)return 0;try{return typeof v.toMillis==="function"?v.toMillis():typeof v.seconds==="number"?v.seconds*1000:Date.parse(v)||0}catch{return 0}}
+function recordTime(r){return Math.max(millis(r?.updatedAt),millis(r?.adminOverrideAt),millis(r?.createdAt),millis(r?.lastImprovementAt))}
+function betterRecord(old,row,canonical){if(!old)return true;const a=recordTime(row),b=recordTime(old);if(a!==b)return a>b;return row.id===canonical&&old.id!==canonical}
+function sameRecord(r,t,s){return (!txt(r.testId)||txt(r.testId)===t.id)&&(!txt(r.studentCode)||txt(r.studentCode)===s.code)&&(!txt(r.grade)||txt(r.grade)===txt(s.grade))&&(!txt(r.section)||txt(r.section)===txt(s.section))&&(!txt(r.subjectId)||txt(r.subjectId)===txt(t.subjectId))}
+async function pool(items,n,fn){let next=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(next<items.length){const i=next++;await fn(items[i],i)}}))}
+async function readMarks(test,roster,map){
+ const relevant=roster.filter(s=>testApplies(test,s)),byCode=new Map(relevant.map(s=>[s.code,s])),found=new Map(),canonicalSeen=new Set();
+ const snap=await db.collection("grades").where("testId","==",test.id).get();
+ snap.docs.forEach(d=>{const r={...d.data(),id:d.id},code=txt(r.studentCode),s=byCode.get(code);if(!s||!sameRecord(r,test,s))return;const canonical=test.id+"_"+code;if(d.id===canonical)canonicalSeen.add(code);if(betterRecord(found.get(code),r,canonical))found.set(code,r)});
+ await pool(relevant.filter(s=>!canonicalSeen.has(s.code)),8,async s=>{
+  const canonical=test.id+"_"+s.code,d=await db.collection("grades").doc(canonical).get();
+  if(!d.exists)return;
+  const r={...d.data(),id:d.id};if(sameRecord(r,test,s)&&betterRecord(found.get(s.code),r,canonical))found.set(s.code,r);
+ });
+ found.forEach((r,code)=>map.set(key(test.id,code),r));
+}
+function resultOf(t,r){
+ const full=Number(t.fullMark??r?.fullMark);const validFull=Number.isFinite(full)&&full>0;
+ if(!validFull)return {mark:null,full:0,state:"invalid"};
+ if(!r)return {mark:null,full,state:"missing"};
+ if(norm(r.attendance)==="absent")return {mark:null,full,state:"absent"};
+ const raw=r.mark,mark=Number(raw);
+ return raw!==null&&raw!==undefined&&txt(raw)!==""&&Number.isFinite(mark)&&mark>=0&&mark<=full?{mark,full,state:"recorded"}:{mark:null,full,state:"missing"};
+}
+function sum(items){const y={earned:0,max:0,count:items.length,recorded:0,absent:0,missing:0};for(const i of items){y.max+=i.full;if(i.state==="recorded"){y.earned+=i.mark;y.recorded++}else if(i.state==="absent")y.absent++;else y.missing++}return y}
+function complete(a){return a.count>0&&a.recorded===a.count&&a.max>0}
+
+function byGrade(g){const sections=new Set(allowedSections(g));return students.filter(s=>txt(s.grade)===g&&sections.has(txt(s.section))).sort((a,b)=>sort(a.section,b.section)||sort(a.name,b.name)||sort(a.code,b.code))}
+function gradeCoverage(g){const all=sectionsFor(g),allowed=allowedSections(g);return {all,allowed,full:all.length>0&&all.length===allowed.length}}
+async function init(){
+ try{
+  await protect();status("جاري تحميل الصفوف والمواد والإسنادات…");
+  const [ss,ts,su,tr]=await Promise.all([db.collection("students").get(),db.collection("tests").get(),db.collection("subjects").get(),db.collection("teachers").get()]);
+  students=readDocs(ss).map(s=>({...s,code:txt(s.code||s.id)}));tests=readDocs(ts).filter(t=>txt(t.subjectId));subjects=readDocs(su);teachers=readDocs(tr);
+  const grades=[...new Set(students.map(s=>txt(s.grade)).filter(Boolean))].sort(sort).filter(g=>allowedSections(g).length>0);
+  el("grade").replaceChildren(new Option("اختر الصف",""),...grades.map(g=>new Option(g,g)));
+  if(!grades.length)throw Error("لا توجد صفوف أو شعب مسندة إلى حسابك.");
+  ready=true;el("grade").disabled=false;status("اختر الصف ونوع الاختبار لعرض كشف الدرجات.");
+ }catch(e){status("تعذر فتح كشف الدرجات: "+e.message)}
+}
+function invalidate(){generation++;matrix=null;el("result").hidden=true;el("tableWrap").replaceChildren();el("printSheets").replaceChildren();el("show").disabled=!ready||!el("grade").value}
+function changed(){invalidate();const g=el("grade").value;if(g){const c=gradeCoverage(g);status(c.full?"سيتم عرض جميع شعب الصف ("+c.allowed.length+" شعبة).":"سيتم عرض الشعب المصرح بها فقط ("+c.allowed.length+" من "+c.all.length+" شعبة).")}}
+function buildMatrix(g,scope,roster,selectedTests,marks){
+ const bySubject=new Map();
+ for(const t of selectedTests){const id=txt(t.subjectId);if(!bySubject.has(id))bySubject.set(id,[]);bySubject.get(id).push(t)}
+ const columns=[...bySubject].map(([id,list])=>({id,name:txt(subjects.find(x=>txt(x.id)===id)?.name||list[0]?.subjectName||id),list})).sort((a,b)=>sort(a.name,b.name));
+ const rows=roster.map((student,index)=>({student,index:index+1,values:new Map(columns.map(c=>[c.id,sum(c.list.filter(t=>testApplies(t,student)).map(t=>resultOf(t,marks.get(key(t.id,student.code)))))]))}));
+ for(const c of columns){const maxes=new Set(rows.map(r=>r.values.get(c.id)).filter(v=>v.count&&v.max>0).map(v=>fmt(v.max)));c.max=maxes.size===1?[...maxes][0]:null;c.variable=maxes.size>1}
+ return {grade:g,scope,scopeLabel:el("scope").selectedOptions[0]?.textContent||scope,coverage:gradeCoverage(g),rows,columns};
+}
+function cell(v,col){
+ if(!v?.count)return {value:"لا اختبار",className:"muted",detail:""};
+ if(!v.recorded){if(v.absent===v.count)return {value:"غ",className:"missing",detail:"غائب"};return {value:"—",className:"missing",detail:v.absent?"غياب / غير مرصود":"غير مرصود"}}
+ return {value:(col.max!==null&&complete(v))?fmt(v.earned):fmt(v.earned)+" / "+fmt(v.max),className:complete(v)?"score":"score missing",detail:complete(v)?"":"جزئي"};
+}
+function tableMarkup(m,rows,cols,printMode=false){
+ const studentWidth=printMode?21:24,numberWidth=3,sectWidth=6,subjectWidth=(100-studentWidth-numberWidth-sectWidth)/Math.max(cols.length,1);
+ return '<table class="'+(printMode?"paper-table":"screen-table")+'" '+(printMode?"":'style="min-width:'+Math.max(700,295+cols.length*100)+'px"')+'><colgroup><col style="width:'+numberWidth+'%"><col style="width:'+studentWidth+'%"><col style="width:'+sectWidth+'%">'+cols.map(()=>'<col style="width:'+subjectWidth+'%">').join("")+'</colgroup><thead><tr><th>م</th><th class="student">اسم الطالب</th><th>الشعبة</th>'+cols.map(c=>'<th>'+esc(c.name)+'<small>'+(c.max!==null?"من "+esc(c.max):c.variable?"حسب الاختبار":"—")+'</small></th>').join("")+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i&&txt(rows[i-1].student.section)!==txt(r.student.section)?"section-start":"")+'"><td>'+r.index+'</td><td class="student">'+esc(r.student.name||"—")+(printMode?"":'<span class="small muted">'+esc(r.student.code)+'</span>')+'</td><td>'+esc(r.student.section||"—")+'</td>'+cols.map(c=>{const x=cell(r.values.get(c.id),c);return '<td class="'+x.className+'" title="'+esc(x.detail)+'">'+esc(x.value)+(x.detail&&x.detail!=="غائب"&&x.detail!=="غير مرصود"?'<span class="small">'+esc(x.detail)+'</span>':'')+'</td>'}).join("")+'</tr>').join("")+'</tbody></table>';
+}
+function printPages(m){
+ // 20 students per A4 landscape page; keep all subject columns together when practical.
+ const perPage=20,maxCols=11,groups=[];for(let i=0;i<m.columns.length;i+=maxCols)groups.push(m.columns.slice(i,i+maxCols));
+ const blocks=[];for(let start=0;start<m.rows.length;start+=perPage){const rows=m.rows.slice(start,start+perPage);groups.forEach((cols,idx)=>blocks.push({rows,cols,idx}))}
+ return blocks.map((b,i)=>'<section class="print-page"><div class="paper-head"><img src="logo.jpeg" alt="شعار المدرسة"><div><h2>مدارس الفلاح الأهلية</h2><p>كشف درجات الصف • '+esc(m.scopeLabel)+'</p></div><div></div></div><div class="paper-meta"><span>الصف: '+esc(m.grade)+'</span><span>'+(m.coverage.full?"جميع شعب الصف":"الشعب المصرح بها فقط")+' ('+m.coverage.allowed.length+')</span><span>عدد الطلاب: '+m.rows.length+'</span><span>الصفحة '+(i+1)+' من '+blocks.length+(groups.length>1?" | مجموعة مواد "+(b.idx+1)+" من "+groups.length:"")+'</span></div>'+tableMarkup(m,b.rows,b.cols,true)+'<div class="paper-footer"><span>غ = غائب | — = غير مرصود | لا اختبار = غير مسجل | جزئي = غير مكتمل</span><span>تصميم محمد عامر أحمد</span></div><div class="paper-sign"><div><span>المشرف العام</span><b>أحمد سمير عباس</b></div><div><span>مدير المدرسة</span><b>عبد العزيز بن إبراهيم القحطاني</b></div></div></section>').join("");
+}
+async function show(){
+ invalidate();const token=generation,g=el("grade").value,scope=el("scope").value;if(!ready||!g)return;
+ const roster=byGrade(g);if(!roster.length){status("لا يوجد طلاب ضمن صلاحيات هذا الصف.");return}
+ if(new Set(roster.map(s=>s.code)).size!==roster.length){status("توجد أرقام طلاب مكررة؛ راجع بيانات الطلاب.");return}
+ const relevant=tests.filter(t=>selectedTest(t,scope)&&roster.some(s=>testApplies(t,s)));
+ if(!relevant.length){status("لا توجد اختبارات من النوع المختار للصف. جرّب نوعًا آخر.");return}
+ el("show").disabled=true;status("جاري تحميل درجات "+roster.length+" طالب من "+gradeCoverage(g).allowed.length+" شعبة…");
+ try{
+  const marks=new Map();await pool(relevant,4,t=>readMarks(t,roster,marks));if(token!==generation)return;
+  matrix=buildMatrix(g,scope,roster,relevant,marks);el("resultTitle").textContent="كشف درجات "+g+" — "+matrix.scopeLabel;
+  const desc=matrix.rows.length+" طالب • "+matrix.columns.length+" مادة • "+matrix.coverage.allowed.length+" شعبة"+(matrix.coverage.full?" (الصف كاملًا)":" من "+matrix.coverage.all.length+" (الشعب المسندة فقط)");
+  el("resultInfo").textContent=desc;el("tableWrap").innerHTML=tableMarkup(matrix,matrix.rows,matrix.columns);el("printSheets").innerHTML=printPages(matrix);el("result").hidden=false;status("تم تجهيز الكشف: "+desc);
+ }catch(e){if(token===generation){matrix=null;status("تعذر تحميل الدرجات: "+e.message)}}
+ finally{if(token===generation)el("show").disabled=false}
+}
+function exportExcel(){
+ if(!matrix)return;const m=matrix,rows=[["الصف",m.grade,"نوع الاختبار",m.scopeLabel],["النطاق",m.coverage.full?"الصف كاملًا":"الشعب المصرح بها فقط"],["م","رقم الطالب","اسم الطالب","الشعبة",...m.columns.map(c=>c.name+(c.max!==null?" (من "+c.max+")":" (حسب الاختبار)"))]];
+ m.rows.forEach(r=>rows.push([r.index,r.student.code,r.student.name,r.student.section,...m.columns.map(c=>{const x=cell(r.values.get(c.id),c);if(complete(r.values.get(c.id))&&c.max!==null)return r.values.get(c.id).earned;return x.value+(x.detail&&x.detail!=="غائب"?" ("+x.detail+")":"")})]));
+ const filename="كشف درجات-"+m.grade+"-"+m.scopeLabel;
+ if(typeof XLSX==="undefined"){const quote=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"',csv="\uFEFF"+rows.map(r=>r.map(quote).join(",")).join("\r\n"),a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download=filename+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:6},{wch:20},{wch:38},{wch:10},...m.columns.map(()=>({wch:24}))];wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"كشف الدرجات");XLSX.writeFile(wb,filename+".xlsx");
+}
+el("grade").addEventListener("change",changed);el("scope").addEventListener("change",changed);el("show").addEventListener("click",show);el("print").addEventListener("click",()=>{if(matrix)window.print()});el("excel").addEventListener("click",exportExcel);init();
+</script>
+<!-- alfalah-designer-credit:start -->
+<style id="alfalah-designer-credit-style">#alfalah-designer-credit{display:none!important}@media print{#alfalah-designer-credit{display:none!important}}</style><div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
+<!-- alfalah-designer-credit:end -->
+</body></html>
