@@ -70,25 +70,6 @@ tr{break-inside:avoid!important;page-break-inside:avoid!important}.legend{margin
 </style>
 
 <link rel="stylesheet" href="rased-theme.css">
-<style id="unified-analysis-print">
-.analysis-signatures{display:none}
-@media print{
-@page{size:A4 portrait;margin:6mm}
-.container > :not(#analysisArea),.screen-header,.screen-footer,#alfalah-designer-credit{display:none!important}
-.report{box-sizing:border-box!important;break-inside:avoid!important;page-break-inside:avoid!important;zoom:var(--analysis-print-zoom,1)}
-.report-header{margin-bottom:1mm!important;padding:1mm!important}
-.kpis{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:.7mm!important;margin-bottom:1mm!important}
-.kpis .kpi{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:1mm!important;min-height:0!important;padding:.8mm!important;background:white!important;border:1px solid #bbb!important}
-.kpi-label{min-height:0!important;font-size:6.5pt!important}.kpi-value{font-size:8pt!important;line-height:1.1!important}
-.level-box,.chart-box{margin-bottom:1mm!important;padding:.7mm!important}
-.chart-area{height:21mm!important}.axis,.plot{height:16mm!important}.bar-label{top:16.5mm!important}
-.students-box th,.students-box td{height:auto!important;padding:.65mm .8mm!important;line-height:1.12!important}
-.students-box td{font-size:7.5pt!important}.students-box td.student-name{font-size:8pt!important}
-.analysis-signatures{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;text-align:center;margin-top:2mm;font-size:8pt;break-inside:avoid}
-.analysis-signatures div{border-top:1px solid #888;padding-top:1mm}.analysis-signatures strong{display:block;margin-top:.7mm}
-.report-footer{margin-top:1mm!important}
-}
-</style>
 </head>
 <body>
 <header class="screen-header"><img src="logo.jpeg" class="screen-logo" alt="شعار المدرسة"><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد - تحليل نتائج الاختبار</p><div class="screen-actions"><button class="back-btn" onclick="goBack()">↩ رجوع</button><button class="print-btn" onclick="printAnalysis()">🖨️ طباعة / PDF</button></div></header>
@@ -207,7 +188,7 @@ ${buildKpi("نسبة مجموع الدرجات",totalMarksRate.toFixed(1)+"%","p
 ${buildChart(high.length,medium.length,care.length,cases.length,present.length)}
 <div class="students-box"><div class="students-title">تفاصيل درجات الطلاب</div>${buildStudentsTable()}</div>
 <div class="legend"><div class="legend-item"><span class="dot green"></span>مرتفع ≥ ${limits.high}%</div><div class="legend-item"><span class="dot blue"></span>متوسط</div><div class="legend-item"><span class="dot yellow"></span>أولى بالرعاية</div><div class="legend-item"><span class="dot red"></span>دراسة حالة</div><div class="legend-item"><span class="dot gray"></span>غائب / لم يتم الرصد</div></div>
-<div class="analysis-signatures"><div>${escapeHtml(role==="teacher"?"معلم المادة":role==="supervisor"?"المشرف":role==="manager"?"المشرف العام":"الإدارة")}<strong>${escapeHtml(currentTeacher?.name||analysisAuthGet("currentUserName")||analysisAuthGet("currentUserEmail")||analysisAuthGet("currentUser")||"غير متاح")}</strong></div><div>المشرف العام<strong>أحمد سمير</strong></div><div>مدير المدرسة<strong>عبد العزيز القحطاني</strong></div></div><div class="report-footer"><span>نظام راصد - مدارس الفلاح الأهلية</span><span>تصميم محمد عامر أحمد - 2026</span></div>
+<div class="report-footer"><span>نظام راصد - مدارس الفلاح الأهلية</span><span>تصميم محمد عامر أحمد - 2026</span></div>
 </div>`;
 setPrintDensity()}
 function buildKpi(label,value,type){return`<div class="kpi ${type}"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div></div>`}
