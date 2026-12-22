@@ -70,6 +70,22 @@ tr{break-inside:avoid!important;page-break-inside:avoid!important}.legend{margin
 </style>
 
 <link rel="stylesheet" href="rased-theme.css">
+<style id="final-analysis-print">
+.print-signatures{display:none}
+@media print{
+@page{size:A4 portrait;margin:6mm}
+body .container > :not(#analysisArea){display:none!important}
+body #analysisArea .report .kpis{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:1mm!important;margin:1mm 0!important}
+body #analysisArea .report .kpis .kpi{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;min-height:0!important;height:auto!important;padding:.6mm 1mm!important;border:1px solid #b9c4cc!important;background:white!important;border-radius:3mm!important;box-shadow:none!important}
+body #analysisArea .report .kpi-label{font-size:6pt!important;min-height:0!important;margin:0!important}
+body #analysisArea .report .kpi-value{font-size:9pt!important;line-height:1.1!important;margin:0!important}
+body #analysisArea .report .students-box table td,body #analysisArea .report .students-box table th{padding:.5mm .7mm!important;height:auto!important;line-height:1.15!important;font-size:7pt!important}
+body #analysisArea .report .students-box table td.student-name{font-size:7.5pt!important}
+body #analysisArea .report .print-signatures{display:grid!important;grid-template-columns:repeat(3,1fr);gap:2mm;text-align:center;font-size:8pt;margin-top:2mm;break-inside:avoid}
+.print-signatures div{border-top:1px solid #888;padding-top:1mm}.print-signatures b{display:block;margin-top:1mm}
+body #analysisArea .report{break-inside:avoid!important;zoom:var(--rased-print-scale,1)}
+}
+</style>
 </head>
 <body>
 <header class="screen-header"><img src="logo.jpeg" class="screen-logo" alt="شعار المدرسة"><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد - تحليل نتائج الاختبار</p><div class="screen-actions"><button class="back-btn" onclick="goBack()">↩ رجوع</button><button class="print-btn" onclick="printAnalysis()">🖨️ طباعة / PDF</button></div></header>
@@ -199,7 +215,9 @@ function buildStudentsTable(){if(!analyzedStudents.length)return`<div class="emp
 function setPrintDensity(){document.body.classList.remove("print-small-class","print-large-class");if(analyzedStudents.length<=22)document.body.classList.add("print-small-class");else if(analyzedStudents.length<=30)document.body.classList.add("print-large-class")}
 function showSelectedInfo(){const box=el("selectedInfo");if(!selectedTest){box.style.display="none";return}box.style.display="block";box.textContent=selectedSubjectName+" | "+selectedGrade+" / "+selectedSection+" | "+selectedTest.name+" | الدرجة النهائية: "+selectedTest.fullMark+(selectedTest.date?" | "+selectedTest.date:"")}
 function clearAnalysis(){students=[];gradeRecords=[];analyzedStudents=[];document.body.classList.remove("print-small-class","print-large-class");el("selectedInfo").style.display="none";el("analysisArea").innerHTML=`<div class="empty">اختر المادة والصف والشعبة والاختبار لعرض التحليل.</div>`}
-function printAnalysis(){if(!selectedTest){alert("اختر الاختبار أولًا.");return}if(!students.length){alert("لا توجد بيانات للطباعة.");return}setPrintDensity();window.print()}
+function printAnalysis(){if(!selectedTest){alert("اختر الاختبار أولًا.");return}if(!students.length){alert("لا توجد بيانات للطباعة.");return}setPrintDensity();const report=document.querySelector("#analysisArea .report");if(report){let sig=report.querySelector(".print-signatures");if(!sig){sig=document.createElement("div");sig.className="print-signatures";report.insertBefore(sig,report.querySelector(".report-footer"))}sig.replaceChildren();const name=analysisAuthGet("currentUserName")||currentTeacher?.name||analysisAuthGet("currentUserEmail")||analysisAuthGet("currentUser")||"غير متاح";[[role==="teacher"?"المعلم":role==="supervisor"?"المشرف":"الإدارة",name],["المشرف العام","أحمد سمير"],["مدير المدرسة","عبد العزيز القحطاني"]].forEach(([label,value])=>{const d=document.createElement("div"),b=document.createElement("b");d.textContent=label;b.textContent=value;d.append(b);sig.append(d)})}window.print()}
+window.addEventListener("beforeprint",()=>{const r=document.querySelector("#analysisArea .report");if(!r)return;r.style.setProperty("--rased-print-scale","1");const h=r.getBoundingClientRect().height;if(h>275*96/25.4)r.style.setProperty("--rased-print-scale",String(275*96/25.4/h))});
+window.addEventListener("afterprint",()=>document.querySelector("#analysisArea .report")?.style.removeProperty("--rased-print-scale"));
 function goBack(){if(isTeacher)location.href="teacher.html";else location.href=(role==="manager"?"manager.html":(role==="supervisor"?"supervisor-dashboard.html":"admin.html"))}
 function renderMode(){if(role==="supervisor")el("modeNote").innerHTML="<strong>المشرف:</strong> تظهر فقط مواد وفصول المعلمين المسندين إليك ("+supervisorTeacherEmails.size+" معلم)."+(!supervisorTeacherEmails.size?" لا توجد إسنادات؛ راجع الإدارة.":"");else if(role==="manager")el("modeNote").innerHTML="<strong>المشرف العام:</strong> يمكنك تحليل نتائج جميع المواد والفصول في المدرسة (عرض وتحليل فقط).";else if(isAdmin)el("modeNote").innerHTML="<strong>الإدارة:</strong> يمكنك تحليل نتائج جميع المواد والفصول في المدرسة.";else el("modeNote").innerHTML="<strong>المعلم:</strong> يمكنك تحليل نتائج المواد والفصول المسندة إليك فقط."}
 async function applyIncoming(){if(!incoming.subjectId)return;if((isTeacher||role==="supervisor")&&!inAnalysisScope(incoming.subjectId,incoming.grade,incoming.section))return;const subjectSelect=el("subjectSelect");const subjectExists=[...subjectSelect.options].some(option=>option.value===incoming.subjectId);if(!subjectExists)return;subjectSelect.value=incoming.subjectId;selectedSubjectId=incoming.subjectId;const subject=subjects.find(s=>s.id===selectedSubjectId);selectedSubjectName=subject?.name||"";await fillGrades();if(incoming.grade){const gradeSelect=el("gradeSelect");const gradeExists=[...gradeSelect.options].some(option=>option.value===incoming.grade);if(gradeExists){gradeSelect.value=incoming.grade;selectedGrade=incoming.grade;await fillSections()}}if(incoming.section&&selectedGrade){const sectionSelect=el("sectionSelect");const sectionExists=[...sectionSelect.options].some(option=>option.value===incoming.section);if(sectionExists){sectionSelect.value=incoming.section;selectedSection=incoming.section;await loadTests()}}if(incoming.testId&&selectedSection){const testExists=tests.some(t=>t.id===incoming.testId);if(testExists){el("testSelect").value=incoming.testId;selectedTest=tests.find(t=>t.id===incoming.testId);showSelectedInfo();await loadResults()}}}
