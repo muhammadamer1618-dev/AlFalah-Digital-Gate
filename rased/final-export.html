@@ -21,8 +21,8 @@ html,body{margin:0!important;padding:0!important;background:white!important}body
 <body>
 <header><div class="brand"><img src="logo.jpeg" alt="شعار المدرسة"><div><h1>التصدير النهائي</h1><p>راصد | مدارس الفلاح الأهلية</p></div></div><a id="back" href="analysis.html">العودة إلى التحليل</a></header>
 <main>
-<section class="panel no-print"><h2>إصدار شهادات الصف</h2><div class="filters"><div class="field"><label for="grade">الصف الدراسي (جميع الشعب)</label><select id="grade" disabled><option value="">جاري التحميل…</option></select></div><div class="field"><label for="scope">نوع الاختبار / نطاق الدرجات</label><select id="scope"><option value="official">الفترتان والاختبار النهائي</option><option value="final">الاختبارات النهائية فقط</option><option value="period1">الفترة الأولى فقط</option><option value="period2">الفترة الثانية فقط</option><option value="diagnostic">اختبار تشخيصي</option><option value="unit">اختبار وحدة</option><option value="short">اختبار قصير / عادي</option><option value="other">أخرى / غير مصنف</option><option value="all">جميع الاختبارات المسجلة</option></select></div><button id="show" disabled>عرض الشهادات</button></div><p class="hint">لا حاجة لاختيار شعبة. تُجمع جميع الشعب، وتظهر الدرجات المعتمدة في راصد لكل مادة، بما فيها المواد التي لم يُرصد لها اختبار.</p><p id="status" class="status" role="status" aria-live="polite">جاري التحقق من الحساب…</p></section>
-<section id="resultPanel" class="panel no-print" hidden><div class="toolbar"><div class="field"><label for="previewStudent">معاينة شهادة الطالب</label><select id="previewStudent"></select></div><button id="printAll">طباعة / PDF لجميع الطلاب</button><button id="printOne" class="secondary">طباعة / PDF للطالب</button><button id="excel" class="secondary">تصدير Excel</button></div><p class="hint">الطباعة أفقية A4، شهادة مستقلة لكل طالب. اختر «حفظ بتنسيق PDF» في نافذة الطباعة للتصدير.</p></section>
+<section class="panel no-print"><h2>إصدار شهادات الصف</h2><div class="filters"><div class="field"><label for="grade">الصف الدراسي</label><select id="grade" disabled><option value="">جاري التحميل…</option></select></div><div class="field"><label for="section">الشعبة</label><select id="section" disabled><option value="">اختر الصف أولًا</option></select></div><div class="field"><label for="scope">نوع الاختبار / نطاق الدرجات</label><select id="scope"><option value="official">الفترتان والاختبار النهائي</option><option value="final">الاختبارات النهائية فقط</option><option value="period1">الفترة الأولى فقط</option><option value="period2">الفترة الثانية فقط</option><option value="diagnostic">اختبار تشخيصي</option><option value="unit">اختبار وحدة</option><option value="short">اختبار قصير / عادي</option><option value="other">أخرى / غير مصنف</option><option value="all">جميع الاختبارات المسجلة</option></select></div><button id="show" disabled>عرض الشهادات</button></div><p class="hint">اختر الصف ثم الشعبة. يمكنك اختيار الصف كاملًا إذا كانت صلاحيات حسابك تسمح بذلك. تظهر جميع مواد طلاب النطاق المختار وفق صلاحية تقرير الطالب الشامل.</p><p id="status" class="status" role="status" aria-live="polite">جاري التحقق من الحساب…</p></section>
+<section id="resultPanel" class="panel no-print" hidden><div class="toolbar"><div class="field"><label for="previewStudent">معاينة شهادة الطالب</label><select id="previewStudent"></select></div><button id="printAll">طباعة / PDF لطلاب الاختيار</button><button id="printOne" class="secondary">طباعة / PDF للطالب</button><button id="excel" class="secondary">تصدير Excel</button></div><p class="hint">الطباعة أفقية A4، شهادة مستقلة لكل طالب. اختر «حفظ بتنسيق PDF» في نافذة الطباعة للتصدير.</p></section>
 <div id="preview" class="preview no-print"></div><div id="printSheets" class="print-only"></div>
 </main>
 <script>
@@ -56,6 +56,14 @@ async function protect(){
  else if(!["general_supervisor","manager","deputy"].includes(type))throw Error("هذه الصفحة غير متاحة لنوع الحساب الحالي.");
 }
 function subjectIdsFor(s){return new Set([...teachers.flatMap(t=>(t.assignments||[]).filter(a=>assignmentApplies(a,s)).map(a=>txt(a.subjectId))),...tests.filter(t=>testApplies(t,s)&&txt(t.subjectId)).map(t=>txt(t.subjectId))])}
+function sectionsFor(g){return [...new Set(students.filter(s=>txt(s.grade)===g).map(s=>txt(s.section)))].sort(sort)}
+// Match the comprehensive student report: a restricted supervisor may export a class assigned to one of their teachers, never other classes.
+function sectionPermitted(g,section){
+ if(!g||!sectionsFor(g).includes(section))return false;
+ if(!allowedTeachers)return true;
+ return !!section&&teachers.filter(teacherAllowed).some(t=>(Array.isArray(t.assignments)?t.assignments:[]).some(a=>txt(a.grade)===g&&txt(a.section)===section));
+}
+function allowedSections(g){return sectionsFor(g).filter(section=>sectionPermitted(g,section))}
 function gradePermitted(g){
  if(!allowedTeachers)return true;
  const sections=[...new Set(students.filter(s=>txt(s.grade)===g).map(s=>txt(s.section)))];
@@ -72,13 +80,24 @@ async function init(){
   const [ss,ts,su,tr]=await Promise.all([db.collection("students").get(),db.collection("tests").get(),db.collection("subjects").get(),db.collection("teachers").get()]);
   students=readDocs(ss).map(s=>({...s,code:txt(s.code||s.id)}));
   tests=readDocs(ts).filter(t=>txt(t.subjectId));subjects=readDocs(su);teachers=readDocs(tr);
-  const grades=[...new Set(students.map(s=>txt(s.grade)).filter(Boolean))].sort(sort).filter(gradePermitted);
+  const grades=[...new Set(students.map(s=>txt(s.grade)).filter(Boolean))].sort(sort).filter(g=>allowedSections(g).length>0);
   el("grade").replaceChildren(new Option("اختر الصف",""),...grades.map(g=>new Option(g,g)));
-  if(!grades.length)throw Error(allowedTeachers?"لا يوجد صف كامل ضمن نطاق جميع المواد والشعب المسندة إليك. يلزم حساب مصرح لكامل الصف.":"لا توجد صفوف مسجلة.");
-  el("grade").disabled=false;ready=true;status("اختر الصف لعرض شهادات جميع طلابه.");
+  if(!grades.length)throw Error(allowedTeachers?"لا توجد شعب مسندة للمعلمين التابعين لحسابك. راجع إسناد المعلمين من الإدارة.":"لا توجد صفوف مسجلة.");
+  el("grade").disabled=false;ready=true;status("اختر الصف ثم الشعبة ونوع الاختبار.");
  }catch(e){status("تعذر فتح التصدير النهائي: "+e.message);el("grade").disabled=true}
 }
-function invalidate(){generation++;models=[];el("resultPanel").hidden=true;el("preview").replaceChildren();el("printSheets").replaceChildren();el("show").disabled=!ready||!el("grade").value;}
+function selectionPermitted(g,v){return !!g&&(v==="all"?gradePermitted(g):v.startsWith("s:")&&sectionPermitted(g,v.slice(2)))}
+function gradeChanged(){
+ const g=el("grade").value,section=el("section"),list=g?allowedSections(g):[];
+ const options=[new Option(g?"اختر الشعبة":"اختر الصف أولًا","")];
+ if(g&&gradePermitted(g))options.push(new Option("الصف كاملًا (جميع الشعب)","all"));
+ list.forEach(s=>options.push(new Option(s||"بدون شعبة","s:"+s)));
+ section.replaceChildren(...options);section.disabled=!g||!list.length;
+ if(g&&gradePermitted(g))section.value="all";else if(list.length===1)section.value="s:"+list[0];
+ invalidate();if(g)status(gradePermitted(g)?"اختر الصف كاملًا أو شعبة محددة ونوع الاختبار.":"اختر إحدى الشعب المسندة إلى حسابك ونوع الاختبار.");
+}
+function invalidate(){generation++;models=[];el("resultPanel").hidden=true;el("preview").replaceChildren();el("printSheets").replaceChildren();el("show").disabled=!ready||!selectionPermitted(el("grade").value,el("section").value);}
+function exportFilename(){const v=el("section").value;return "شهادات-"+el("grade").value+(v.startsWith("s:")?"-"+(v.slice(2)||"بدون شعبة"):"")}
 function millis(v){if(!v)return 0;try{return typeof v.toMillis==="function"?v.toMillis():typeof v.seconds==="number"?v.seconds*1000:Date.parse(v)||0}catch{return 0}}
 function recordTime(r){return Math.max(millis(r?.updatedAt),millis(r?.adminOverrideAt),millis(r?.createdAt),millis(r?.lastImprovementAt))}
 function betterRecord(old,row,canonical){if(!old)return true;const a=recordTime(row),b=recordTime(old);if(a!==b)return a>b;return row.id===canonical&&old.id!==canonical}
@@ -137,11 +156,11 @@ function showPreview(){
  el("printSheets").querySelectorAll(".sheet").forEach(s=>s.classList.toggle("selected-sheet",Number(s.dataset.studentIndex)===index));
 }
 async function show(){
- invalidate();const token=generation,g=el("grade").value,scope=el("scope").value;
- if(!ready||!g||!gradePermitted(g))return;
- el("show").disabled=true;status("جاري تجميع الدرجات لجميع شعب الصف…");
+ invalidate();const token=generation,g=el("grade").value,v=el("section").value,scope=el("scope").value;
+ if(!ready||!selectionPermitted(g,v)){status("اختر صفًا وشعبة ضمن صلاحيات حسابك.");return;}
+ el("show").disabled=true;status(v==="all"?"جاري تجميع الدرجات لجميع شعب الصف…":"جاري تجميع الدرجات للشعبة المختارة…");
  try{
-  const roster=students.filter(s=>txt(s.grade)===g).sort((a,b)=>sort(a.section,b.section)||sort(a.name,b.name)||sort(a.code,b.code));
+  const roster=students.filter(s=>txt(s.grade)===g&&(v==="all"||txt(s.section)===v.slice(2))).filter(s=>sectionPermitted(g,txt(s.section))).sort((a,b)=>sort(a.section,b.section)||sort(a.name,b.name)||sort(a.code,b.code));
   if(new Set(roster.map(s=>s.code)).size!==roster.length)throw Error("توجد أرقام طلاب مكررة في الصف؛ راجع بيانات الطلاب قبل التصدير.");
   if(!roster.length)throw Error("لا يوجد طلاب في الصف.");
   const relevant=tests.filter(t=>selectedTest(t,scope)&&roster.some(s=>testApplies(t,s))),marks=new Map();
@@ -154,7 +173,7 @@ async function show(){
   el("resultPanel").hidden=false;showPreview();
   status("تم تجهيز "+models.length+" شهادة في "+new Set(roster.map(s=>s.section)).size+" شعبة، منها "+models.filter(m=>m.complete).length+" مكتملة الرصد.");
  }catch(e){if(token===generation)status("تعذر تجهيز الشهادات: "+e.message)}
- finally{if(token===generation)el("show").disabled=false}
+ finally{if(token===generation)el("show").disabled=!selectionPermitted(el("grade").value,el("section").value)}
 }
 function print(one){if(!models.length)return;document.body.classList.toggle("print-one",one);window.print()}
 window.addEventListener("afterprint",()=>document.body.classList.remove("print-one"));
@@ -163,10 +182,10 @@ function exportExcel(){
  if(!models.length)return;
  const rows=[["الصف","الشعبة","رقم الطالب","اسم الطالب","المادة",...activeCols.map(columnName),"مجموع المادة","حالة الرصد","المجموع العام","النسبة العامة"]];
  for(const m of models){for(const r of m.rows){rows.push([m.student.grade,m.student.section,m.student.code,m.student.name,r.name,...activeCols.map(c=>plain(r.groups[c])),plain(r.total),rowStatus(r.total),m.complete?plain(m.total):"غير مكتمل",m.complete?fmt(m.total.earned/m.total.max*100)+"%":"—"])}}
- if(typeof XLSX==="undefined"){const quote=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"',csv="\uFEFF"+rows.map(r=>r.map(quote).join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="شهادات-"+el("grade").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
- const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((_,i)=>({wch:i===3?36:i===4?26:20}));wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"درجات الصف");XLSX.writeFile(wb,"شهادات-"+el("grade").value+".xlsx");
+ if(typeof XLSX==="undefined"){const quote=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"',csv="\uFEFF"+rows.map(r=>r.map(quote).join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=exportFilename()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((_,i)=>({wch:i===3?36:i===4?26:20}));wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"درجات الصف");XLSX.writeFile(wb,exportFilename()+".xlsx");
 }
-el("grade").addEventListener("change",invalidate);el("scope").addEventListener("change",invalidate);el("show").addEventListener("click",show);el("previewStudent").addEventListener("change",showPreview);el("printAll").addEventListener("click",()=>print(false));el("printOne").addEventListener("click",()=>print(true));el("excel").addEventListener("click",exportExcel);init();
+el("grade").addEventListener("change",gradeChanged);el("section").addEventListener("change",invalidate);el("scope").addEventListener("change",invalidate);el("show").addEventListener("click",show);el("previewStudent").addEventListener("change",showPreview);el("printAll").addEventListener("click",()=>print(false));el("printOne").addEventListener("click",()=>print(true));el("excel").addEventListener("click",exportExcel);init();
 </script>
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
