@@ -6994,6 +6994,20 @@ function scheduleSubjectDistance(a,b){
  return previous[b.length];
 }
 
+const scheduleChoiceCache=new Map();
+
+function scheduleChoiceScope(plan){
+ return encodeURIComponent(JSON.stringify([
+  scheduleComparableGrade(plan.grade),normalizeScheduleSection(plan.section)
+ ]));
+}
+
+async function loadScheduleChoices(plan){
+ const scope=scheduleChoiceScope(plan);
+ const snapshot=await getDoc(doc(db,"weeklyScheduleTeacherMatches",scope));
+ scheduleChoiceCache.set(scope,snapshot.data()?.choices||{});
+}
+
 function scheduleTeacherFromRow(row,plan){
  const subject=scheduleSubjectFromRow(row);
  const direct=[row?.teacherName,row?.teacher,row?.instructorName,row?.instructor,row?.["اسم المعلم"],row?.["المعلم"]]
@@ -7002,14 +7016,18 @@ function scheduleTeacherFromRow(row,plan){
  const section=normalizeScheduleSection(plan?.section);
  const subjectId=String(row?.subjectId||row?.materialId||"").trim();
  if(!subject||!grade||!section)return {name:direct||"",candidates:[]};
- const key="rased.weekly.schedule-match.v1:"+JSON.stringify([grade,section,subjectId||normalizeScheduleMatchValue(subject)]);
- const scope=scheduleTeacherAssignments.filter(assignment=>
+ const scope=scheduleChoiceScope(plan);
+ const key=encodeURIComponent(JSON.stringify(subjectId?["id",subjectId]:["name",normalizeScheduleMatchValue(subject)]));
+ const legacyKey="rased.weekly.schedule-match.v1:"+JSON.stringify([grade,section,subjectId||normalizeScheduleMatchValue(subject)]);
+ const classAssignments=scheduleTeacherAssignments.filter(assignment=>
   scheduleComparableGrade(assignment.grade)===grade&&scheduleSectionsMatch(assignment.section,section));
- const unique=new Map(scope.map(assignment=>[JSON.stringify([assignment.teacherId,assignment.subjectId||assignment.subjectName]),assignment]));
+ const unique=new Map(classAssignments.map(assignment=>[JSON.stringify([assignment.teacherId,assignment.subjectId||assignment.subjectName]),assignment]));
  const candidates=[...unique.entries()];
  if(direct)return {name:direct,candidates:[]};
- let saved;
- try{saved=localStorage.getItem(key);}catch{}
+ let saved=scheduleChoiceCache.get(scope)?.[key];
+ if(saved===undefined){
+  try{saved=localStorage.getItem(legacyKey);}catch{}
+ }
  if(unique.has(saved))return {name:unique.get(saved).teacherName,candidates,key,selected:saved};
  const variants=scheduleSubjectVariants(subject);
  const aliases=candidates.filter(([,assignment])=>
@@ -7035,16 +7053,27 @@ function addScheduleTeacherChoice(cell,teacherDiv,match,subject,plan){
   select.add(new Option(assignment.teacherName+" — "+(assignment.subjectName||assignment.subjectId),id));
  }
  select.value=match.selected||"";
- select.addEventListener("change",()=>{
+ select.addEventListener("change",async()=>{
+  const value=select.value;
+  const scope=scheduleChoiceScope(plan);
+  select.disabled=true;
   try{
-   if(select.value)localStorage.setItem(match.key,select.value);
-   else localStorage.removeItem(match.key);
+   await setDoc(doc(db,"weeklyScheduleTeacherMatches",scope),{
+    choices:{[match.key]:value},
+    updatedAt:serverTimestamp()
+   },{merge:true});
+   scheduleChoiceCache.set(scope,{...scheduleChoiceCache.get(scope),[match.key]:value});
+   if(select.isConnected){
+    renderScheduleTable(plan);
+    showScheduleStatus(value?"تم حفظ ربط المعلم لهذا الصف والشعبة.":"تم إلغاء الربط المحفوظ.","success");
+   }
   }catch(error){
-   alert("تعذر حفظ الاختيار في هذا المتصفح.");
-   select.value=match.selected||"";
-   return;
-  }
-  renderScheduleTable(plan);
+   console.error("تعذر حفظ ربط المعلم",error);
+   if(select.isConnected){
+    select.value=match.selected||"";
+    showScheduleStatus("تعذر حفظ الربط في قاعدة البيانات. حاول مرة أخرى.","error");
+   }
+  }finally{select.disabled=false;}
  });
  cell.appendChild(select);
 }
@@ -7304,11 +7333,19 @@ loadScheduleBtn?.addEventListener(
 
     }
 
+    let choicesLoaded=true;
+    try{
+      await loadScheduleChoices(plan);
+    }catch(error){
+      choicesLoaded=false;
+      console.error("تعذر تحميل الربط المحفوظ",error);
+    }
+    if(scheduleGrade.value!==gradeValue||scheduleSection.value!==sectionValue)return;
     renderSelectedSchedule(plan);
 
     showScheduleStatus(
-      "تم تحميل جدول الحصص من آخر خطة أسبوعية محفوظة.",
-      "success"
+      choicesLoaded?"تم تحميل جدول الحصص من آخر خطة أسبوعية محفوظة.":"تم عرض الجدول، وتعذر تحميل اختيارات المعلمين المحفوظة.",
+      choicesLoaded?"success":"error"
     );
 
   }
