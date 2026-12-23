@@ -1,8 +1,10 @@
-/* AlFalah Rased: context-aware back link for teacher/supervisor service pages. */
+/* AlFalah Rased: context-aware back link for teacher/supervisor service pages.
+   Unified placement: top-right (RTL start), never overlapping the bottom-left designer credit.
+   Skipped automatically when the unified navigation bar (#alfalahUnifiedBar) is mounted. */
 (function(){
  "use strict";
  const current=String(location.pathname||"");
- if(/\/(?:teacher|supervisor-dashboard|admin|admin-login|student)\.html$/i.test(current))return;
+ if(/\/(?:teacher|supervisor-dashboard|admin|admin-login|student|executive-dashboard)\.html$/i.test(current))return;
  const sessionRole=(()=>{try{return String(sessionStorage.getItem("currentUserRole")||"").toLowerCase().trim()}catch(e){return ""}})();
  const localRole=(()=>{try{return String(localStorage.getItem("currentUserRole")||"").toLowerCase().trim()}catch(e){return ""}})();
  let role=sessionRole||localRole;
@@ -18,10 +20,11 @@
   :"https://rasededu.online/rased/supervisor-dashboard.html";
  const label=role==="teacher"?"العودة لبوابة المعلم":"العودة لبوابة المشرف";
  function init(){
-  if(document.getElementById("rasedPortalBackHome"))return;
+  if(document.getElementById("alfalahUnifiedBar")||document.getElementById("rasedPortalBackHome"))return;
+  if(document.body.classList.contains("rui-ready")||document.body.classList.contains("af-has-unified-bar"))return;
   const style=document.createElement("style");
   style.id="rasedPortalBackHomeStyle";
-  style.textContent="#rasedPortalBackHome{position:fixed;bottom:max(13px,env(safe-area-inset-bottom));left:max(13px,env(safe-area-inset-left));z-index:9900;display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:calc(100vw - 26px);padding:10px 15px;border:1px solid #c9972c;border-radius:12px;background:#075343;color:#fff!important;text-decoration:none!important;font:800 13px Tahoma,Arial,sans-serif;box-shadow:0 5px 20px rgba(0,0,0,.2);direction:rtl}#rasedPortalBackHome:hover,#rasedPortalBackHome:focus-visible{background:#087661;outline:2px solid #d5b263;outline-offset:2px}@media(max-width:600px){#rasedPortalBackHome{bottom:max(9px,env(safe-area-inset-bottom));left:max(9px,env(safe-area-inset-left));font-size:12px;padding:9px 12px}}@media print{#rasedPortalBackHome{display:none!important}}";
+  style.textContent="#rasedPortalBackHome{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:9900;display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:calc(100vw - 28px);padding:8px 14px;border:1px solid #c9972c;border-radius:11px;background:#004c3f;color:#fff!important;text-decoration:none!important;font:700 12.5px Tajawal,Tahoma,Arial,sans-serif;box-shadow:0 6px 20px rgba(0,42,34,.2);direction:rtl;transition:background-color .18s ease,transform .18s ease}#rasedPortalBackHome:hover,#rasedPortalBackHome:focus-visible{background:#006653;transform:translateY(-1px);outline:2px solid #f0cf79;outline-offset:2px}@media(max-width:600px){#rasedPortalBackHome{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));font-size:11.5px;padding:7px 11px}}@media print{#rasedPortalBackHome{display:none!important}}";
   document.head.appendChild(style);
   const link=document.createElement("a");link.id="rasedPortalBackHome";link.href=target;link.textContent="↩ "+label;link.setAttribute("aria-label",label);
   document.body.appendChild(link);

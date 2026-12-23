@@ -24,7 +24,7 @@ def stamp(html: str) -> str:
     snippet = f"""
 {START}
 <style id="alfalah-designer-credit-style">
-#alfalah-designer-credit{{{hide_screen}position:fixed;bottom:8px;left:12px;z-index:2147482000;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.96);color:#195b57;font:600 11px Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 1px 5px #0002;pointer-events:none}}
+#alfalah-designer-credit{{{hide_screen}position:fixed;bottom:10px;left:12px;z-index:2147482000;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,151,44,.4);background:rgba(255,255,255,.94);color:#004c3f;font:700 11px Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 2px 8px rgba(0,42,34,.08);pointer-events:none}}
 @media print {{
  #alfalah-designer-credit{{display:block!important;position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:2147482000!important;background:white!important;color:#333!important;box-shadow:none!important;border-top:1px solid #bbb!important;border-radius:0!important;text-align:center!important;font:600 9pt Tahoma,Arial,sans-serif!important;padding:3px!important}}
 }}

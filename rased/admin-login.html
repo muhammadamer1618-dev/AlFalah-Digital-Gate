@@ -3,915 +3,479 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>دخول المدير العام | مدارس الفلاح الأهلية</title>
+<meta name="description" content="صفحة دخول المدير العام والإدارة في نظام راصد - مدارس الفلاح الأهلية.">
+<meta name="theme-color" content="#004c3f">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <style>
-
-*{
-    box-sizing:border-box;
+:root {
+  --green: #004c3f;
+  --green-deep: #00372e;
+  --green-mid: #006653;
+  --green-light: #0e826c;
+  --gold: #c9972c;
+  --gold-bright: #ebd082;
+  --gold-soft: #f6e7bb;
+  --white: #ffffff;
+  --ink: #10372e;
+  --muted: #556b64;
+  --border: #d5e2dc;
+  --danger: #b42318;
+  --danger-bg: #fef2f2;
+  --danger-line: #f5c2c0;
 }
 
-:root{
-    --navy:#06466f;
-    --navy2:#0a5c8f;
-    --navy-dark:#03324f;
-    --blue:#0c73ad;
-    --gold:#d8ad2e;
-    --gold2:#f1cc58;
-    --white:#ffffff;
-    --text:#17384f;
-    --muted:#718493;
-    --border:#d8e2e9;
-    --danger:#c83d48;
-    --danger-bg:#fff0f1;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Tajawal", Tahoma, Arial, sans-serif;
 }
 
 html,
-body{
-    margin:0;
-    min-height:100%;
+body {
+  width: 100%;
+  min-height: 100%;
+  background: #f5f7f3;
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-body{
-    font-family:Tahoma,Arial,sans-serif;
-    color:var(--text);
-    background:#f4f8fb;
-    overflow-x:hidden;
+button,
+input,
+a {
+  font-family: inherit;
 }
 
-/* =========================================================
-   BACKGROUND
-========================================================= */
-
-.page{
-    min-height:100vh;
-    position:relative;
-    display:flex;
-    flex-direction:column;
-    overflow:hidden;
-
-    background:
-        radial-gradient(
-            circle at 10% 10%,
-            rgba(216,173,46,.16),
-            transparent 25%
-        ),
-        radial-gradient(
-            circle at 90% 85%,
-            rgba(12,115,173,.13),
-            transparent 28%
-        ),
-        linear-gradient(
-            135deg,
-            #f9fbfd 0%,
-            #eef5f9 100%
-        );
-}
-
-.page::before{
-    content:"";
-    position:absolute;
-    width:420px;
-    height:420px;
-    border-radius:50%;
-    background:rgba(6,70,111,.035);
-    top:-230px;
-    right:-130px;
-}
-
-.page::after{
-    content:"";
-    position:absolute;
-    width:500px;
-    height:500px;
-    border-radius:50%;
-    border:70px solid rgba(216,173,46,.035);
-    bottom:-330px;
-    left:-240px;
+:focus-visible {
+  outline: 3px solid rgba(201, 151, 44, 0.55);
+  outline-offset: 2px;
 }
 
 /* =========================================================
-   TOP ACCENT
-========================================================= */
+   PAGE SHELL & ARCHES
+   ========================================================= */
+.page {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.40) 48%,
+      rgba(255, 255, 255, 0.66) 100%
+    ),
+    url("../alfalah-campus-background.webp") center center / cover no-repeat;
+  background-color: #f6f4ec;
+}
 
-.top-accent{
-    position:relative;
-    z-index:5;
-    height:6px;
-    background:
-        linear-gradient(
-            90deg,
-            var(--navy-dark),
-            var(--navy),
-            var(--gold),
-            var(--gold2),
-            var(--navy)
-        );
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: clamp(68px, 11vh, 104px);
+  background: linear-gradient(120deg, var(--green-deep), var(--green-mid) 52%, var(--green-deep));
+  border-radius: 0 0 50% 50% / 0 0 38% 38%;
+  box-shadow: 0 4px 0 var(--gold), 0 10px 26px rgba(0, 42, 34, 0.16);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.page::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: clamp(46px, 6.8vh, 58px);
+  background: linear-gradient(120deg, var(--green-deep), var(--green-mid) 52%, var(--green-deep));
+  border-radius: 52% 52% 0 0 / 42% 42% 0 0;
+  box-shadow: 0 -3px 0 var(--gold);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Unified Top-Right Back Button */
+.top-back-bar {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1180px;
+  padding: 14px 20px 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.back-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(240, 207, 121, 0.62);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.back-home-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.back-home-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
 }
 
 /* =========================================================
-   MAIN
-========================================================= */
-
-.main{
-    position:relative;
-    z-index:2;
-    flex:1;
-    width:100%;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:30px 18px;
+   CENTER CARD
+   ========================================================= */
+.main {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 1 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 18px 28px;
 }
 
-.login-card{
-    width:min(940px,100%);
-    min-height:530px;
-    display:grid;
-    grid-template-columns:1.05fr .95fr;
-    background:#fff;
-    border-radius:28px;
-    overflow:hidden;
-    border:1px solid rgba(6,70,111,.10);
-
-    box-shadow:
-        0 30px 80px rgba(24,57,80,.14),
-        0 8px 25px rgba(24,57,80,.06);
+.login-card {
+  width: min(440px, 100%);
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 26px;
+  border: 1.5px solid rgba(201, 151, 44, 0.68);
+  box-shadow: 0 24px 60px rgba(0, 48, 39, 0.18), 0 5px 0 rgba(201, 151, 44, 0.3);
+  backdrop-filter: blur(8px);
+  padding: clamp(26px, 4vw, 36px) clamp(22px, 4vw, 34px) clamp(24px, 3.5vw, 30px);
 }
 
-/* =========================================================
-   BRAND SIDE
-========================================================= */
-
-.brand-side{
-    position:relative;
-    overflow:hidden;
-    padding:48px 45px;
-    color:#fff;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-
-    background:
-        linear-gradient(
-            145deg,
-            #03324f 0%,
-            #064d78 52%,
-            #0a669a 100%
-        );
+.brand-head {
+  text-align: center;
+  margin-bottom: 22px;
 }
 
-.brand-side::before{
-    content:"";
-    position:absolute;
-    width:330px;
-    height:330px;
-    border-radius:50%;
-    border:65px solid rgba(255,255,255,.035);
-    top:-170px;
-    left:-130px;
+.logo-shell {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--white);
+  padding: 5px;
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(0, 48, 39, 0.18), 0 0 0 4px var(--gold-soft);
+  display: grid;
+  place-items: center;
 }
 
-.brand-side::after{
-    content:"";
-    position:absolute;
-    width:260px;
-    height:260px;
-    border-radius:50%;
-    background:rgba(216,173,46,.07);
-    bottom:-130px;
-    right:-100px;
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
 }
 
-.brand-content{
-    position:relative;
-    z-index:2;
+.school {
+  font-size: 13px;
+  font-weight: 800;
+  color: #a47314;
+  margin-bottom: 2px;
 }
 
-.logo-shell{
-    width:112px;
-    height:112px;
-    margin-bottom:23px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    border-radius:50%;
-
-    background:
-        rgba(255,255,255,.96);
-
-    box-shadow:
-        0 15px 35px rgba(0,0,0,.18);
-
-    border:4px solid rgba(255,255,255,.15);
+.rased-title {
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--green-deep);
 }
 
-.logo{
-    width:100px;
-    height:100px;
-    object-fit:contain;
-    border-radius:50%;
+.rased-title span {
+  color: var(--gold);
 }
 
-.school{
-    font-size:15px;
-    color:#dbeaf3;
-    font-weight:bold;
-    margin-bottom:7px;
+.brand-divider {
+  width: 48px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--gold);
+  margin: 10px auto 12px;
 }
 
-.rased-title{
-    margin:0;
-    font-size:43px;
-    line-height:1.2;
-    font-weight:900;
-    letter-spacing:-1px;
+.login-heading h2 {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--green);
+  margin-bottom: 4px;
 }
 
-.rased-title span{
-    color:var(--gold2);
-}
-
-.brand-line{
-    width:64px;
-    height:5px;
-    background:var(--gold);
-    border-radius:20px;
-    margin:17px 0;
-}
-
-.brand-description{
-    max-width:390px;
-    margin:0;
-    color:#d8e6ef;
-    font-size:14px;
-    line-height:2;
-}
-
-.features{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin-top:25px;
-}
-
-.feature{
-    padding:7px 11px;
-    border-radius:20px;
-    border:1px solid rgba(255,255,255,.15);
-    background:rgba(255,255,255,.07);
-    color:#fff;
-    font-size:10px;
-    font-weight:bold;
-    backdrop-filter:blur(5px);
-}
-
-.brand-bottom{
-    position:absolute;
-    bottom:22px;
-    right:45px;
-    left:45px;
-    z-index:3;
-    display:flex;
-    align-items:center;
-    gap:8px;
-    color:#bad0de;
-    font-size:9px;
-}
-
-.brand-bottom::before{
-    content:"";
-    width:25px;
-    height:2px;
-    background:var(--gold);
+.login-heading p {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 /* =========================================================
-   LOGIN SIDE
-========================================================= */
-
-.login-side{
-    padding:50px 48px 40px;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    background:#fff;
+   FORM CONTROLS
+   ========================================================= */
+.form-group {
+  margin-bottom: 16px;
 }
 
-.login-heading{
-    margin-bottom:27px;
+.form-label {
+  display: block;
+  margin: 0 2px 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--green-deep);
 }
 
-.small-brand{
-    display:none;
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.welcome{
-    color:var(--gold);
-    font-size:11px;
-    font-weight:900;
-    margin-bottom:7px;
+.input-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #eaf4f0;
+  color: var(--green-mid);
+  pointer-events: none;
 }
 
-.login-heading h2{
-    margin:0 0 8px;
-    color:var(--navy-dark);
-    font-size:27px;
-    font-weight:900;
+.input-icon svg {
+  width: 17px;
+  height: 17px;
 }
 
-.login-heading p{
-    margin:0;
-    color:var(--muted);
-    font-size:12px;
-    line-height:1.7;
+.form-input {
+  width: 100%;
+  height: 50px;
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  background: #fafcfb;
+  padding: 0 54px 0 46px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
-/* =========================================================
-   FORM
-========================================================= */
-
-.form-group{
-    margin-bottom:15px;
+.form-input::placeholder {
+  color: #8b9d96;
+  font-weight: 500;
 }
 
-.form-label{
-    display:block;
-    margin:0 3px 7px;
-    font-size:11px;
-    font-weight:bold;
-    color:#27495f;
+.form-input:focus {
+  background: #ffffff;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(201, 151, 44, 0.15);
 }
 
-.input-wrap{
-    position:relative;
+.show-password {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.input-icon{
-    position:absolute;
-    right:14px;
-    top:50%;
-    transform:translateY(-50%);
-    width:34px;
-    height:34px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:9px;
-    background:#edf5fa;
-    color:var(--navy);
-    pointer-events:none;
+.show-password svg {
+  width: 18px;
+  height: 18px;
 }
 
-.form-input{
-    width:100%;
-    height:54px;
-    border:1.5px solid #d2dee6;
-    border-radius:13px;
-    background:#fbfcfd;
-    outline:none;
-
-    padding:
-        0 58px
-        0 47px;
-
-    color:#16384f;
-    font-family:Tahoma,Arial,sans-serif;
-    font-size:14px;
-    font-weight:bold;
-
-    transition:
-        border-color .2s,
-        box-shadow .2s,
-        background .2s;
+.show-password:hover {
+  background: #eaf4f0;
+  color: var(--green-deep);
 }
 
-.form-input::placeholder{
-    color:#9aa8b2;
-    font-weight:normal;
+.login-message {
+  display: none;
+  margin: 4px 0 14px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
 }
 
-.form-input:focus{
-    background:#fff;
-    border-color:#1780ba;
-    box-shadow:
-        0 0 0 4px rgba(23,128,186,.09);
+.login-message.error {
+  display: block;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-line);
+  color: var(--danger);
 }
 
-.password-input{
-    padding-left:50px;
+.login-btn {
+  width: 100%;
+  height: 50px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 13px;
+  cursor: pointer;
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+  box-shadow: 0 10px 22px rgba(0, 56, 46, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
-.show-password{
-    position:absolute;
-    left:9px;
-    top:50%;
-    transform:translateY(-50%);
-    width:36px;
-    height:36px;
-    border:0;
-    border-radius:9px;
-    background:transparent;
-    color:#718493;
-    cursor:pointer;
-    font-size:17px;
+.login-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 28px rgba(0, 56, 46, 0.28);
 }
 
-.show-password:hover{
-    background:#edf3f7;
+.login-btn:active {
+  transform: translateY(0);
 }
 
-/* =========================================================
-   ERROR
-========================================================= */
-
-.login-message{
-    display:none;
-    margin:4px 0 12px;
-    padding:10px 12px;
-    border-radius:10px;
-    font-size:11px;
-    font-weight:bold;
-    text-align:center;
+.login-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+  transform: none;
 }
 
-.login-message.error{
-    display:block;
-    background:var(--danger-bg);
-    border:1px solid #efc6ca;
-    color:var(--danger);
+.security-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-/* =========================================================
-   LOGIN BUTTON
-========================================================= */
-
-.login-btn{
-    width:100%;
-    height:54px;
-    border:0;
-    border-radius:13px;
-    cursor:pointer;
-
-    color:#fff;
-    font-family:Tahoma,Arial,sans-serif;
-    font-size:14px;
-    font-weight:900;
-
-    background:
-        linear-gradient(
-            135deg,
-            var(--navy-dark),
-            var(--navy),
-            var(--blue)
-        );
-
-    box-shadow:
-        0 10px 22px rgba(6,70,111,.20);
-
-    transition:
-        transform .2s,
-        box-shadow .2s;
+.security-note svg {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+  flex-shrink: 0;
 }
 
-.login-btn:hover{
-    transform:translateY(-2px);
-    box-shadow:
-        0 14px 28px rgba(6,70,111,.25);
+.spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-left: 7px;
 }
 
-.login-btn:active{
-    transform:scale(.99);
-}
-
-.login-btn:disabled{
-    cursor:not-allowed;
-    opacity:.7;
-    transform:none;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* =========================================================
-   DIVIDER
-========================================================= */
-
-.divider{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    margin:22px 0 17px;
-    color:#9ba8b2;
-    font-size:9px;
-    font-weight:bold;
+   FOOTER — HIGH CONTRAST INSIDE BOTTOM ARCH
+   ========================================================= */
+.footer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: clamp(46px, 6.8vh, 58px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px 4px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 28, 22, 0.4);
 }
 
-.divider::before,
-.divider::after{
-    content:"";
-    flex:1;
-    height:1px;
-    background:#e0e7ec;
+.footer strong {
+  color: var(--gold-bright);
+  margin-inline: 3px;
 }
 
-/* =========================================================
-   PARENT BUTTON
-========================================================= */
-
-.parent-btn{
-    width:100%;
-    min-height:62px;
-    border-radius:14px;
-    border:1.5px solid #e2c15b;
-    background:
-        linear-gradient(
-            135deg,
-            #fffdf5,
-            #fff8dd
-        );
-
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-
-    padding:10px 15px;
-    cursor:pointer;
-    color:var(--navy-dark);
-
-    transition:.2s;
+@media (max-width: 500px) {
+  .top-back-bar {
+    padding: 12px 12px 0;
+  }
+  .back-home-btn {
+    height: 35px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .main {
+    padding: 16px 12px 20px;
+  }
+  .login-card {
+    border-radius: 22px;
+    padding: 24px 18px 22px;
+  }
+  .logo-shell {
+    width: 82px;
+    height: 82px;
+  }
+  .footer {
+    font-size: 11px;
+  }
 }
 
-.parent-btn:hover{
-    transform:translateY(-2px);
-    border-color:var(--gold);
-    box-shadow:
-        0 8px 20px rgba(216,173,46,.14);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
-
-.parent-content{
-    display:flex;
-    align-items:center;
-    gap:11px;
-    text-align:right;
-}
-
-.parent-icon{
-    width:40px;
-    height:40px;
-    flex:none;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:11px;
-    color:#fff;
-    background:var(--gold);
-    font-size:20px;
-}
-
-.parent-text strong{
-    display:block;
-    color:#604c11;
-    font-size:12px;
-    margin-bottom:3px;
-}
-
-.parent-text span{
-    display:block;
-    color:#8b7a48;
-    font-size:9px;
-}
-
-.parent-arrow{
-    color:#b08b20;
-    font-size:20px;
-    font-weight:bold;
-}
-
-/* =========================================================
-   SECURITY NOTE
-========================================================= */
-
-.security-note{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    gap:5px;
-    margin-top:17px;
-    color:#8b9aa5;
-    font-size:9px;
-}
-
-/* =========================================================
-   FOOTER
-========================================================= */
-
-.footer{
-    position:relative;
-    z-index:3;
-    padding:0 15px 17px;
-    text-align:center;
-    color:#80909d;
-    font-size:9px;
-}
-
-.footer strong{
-    color:var(--navy);
-}
-
-/* =========================================================
-   LOADER
-========================================================= */
-
-.spinner{
-    display:inline-block;
-    width:15px;
-    height:15px;
-    border:2px solid rgba(255,255,255,.35);
-    border-top-color:#fff;
-    border-radius:50%;
-    animation:spin .7s linear infinite;
-    vertical-align:middle;
-    margin-left:6px;
-}
-
-@keyframes spin{
-    to{
-        transform:rotate(360deg);
-    }
-}
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media(max-width:780px){
-
-    .main{
-        align-items:flex-start;
-        padding:18px 13px 25px;
-    }
-
-    .login-card{
-        display:block;
-        width:min(500px,100%);
-        min-height:0;
-        border-radius:22px;
-    }
-
-    .brand-side{
-        display:none;
-    }
-
-    .login-side{
-        padding:27px 23px 28px;
-    }
-
-    .small-brand{
-        display:block;
-        text-align:center;
-        margin-bottom:21px;
-    }
-
-    .small-logo-shell{
-        width:88px;
-        height:88px;
-        margin:0 auto 9px;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        border-radius:50%;
-        background:#fff;
-        border:1px solid #e0e7ec;
-        box-shadow:
-            0 7px 22px rgba(6,70,111,.12);
-    }
-
-    .small-logo{
-        width:78px;
-        height:78px;
-        object-fit:contain;
-        border-radius:50%;
-    }
-
-    .small-school{
-        font-size:11px;
-        font-weight:bold;
-        color:var(--navy);
-        margin-bottom:3px;
-    }
-
-    .small-rased{
-        font-size:23px;
-        font-weight:900;
-        color:var(--navy-dark);
-    }
-
-    .small-rased span{
-        color:var(--gold);
-    }
-
-    .login-heading{
-        text-align:center;
-        margin-bottom:22px;
-    }
-
-    .welcome{
-        display:none;
-    }
-
-    .login-heading h2{
-        font-size:21px;
-    }
-
-    .login-heading p{
-        font-size:10px;
-    }
-}
-
-@media(max-width:420px){
-
-    .login-side{
-        padding:
-            24px 17px
-            25px;
-    }
-
-    .form-input{
-        height:52px;
-    }
-
-    .login-btn{
-        height:52px;
-    }
-
-    .parent-btn{
-        min-height:65px;
-    }
-}
-
-
-/* AlFalah unified premium portal theme — admin authentication */
-:root{--navy:#005344;--navy2:#08715e;--navy-dark:#003e34;--blue:#087360;--gold:#c89b3e;--gold2:#efd58a;--text:#153e34;--muted:#6b8176;--border:#dbe7dc}
-html,body{min-height:100%;background:#fafcf9!important}
-body{background:radial-gradient(ellipse at 5% 62%,#e5f2e9,transparent 35%),radial-gradient(ellipse at 95% 45%,#eaf5ec,transparent 35%),#fafcf9!important}
-.page{position:relative;min-height:100vh!important;overflow:hidden;background:transparent!important}
-.page::before{content:""!important;position:absolute!important;top:0!important;right:0!important;left:0!important;bottom:auto!important;width:100%!important;height:180px!important;background:linear-gradient(115deg,#003e33,#0a7460 55%,#003a32)!important;border-radius:0 0 50% 50% / 0 0 36% 36%!important;transform:none!important;box-shadow:0 5px 0 #d1a64a!important;pointer-events:none}
-.page::after{content:""!important;position:absolute!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;height:70px!important;background:linear-gradient(110deg,#003c32,#076d5a,#003c32)!important;border-radius:50% 50% 0 0 / 35% 35% 0 0!important;transform:none!important;box-shadow:0 -4px 0 #d5aa4a!important;pointer-events:none}
-.top-accent{display:none!important}
-.main{position:relative!important;z-index:2!important;display:flex!important;justify-content:center!important;align-items:center!important;padding:32px 18px 110px!important}
-.login-card{display:grid!important;grid-template-columns:0.9fr 1.1fr!important;direction:rtl!important;width:min(1040px,100%)!important;min-height:510px!important;max-width:none!important;border-radius:29px!important;background:#fff!important;overflow:hidden!important;border:1.5px solid #ddbc6e!important;box-shadow:0 22px 70px #0349382c,0 5px 0 #f1ddac!important}
-.brand-side{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;background:linear-gradient(140deg,#005c4b,#003c34)!important;color:white!important;position:relative;min-width:0;padding:32px 24px!important}
-.brand-side::before{content:""!important;inset:auto auto -95px -95px!important;width:250px!important;height:250px!important;border-radius:50%!important;border:2px solid #d6b25b55!important;background:transparent!important;box-shadow:none!important}
-.brand-side::after{content:""!important;inset:25px 25px auto auto!important;width:65px!important;height:65px!important;border:1px solid #d6b25b44!important;border-radius:50%!important;background:transparent!important}
-.brand-content{z-index:2!important;text-align:center!important}
-.logo-shell{width:122px!important;height:122px!important;border-radius:50%!important;background:white!important;border:3px solid #ddb458!important;box-shadow:0 12px 30px #002d2747!important;margin:0 auto 18px!important;display:grid!important;place-items:center!important}
-.logo{width:105px!important;height:105px!important;object-fit:contain!important}
-.school{color:#f4dc9e!important;font-size:18px!important}
-.rased-title{color:#fff!important;font-size:clamp(35px,4vw,48px)!important}
-.rased-title span{color:#eac567!important}
-.brand-line{background:#d9af4f!important}
-.brand-description{color:#edf9f2!important;font-size:15px!important;line-height:1.9!important}
-.feature{background:#ffffff12!important;border:1px solid #f2d78e55!important;color:#fff!important;border-radius:30px!important}
-.brand-bottom{color:#f2daa0!important}
-.login-side{padding:clamp(26px,4vw,54px)!important;background:#fff!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
-.login-heading{text-align:right!important}
-.welcome{color:#b48a2f!important;font-weight:800!important}
-.login-heading h2{color:#004c3e!important;font-size:clamp(25px,3vw,35px)!important}
-.login-heading p{color:#708177!important}
-.form-label{color:#004e40!important;font-weight:800!important}
-.input-wrap{border:1.5px solid #dce7dd!important;border-radius:14px!important;background:#f9fcfa!important}
-.form-input{color:#123e33!important;background:transparent!important}
-.form-input:focus{outline:2px solid #cba454!important;border-radius:13px!important}
-.input-icon{color:#b78b37!important}
-.login-btn{border-radius:13px!important;background:linear-gradient(130deg,#00745e,#004638)!important;color:#fff!important;box-shadow:0 8px 22px #004b3b33!important}
-.login-btn:hover{background:#087c64!important}
-.security-note{color:#71847b!important}
-.footer{z-index:3!important;position:relative!important;color:#fff!important;padding:20px 12px 25px!important}
-.footer strong{color:#f2d27b!important}
-@media(max-width:780px){.main{padding:22px 13px 110px!important}.login-card{display:block!important;width:min(520px,100%)!important;min-height:0!important}.brand-side{display:none!important}.login-side{padding:26px 22px 32px!important}.small-brand{display:block!important;text-align:center!important}.small-logo-shell{width:108px!important;height:108px!important;margin:0 auto 12px!important;border:2px solid #d7ac4e!important;border-radius:50%!important;background:#fff!important;display:grid!important;place-items:center!important}.small-logo{width:94px!important;height:94px!important}.small-school{color:#00604e!important}.small-rased,.small-rased span{color:#005044!important}.login-heading{text-align:center!important}.welcome{display:block!important}.page::before{height:120px!important}.page::after{height:75px!important}}
-@media(max-width:420px){.login-side{padding:22px 16px!important}.login-heading h2{font-size:23px!important}.footer{font-size:10px!important}}
-
-
-/* AlFalah campus background photograph — illustrative licensed architecture image */
-.page{background:linear-gradient(180deg,rgba(255,255,255,.83),rgba(255,255,255,.72) 52%,rgba(255,255,255,.88)),url("../alfalah-campus-background.webp") center / cover no-repeat!important}
-.login-card{backdrop-filter:blur(4px)}
-
-</style>
-
-<link rel="stylesheet" href="rased-theme.css">
-<style id="generalManagerPortalTheme">
-:root{--portal-green:#004c3f;--portal-green2:#006653;--portal-gold:#c9972c;--portal-cream:#f7f1e4;--portal-text:#17372f}
-html,body{min-height:100%;background:linear-gradient(135deg,#f9f3e6,#fffdf8 48%,#f5eddd);font-family:Tajawal,Tahoma,Arial,sans-serif}
-body{color:var(--portal-text)}
-.page{min-height:100vh;height:auto;padding:22px 18px 14px;background:radial-gradient(circle at 10% 12%,rgba(201,151,44,.14),transparent 28%),linear-gradient(135deg,#f9f3e6,#fffdf8 48%,#f5eddd)}
-.top-accent{height:7px;background:linear-gradient(90deg,var(--portal-green),var(--portal-gold),var(--portal-green));border-radius:0 0 12px 12px}
-.main{width:min(1050px,94vw);margin:auto;display:flex;align-items:center;justify-content:center;flex:1}
-.login-card{width:100%;max-width:980px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:3px solid rgba(201,151,44,.8);border-radius:28px;background:#fffdf8;box-shadow:0 0 0 6px rgba(255,243,204,.86),0 25px 60px rgba(0,76,63,.2)}
-.brand-side{background:linear-gradient(145deg,#0c725f,#005747 46%,#003f35);color:#fff;min-height:560px;padding:42px 34px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
-.logo-shell,.small-logo-shell{border-color:var(--portal-gold)!important;background:#fff!important;box-shadow:0 0 0 5px rgba(255,226,140,.28),0 10px 24px rgba(0,0,0,.2)!important}
-.logo{width:100px;height:100px;object-fit:contain}
-.school,.small-school{color:#f0cf79!important;font-weight:900}
-.rased-title,.small-rased{color:#fff!important;font-weight:900}
-.rased-title span,.small-rased span{color:#f0cf79!important}
-.brand-line{background:linear-gradient(90deg,transparent,#f0cf79,transparent)!important}
-.brand-description{color:#e4f2ed!important}
-.feature{border-color:rgba(240,207,121,.7)!important;background:rgba(0,0,0,.12)!important;color:#fff!important}
-.brand-bottom{color:#f0cf79!important}
-.login-side{background:linear-gradient(180deg,#fffefb,#f8f1e4)!important;padding:44px 42px}
-.welcome{color:#ad7b15!important;font-weight:900}
-.login-heading h2{color:var(--portal-green)!important;font-weight:900}
-.login-heading p,.security-note{color:#6a776f!important}
-.form-label{color:var(--portal-green)!important;font-weight:900}
-.input-wrap{border-color:#d8cbb1!important;background:#fff!important}
-.input-wrap:focus-within{border-color:var(--portal-gold)!important;box-shadow:0 0 0 3px rgba(201,151,44,.14)!important}
-.form-input{color:var(--portal-text)!important}
-.login-btn{background:linear-gradient(145deg,var(--portal-green2),var(--portal-green))!important;border:0!important;box-shadow:0 10px 20px rgba(0,76,63,.2)}
-.login-btn:hover{filter:brightness(1.06)}
-.login-message{color:#b42318}
-.footer{color:var(--portal-green)!important;font-weight:800}
-@media(max-width:760px){.login-card{grid-template-columns:1fr}.brand-side{display:none}.login-side{padding:30px 22px}.main{width:min(560px,94vw)}}
-</style>
-
-<style id="alfalahUserCampusBackgroundV2">
-/* User-provided photo. Responsive, accessible overlays preserve all existing controls. */
-.page{background:linear-gradient(180deg,rgba(255,255,255,.39),rgba(255,255,255,.22) 52%,rgba(255,255,255,.48)),url("../alfalah-campus-background.webp") center center / cover no-repeat!important;background-color:#fafcf9!important;min-height:100svh!important}
-.login-card{max-width:100%!important;background:rgba(255,255,255,.97)!important}
-.footer{overflow-wrap:anywhere!important}
-@media(max-width:780px){.page{background-position:center!important}.main{width:100%!important;padding-inline:12px!important}.login-card{max-width:100%!important}.login-side{padding:24px 18px!important}.form-input{max-width:100%!important}}
-
-</style>
-<style id="alfalahAdminCompactCenteredV3">
-
-/* Compact, centered, single-card admin sign-in. Preserve existing login JS. */
-html,body{width:100%!important;height:100%!important;min-height:100%!important;overflow:hidden!important}
-body{margin:0!important;background:#f9fbf7!important}
-.page{width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;
- display:flex!important;flex-direction:column!important;overflow:hidden!important;
- background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.40) 50%,rgba(255,255,255,.58)),
- url("../alfalah-campus-background.webp") center center/cover no-repeat!important}
-.page::before{height:clamp(54px,11vh,95px)!important}
-.page::after{height:clamp(30px,6vh,55px)!important}
-.top-accent{display:none!important}
-.main{flex:1 1 auto!important;min-height:0!important;width:100%!important;
- display:flex!important;justify-content:center!important;align-items:center!important;
- padding:12px!important;margin:0!important}
-.login-card{display:block!important;grid-template-columns:none!important;
- width:min(440px,100%)!important;min-width:0!important;min-height:0!important;
- max-width:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
- border:1.5px solid #d4ac55!important;border-radius:23px!important;
- background:rgba(255,255,255,.97)!important;box-shadow:0 18px 60px #053d333c!important}
-.brand-side{display:none!important}
-.login-side{display:flex!important;flex-direction:column!important;
- padding:clamp(18px,3.2vh,29px) clamp(18px,4vw,32px)!important;
- background:rgba(255,255,255,.97)!important;width:100%!important;min-width:0!important}
-.small-brand{display:block!important;text-align:center!important;margin:0 auto 10px!important}
-.small-logo-shell{width:clamp(67px,10vh,90px)!important;height:clamp(67px,10vh,90px)!important;
- border-radius:50%!important;margin:0 auto 5px!important;display:grid!important;place-items:center!important;
- border:2px solid #d1a34b!important;background:#fff!important;box-shadow:0 6px 16px #003f3521!important}
-.small-logo{width:92%!important;height:92%!important;object-fit:contain!important}
-.small-school{font-size:12px!important;color:#00604c!important;font-weight:800!important}
-.small-rased{font-size:clamp(21px,3.3vh,28px)!important;color:#004538!important;font-weight:900!important}
-.small-rased span{color:#c49430!important}
-.login-heading{text-align:center!important;margin-bottom:clamp(10px,2vh,17px)!important}
-.login-heading .welcome{display:none!important}
-.login-heading h2{font-size:clamp(19px,2.7vh,24px)!important;color:#00483c!important;margin:0!important}
-.login-heading p{display:none!important}
-.form-group{margin-bottom:clamp(9px,1.6vh,15px)!important}
-.form-label{font-size:13px!important;color:#004639!important}
-.input-wrap{background:#fff!important;border:1.5px solid #d9e5dc!important;border-radius:12px!important}
-.form-input{height:clamp(43px,6vh,52px)!important;width:100%!important;min-width:0!important;font-size:16px!important}
-.login-btn{width:100%!important;height:clamp(45px,6vh,53px)!important;border-radius:12px!important;
- background:linear-gradient(135deg,#00715b,#004437)!important;color:white!important;font-size:16px!important}
-.security-note{display:none!important}
-.footer{position:relative!important;z-index:2!important;flex:0 0 auto!important;
- padding:6px 10px 10px!important;line-height:1.4!important;text-align:center!important;
- color:#fff!important;text-shadow:0 1px 5px #00352a!important;font-size:clamp(10px,1.2vw,12px)!important}
-.footer strong{color:#f6d381!important}
-@media(max-width:500px){.main{padding:8px 12px!important}.login-card{width:min(410px,100%)!important;border-radius:19px!important}.login-side{padding:16px 18px!important}}
-@media(max-height:600px){.login-side{padding:12px 19px!important}.small-logo-shell{width:55px!important;height:55px!important}
- .small-brand{margin-bottom:4px!important}.login-heading{margin-bottom:7px!important}.form-group{margin-bottom:7px!important}
- .form-input{height:41px!important}.login-btn{height:43px!important}.footer{padding:3px 9px 5px!important}}
-
-
-</style>
-<style id="alfalahAdminFinalCenterLogo">
-/* Keep the real login form centered on both mobile and desktop, overriding earlier theme layers. */
-.page{position:relative!important}
-.page>.main{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- max-width:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;
- display:grid!important;place-items:center!important;z-index:5!important;transform:none!important}
-.page>.main>.login-card{position:relative!important;margin:0 auto!important;transform:none!important;
- width:min(440px,calc(100vw - 32px))!important;max-height:calc(100dvh - 65px)!important}
-.page>.main .small-logo-shell{width:105px!important;height:105px!important;
- border-radius:50%!important;overflow:hidden!important;display:grid!important;place-items:center!important}
-.page>.main .small-logo{width:98px!important;height:98px!important;border-radius:50%!important;object-fit:contain!important}
-.page>.footer{position:relative!important;z-index:6!important;margin-top:auto!important;pointer-events:none!important}
-@media(max-height:620px){.page>.main>.login-card{max-height:calc(100dvh - 50px)!important;overflow:auto!important}
-.page>.main .small-logo-shell{width:65px!important;height:65px!important}
-.page>.main .small-logo{width:61px!important;height:61px!important}}
 </style>
 </head>
 
@@ -919,967 +483,281 @@ body{margin:0!important;background:#f9fbf7!important}
 
 <div class="page">
 
-    <div class="top-accent"></div>
-
-
-    <main class="main">
-
-        <section class="login-card">
-
-
-            <!-- =================================================
-                 BRAND SIDE
-            ================================================== -->
-
-            <div class="brand-side">
-
-                <div class="brand-content">
-
-                    <div class="logo-shell">
-
-                        <img
-                            src="alfalah-round-logo.png"
-                            class="logo"
-                            alt="مدارس الفلاح الأهلية">
-
-                    </div>
-
-
-                    <div class="school">
-                        مدارس الفلاح الأهلية
-                    </div>
-
-
-                    <h1 class="rased-title">
-                        نظام <span>راصد</span>
-                    </h1>
-
-
-                    <div class="brand-line"></div>
-
-
-                    <p class="brand-description">
-
-                        منصة مدرسية متكاملة لمتابعة
-                        الاختبارات والدرجات وتحليل نتائج
-                        الطلاب بصورة سهلة ودقيقة.
-
-                    </p>
-
-
-                    <div class="features">
-
-                        <span class="feature">
-                            متابعة الدرجات
-                        </span>
-
-                        <span class="feature">
-                            تحليل النتائج
-                        </span>
-
-                        <span class="feature">
-                            جميع المواد
-                        </span>
-
-                        <span class="feature">
-                            جميع المراحل
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <div class="brand-bottom">
-                    مدارس الفلاح الأهلية
-                    •
-                    2026
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
-                 LOGIN SIDE
-            ================================================== -->
-
-            <div class="login-side">
-
-
-                <!-- MOBILE BRAND -->
-
-                <div class="small-brand">
-
-                    <div class="small-logo-shell">
-
-                        <img
-                            src="alfalah-round-logo.png"
-                            class="small-logo"
-                            alt="مدارس الفلاح الأهلية">
-
-                    </div>
-
-                    <div class="small-school">
-                        مدارس الفلاح الأهلية
-                    </div>
-
-                    <div class="small-rased">
-                        نظام <span>راصد</span>
-                    </div>
-
-                </div>
-
-
-                <div class="login-heading">
-
-                    <div class="welcome">
-                        أهلاً بك في دخول المدير العام
-                    </div>
-
-                    <h2>
-                        دخول المدير العام
-                    </h2>
-
-                    <p>
-                        الدخول مخصص لحساب المدير العام فقط
-                    </p>
-
-                </div>
-
-
-                <!-- USERNAME -->
-
-                <div class="form-group">
-
-                    <label
-                        class="form-label"
-                        for="username">
-
-                        اسم المستخدم
-
-                    </label>
-
-
-                    <div class="input-wrap">
-
-                        <div class="input-icon">
-                            ♙
-                        </div>
-
-                        <input
-                            id="username"
-                            class="form-input"
-                            type="text"
-                            autocomplete="username"
-                            placeholder="أدخل اسم المستخدم">
-
-                    </div>
-
-                </div>
-
-
-                <!-- PASSWORD -->
-
-                <div class="form-group">
-
-                    <label
-                        class="form-label"
-                        for="password">
-
-                        كلمة المرور
-
-                    </label>
-
-
-                    <div class="input-wrap">
-
-                        <div class="input-icon">
-                            ●
-                        </div>
-
-                        <input
-                            id="password"
-                            class="form-input password-input"
-                            type="password"
-                            autocomplete="current-password"
-                            placeholder="أدخل كلمة المرور">
-
-
-                        <button
-                            id="showPasswordBtn"
-                            type="button"
-                            class="show-password"
-                            onclick="togglePassword()"
-                            title="إظهار كلمة المرور">
-
-                            ◉
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                <!-- MESSAGE -->
-
-                <div
-                    id="loginMessage"
-                    class="login-message">
-                </div>
-
-
-                <!-- LOGIN -->
-
-                <button
-                    id="loginBtn"
-                    class="login-btn"
-                    onclick="login()">
-
-                    تسجيل الدخول
-
-                </button>
-
-
-                <div class="security-note">
-
-                    <span>●</span>
-
-                    بيانات الدخول مخصصة لمستخدمي النظام
-
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <footer class="footer">
-
-        <strong>نظام راصد</strong>
-
-        • مدارس الفلاح الأهلية
-
-        • تصميم محمد عامر أحمد - 2026
-
-    </footer>
+  <div class="top-back-bar">
+    <a class="back-home-btn" href="https://rasededu.online/" aria-label="العودة للبوابة الرئيسية">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"/>
+        <path d="m12 5 7 7-7 7"/>
+      </svg>
+      <span>العودة للبوابة الرئيسية</span>
+    </a>
+  </div>
+
+  <main class="main">
+    <section class="login-card" aria-label="نموذج دخول المدير العام">
+
+      <div class="brand-head">
+        <div class="logo-shell">
+          <img src="alfalah-round-logo.png" class="logo" alt="مدارس الفلاح الأهلية">
+        </div>
+        <div class="school">مدارس الفلاح الأهلية</div>
+        <h1 class="rased-title">نظام <span>راصد</span></h1>
+        <div class="brand-divider" aria-hidden="true"></div>
+        <div class="login-heading">
+          <h2>دخول المدير العام</h2>
+          <p>الدخول مخصص لحسابات الإدارة فقط</p>
+        </div>
+      </div>
+
+      <!-- USERNAME -->
+      <div class="form-group">
+        <label class="form-label" for="username">اسم المستخدم</label>
+        <div class="input-wrap">
+          <div class="input-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+          </div>
+          <input id="username" class="form-input" type="text" autocomplete="username" placeholder="أدخل اسم المستخدم">
+        </div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="form-group">
+        <label class="form-label" for="password">كلمة المرور</label>
+        <div class="input-wrap">
+          <div class="input-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+          </div>
+          <input id="password" class="form-input password-input" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور">
+          <button id="showPasswordBtn" type="button" class="show-password" onclick="togglePassword()" title="إظهار كلمة المرور" aria-label="إظهار أو إخفاء كلمة المرور">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- MESSAGE -->
+      <div id="loginMessage" class="login-message" role="alert"></div>
+
+      <!-- LOGIN -->
+      <button id="loginBtn" class="login-btn" onclick="login()">تسجيل الدخول</button>
+
+      <div class="security-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+        </svg>
+        <span>اتصال آمن ومخصص لمستخدمي الإدارة</span>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>نظام راصد</strong> • مدارس الفلاح الأهلية • تصميم محمد عامر أحمد - 2026</span>
+  </footer>
 
 </div>
 
-
 <script>
-
-/* =========================================================
-   FIREBASE
-========================================================= */
-
 const firebaseConfig={
-
-    apiKey:
-        "AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",
-
-    authDomain:
-        "results2026-7c0dd.firebaseapp.com",
-
-    projectId:
-        "results2026-7c0dd",
-
-    storageBucket:
-        "results2026-7c0dd.firebasestorage.app",
-
-    messagingSenderId:
-        "241421115694",
-
-    appId:
-        "1:241421115694:web:96f55fd9fd1d5b18b31abf"
-
+  apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",
+  authDomain:"results2026-7c0dd.firebaseapp.com",
+  projectId:"results2026-7c0dd",
+  storageBucket:"results2026-7c0dd.firebasestorage.app",
+  messagingSenderId:"241421115694",
+  appId:"1:241421115694:web:96f55fd9fd1d5b18b31abf"
 };
 
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
 
-firebase.initializeApp(
-    firebaseConfig
-);
-
-
-const db=
-    firebase.firestore();
-
-
-/* =========================================================
-   HELPERS
-========================================================= */
-
-function el(id){
-
-    return document.getElementById(id);
-
-}
-
-
+function el(id){return document.getElementById(id);}
 function showError(message){
-
-    const box=
-        el("loginMessage");
-
-
-    box.className=
-        "login-message error";
-
-
-    box.textContent=
-        message;
-
+  const box=el("loginMessage");
+  box.className="login-message error";
+  box.textContent=message;
 }
-
-
 function clearMessage(){
-
-    const box=
-        el("loginMessage");
-
-
-    box.className=
-        "login-message";
-
-
-    box.textContent="";
-
+  const box=el("loginMessage");
+  box.className="login-message";
+  box.textContent="";
 }
 
-
-/* =========================================================
-   PASSWORD
-========================================================= */
+const EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
 
 function togglePassword(){
-
-    const input=
-        el("password");
-
-
-    const button=
-        el("showPasswordBtn");
-
-
-    if(
-        input.type===
-        "password"
-    ){
-
-        input.type=
-            "text";
-
-
-        button.textContent=
-            "◎";
-
-
-        button.title=
-            "إخفاء كلمة المرور";
-
-    }else{
-
-        input.type=
-            "password";
-
-
-        button.textContent=
-            "◉";
-
-
-        button.title=
-            "إظهار كلمة المرور";
-
-    }
-
+  const input=el("password");
+  const button=el("showPasswordBtn");
+  if(input.type==="password"){
+    input.type="text";
+    button.innerHTML=EYE_OFF;
+    button.title="إخفاء كلمة المرور";
+  }else{
+    input.type="password";
+    button.innerHTML=EYE_OPEN;
+    button.title="إظهار كلمة المرور";
+  }
 }
-
-
-/* =========================================================
-   LOGIN BUTTON STATE
-========================================================= */
 
 function setLoading(loading){
-
-    const button=
-        el("loginBtn");
-
-
-    const username=
-        el("username");
-
-
-    const password=
-        el("password");
-
-
-    button.disabled=
-        loading;
-
-
-    username.disabled=
-        loading;
-
-
-    password.disabled=
-        loading;
-
-
-    if(loading){
-
-        button.innerHTML=
-
-            '<span class="spinner"></span>'+
-            'جاري تسجيل الدخول...';
-
-    }else{
-
-        button.textContent=
-            "تسجيل الدخول";
-
-    }
-
+  const button=el("loginBtn");
+  const username=el("username");
+  const password=el("password");
+  button.disabled=loading;
+  username.disabled=loading;
+  password.disabled=loading;
+  if(loading){
+    button.innerHTML='<span class="spinner"></span>جاري تسجيل الدخول...';
+  }else{
+    button.textContent="تسجيل الدخول";
+  }
 }
 
-
-/* =========================================================
-   FIND USER
-========================================================= */
-
-async function findUser(
-    originalUsername
-){
-
-    /*
-        نجرب اسم المستخدم كما كتبه
-        المستخدم أولاً.
-    */
-
-    let doc=
-        await db
-            .collection("users")
-            .doc(originalUsername)
-            .get();
-
-
-    if(doc.exists){
-
-        return{
-            doc,
-            username:
-                originalUsername
-        };
-
-    }
-
-
-    /*
-        لو لم نجده نجرب lowercase
-        للتوافق مع حسابات المعلمين.
-    */
-
-    const lower=
-        originalUsername
-            .toLowerCase();
-
-
-    if(
-        lower!==
-        originalUsername
-    ){
-
-        doc=
-            await db
-                .collection("users")
-                .doc(lower)
-                .get();
-
-
-        if(doc.exists){
-
-            return{
-                doc,
-                username:
-                    lower
-            };
-
-        }
-
-    }
-
-
-    return null;
-
+async function findUser(originalUsername){
+  let doc=await db.collection("users").doc(originalUsername).get();
+  if(doc.exists)return{doc,username:originalUsername};
+  const lower=originalUsername.toLowerCase();
+  if(lower!==originalUsername){
+    doc=await db.collection("users").doc(lower).get();
+    if(doc.exists)return{doc,username:lower};
+  }
+  return null;
 }
 
-
-/* =========================================================
-   LOGIN
-========================================================= */
-
-
-/* ===== جلسة مستقلة لكل تبويب - Rased ===== */
-const RASED_TAB_AUTH_KEYS_V2=[
-  "currentUserRole",
-  "currentUser",
-  "currentUserName",
-  "currentUserEmail",
-  "currentUserType",
-  "currentUserPermissions"
-];
-
+const RASED_TAB_AUTH_KEYS_V2=["currentUserRole","currentUser","currentUserName","currentUserEmail","currentUserType","currentUserPermissions"];
 function rasedBeginTabLogin(){
   sessionStorage.setItem("rasedTabAuthReady","1");
   RASED_TAB_AUTH_KEYS_V2.forEach(key=>sessionStorage.removeItem(key));
 }
-
 function rasedLoginAuthSet(key,value){
   sessionStorage.setItem("rasedTabAuthReady","1");
   sessionStorage.setItem(key,String(value));
-  // توافق مع الصفحات القديمة؛ كل صفحة رئيسية تعيد مزامنته عند التركيز عليها.
   try{window.localStorage.setItem(key,String(value));}
   catch{try{window.localStorage.removeItem(key);}catch{}}
 }
-
 function rasedLoginAuthRemove(key){
   sessionStorage.setItem("rasedTabAuthReady","1");
   sessionStorage.removeItem(key);
 }
 
-
 async function login(){
-
-    rasedBeginTabLogin();
-    clearMessage();
-
-
-    const originalUsername=
-        el("username")
-            .value
-            .trim();
-
-
-    const password=
-        el("password")
-            .value;
-
-
-    if(
-        !originalUsername ||
-        !password
-    ){
-
-        showError(
-            "فضلاً أدخل اسم المستخدم وكلمة المرور."
-        );
-
-        return;
-
+  rasedBeginTabLogin();
+  clearMessage();
+  const originalUsername=el("username").value.trim();
+  const password=el("password").value;
+  if(!originalUsername||!password){
+    showError("فضلاً أدخل اسم المستخدم وكلمة المرور.");
+    return;
+  }
+  setLoading(true);
+  try{
+    const result=await findUser(originalUsername);
+    if(!result){
+      showError("اسم المستخدم أو كلمة المرور غير صحيحة.");
+      return;
     }
-
-
-    setLoading(true);
-
-
-    try{
-
-
-        const result=
-            await findUser(
-                originalUsername
-            );
-
-
-        /*
-            رسالة واحدة عامة أفضل
-            من كشف هل الحساب موجود أم لا.
-        */
-
-        if(!result){
-
-            showError(
-                "اسم المستخدم أو كلمة المرور غير صحيحة."
-            );
-
-            return;
-
-        }
-
-
-        const data=
-            result.doc.data()||{};
-
-
-        if(
-            String(
-                data.password??""
-            ) !==
-            String(password)
-        ){
-
-            showError(
-                "اسم المستخدم أو كلمة المرور غير صحيحة."
-            );
-
-            return;
-
-        }
-
-
-        const userRole=
-            String(
-                data.role||""
-            )
-            .trim()
-            .toLowerCase();
-        
-        const RASED_ADMIN_ONLY_ENTRY=true;
-        if(RASED_ADMIN_ONLY_ENTRY && !["admin","superadmin"].includes(userRole)){
-            showError("هذه الصفحة مخصصة لدخول الإدارة فقط.");
-            return;
-        }
-
-        if(userRole==="manager"){
-            rasedLoginAuthRemove("currentUserPermissions");
-            rasedLoginAuthRemove("currentUserType");
-            rasedLoginAuthSet("currentUserRole","manager");
-            rasedLoginAuthSet("currentUser",result.username);
-            rasedLoginAuthSet("currentUserEmail",result.username);
-            rasedLoginAuthSet("currentUserName",data.name||"المشرف العام");
-            location.href="manager.html";
-            return;
-        }
-
-
-
-        /*
-            =========================================
-            ADMIN
-            =========================================
-        */
-
-        if(
-            userRole==="admin" ||
-            userRole==="superadmin"
-        ){
-
-            rasedLoginAuthSet("currentUserRole",
-                "superadmin"
-            );
-
-
-            rasedLoginAuthSet("currentUser",
-                result.username
-            );
-
-
-            rasedLoginAuthSet("currentUserEmail",
-                result.username
-            );
-
-
-            rasedLoginAuthSet("currentUserName",
-                data.name||
-                "الإدارة"
-            );
-
-
-            location.href=
-                "admin.html";
-
-
-            return;
-
-        }
-
-
-        /*
-            =========================================
-            GENERAL SUPERVISOR
-            المشرف العام - حساب ديناميكي من الإدارة
-            =========================================
-        */
-
-        if(
-            userRole==="supervisor"
-        ){
-
-            const supervisorType=
-                String(data.supervisorType||"general_supervisor")
-                .trim()
-                .toLowerCase();
-
-            const permissions=
-                data.permissions &&
-                typeof data.permissions==="object"
-                ? data.permissions
-                : {};
-
-            rasedLoginAuthSet("currentUserRole",
-                "supervisor"
-            );
-
-            rasedLoginAuthSet("currentUserType",
-                supervisorType
-            );
-
-            rasedLoginAuthSet("currentUser",
-                result.username
-            );
-
-            rasedLoginAuthSet("currentUserEmail",
-                result.username
-            );
-
-            rasedLoginAuthSet("currentUserName",
-                data.name||
-                (
-                    supervisorType==="manager"
-                    ?"المدير"
-                    :supervisorType==="supervisor"
-                    ?"المشرف"
-                    :"المشرف العام"
-                )
-            );
-
-            rasedLoginAuthSet("currentUserPermissions",
-                JSON.stringify(permissions)
-            );
-
-            location.href=
-                "supervisor-dashboard.html";
-
-            return;
-
-        }
-
-
-        /*
-            =========================================
-            STUDENT COUNSELOR
-            الموجه الطلابي
-            =========================================
-        */
-
-        if(
-            userRole==="student_counselor"
-        ){
-
-            rasedLoginAuthRemove("currentUserPermissions");
-
-            rasedLoginAuthRemove("currentUserType");
-
-            rasedLoginAuthSet("currentUserRole",
-                "student_counselor"
-            );
-
-            rasedLoginAuthSet("currentUser",
-                result.username
-            );
-
-            rasedLoginAuthSet("currentUserEmail",
-                result.username
-            );
-
-            rasedLoginAuthSet("currentUserName",
-                data.name||
-                "الموجه الطلابي"
-            );
-
-            location.href=
-                "student-counselor.html";
-
-            return;
-
-        }
-
-
-        /*
-            =========================================
-            ACTIVITY LEADER
-            رائد النشاط
-            =========================================
-        */
-
-        if(
-            userRole==="activity_leader"
-        ){
-
-            rasedLoginAuthRemove("currentUserPermissions");
-
-            rasedLoginAuthRemove("currentUserType");
-
-            rasedLoginAuthSet("currentUserRole",
-                "activity_leader"
-            );
-
-            rasedLoginAuthSet("currentUser",
-                result.username
-            );
-
-            rasedLoginAuthSet("currentUserEmail",
-                result.username
-            );
-
-            rasedLoginAuthSet("currentUserName",
-                data.name||
-                "رائد النشاط"
-            );
-
-            location.href=
-                "activity-leader.html";
-
-            return;
-
-        }
-
-
-        /*
-            =========================================
-            TEACHER
-            =========================================
-        */
-
-        if(
-            userRole==="teacher"
-        ){
-
-            rasedLoginAuthSet("currentUserRole",
-                "teacher"
-            );
-
-
-            rasedLoginAuthSet("currentUser",
-                result.username
-            );
-
-
-            rasedLoginAuthSet("currentUserEmail",
-                result.username
-            );
-
-
-            rasedLoginAuthSet("currentUserName",
-                data.name||
-                result.username
-            );
-
-
-            location.href=
-                "teacher.html";
-
-
-            return;
-
-        }
-
-
-        /*
-            أي دور قديم في النظام
-        */
-
-        showError(
-            "هذا الحساب غير مفعّل في النسخة الحالية من نظام راصد."
-        );
-
-
+    const data=result.doc.data()||{};
+    if(String(data.password??"")!==String(password)){
+      showError("اسم المستخدم أو كلمة المرور غير صحيحة.");
+      return;
     }
-    catch(error){
-
-        console.error(
-            "Login Error:",
-            error
-        );
-
-
-        showError(
-            "تعذر الاتصال بالنظام حاليًا. حاول مرة أخرى."
-        );
-
+    const userRole=String(data.role||"").trim().toLowerCase();
+    const RASED_ADMIN_ONLY_ENTRY=true;
+    if(RASED_ADMIN_ONLY_ENTRY&&!["admin","superadmin"].includes(userRole)){
+      showError("هذه الصفحة مخصصة لدخول الإدارة فقط.");
+      return;
     }
-    finally{
-
-        setLoading(false);
-
+    if(userRole==="manager"){
+      rasedLoginAuthRemove("currentUserPermissions");
+      rasedLoginAuthRemove("currentUserType");
+      rasedLoginAuthSet("currentUserRole","manager");
+      rasedLoginAuthSet("currentUser",result.username);
+      rasedLoginAuthSet("currentUserEmail",result.username);
+      rasedLoginAuthSet("currentUserName",data.name||"المشرف العام");
+      location.href="manager.html";
+      return;
     }
-
+    if(userRole==="admin"||userRole==="superadmin"){
+      rasedLoginAuthSet("currentUserRole","superadmin");
+      rasedLoginAuthSet("currentUser",result.username);
+      rasedLoginAuthSet("currentUserEmail",result.username);
+      rasedLoginAuthSet("currentUserName",data.name||"الإدارة");
+      location.href="admin.html";
+      return;
+    }
+    if(userRole==="supervisor"){
+      const supervisorType=String(data.supervisorType||"general_supervisor").trim().toLowerCase();
+      const permissions=data.permissions&&typeof data.permissions==="object"?data.permissions:{};
+      rasedLoginAuthSet("currentUserRole","supervisor");
+      rasedLoginAuthSet("currentUserType",supervisorType);
+      rasedLoginAuthSet("currentUser",result.username);
+      rasedLoginAuthSet("currentUserEmail",result.username);
+      rasedLoginAuthSet("currentUserName",data.name||(supervisorType==="manager"?"المدير":supervisorType==="supervisor"?"المشرف":"المشرف العام"));
+      rasedLoginAuthSet("currentUserPermissions",JSON.stringify(permissions));
+      location.href="supervisor-dashboard.html";
+      return;
+    }
+    if(userRole==="student_counselor"){
+      rasedLoginAuthRemove("currentUserPermissions");
+      rasedLoginAuthRemove("currentUserType");
+      rasedLoginAuthSet("currentUserRole","student_counselor");
+      rasedLoginAuthSet("currentUser",result.username);
+      rasedLoginAuthSet("currentUserEmail",result.username);
+      rasedLoginAuthSet("currentUserName",data.name||"الموجه الطلابي");
+      location.href="student-counselor.html";
+      return;
+    }
+    if(userRole==="activity_leader"){
+      rasedLoginAuthRemove("currentUserPermissions");
+      rasedLoginAuthRemove("currentUserType");
+      rasedLoginAuthSet("currentUserRole","activity_leader");
+      rasedLoginAuthSet("currentUser",result.username);
+      rasedLoginAuthSet("currentUserEmail",result.username);
+      rasedLoginAuthSet("currentUserName",data.name||"رائد النشاط");
+      location.href="activity-leader.html";
+      return;
+    }
+    if(userRole==="teacher"){
+      rasedLoginAuthSet("currentUserRole","teacher");
+      rasedLoginAuthSet("currentUser",result.username);
+      rasedLoginAuthSet("currentUserEmail",result.username);
+      rasedLoginAuthSet("currentUserName",data.name||result.username);
+      location.href="teacher.html";
+      return;
+    }
+    showError("هذا الحساب غير مفعّل في النسخة الحالية من نظام راصد.");
+  }catch(error){
+    console.error("Login Error:",error);
+    showError("تعذر الاتصال بالنظام حاليًا. حاول مرة أخرى.");
+  }finally{
+    setLoading(false);
+  }
 }
 
-
-/* =========================================================
-   ENTER KEY
-========================================================= */
-
-el("username")
-.addEventListener(
-    "keydown",
-    function(event){
-
-        if(
-            event.key===
-            "Enter"
-        ){
-
-            if(
-                !el("password").value
-            ){
-
-                el("password").focus();
-
-            }else{
-
-                login();
-
-            }
-
-        }
-
-    }
-);
-
-
-el("password")
-.addEventListener(
-    "keydown",
-    function(event){
-
-        if(
-            event.key===
-            "Enter"
-        ){
-
-            login();
-
-        }
-
-    }
-);
-
-
-/* =========================================================
-   INITIAL FOCUS
-========================================================= */
-
-window.addEventListener(
-    "load",
-    function(){
-
-        el("username").focus();
-
-    }
-);
-
+el("username").addEventListener("keydown",function(event){
+  if(event.key==="Enter"){
+    if(!el("password").value)el("password").focus();
+    else login();
+  }
+});
+el("password").addEventListener("keydown",function(event){
+  if(event.key==="Enter")login();
+});
+window.addEventListener("load",function(){el("username").focus();});
 </script>
-
-
-
 <script>window.RASED_ADMIN_ONLY_ENTRY=true;</script>
 
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
-#alfalah-designer-credit{display:none!important;position:fixed;bottom:8px;left:12px;z-index:2147482000;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.96);color:#195b57;font:600 11px Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 1px 5px #0002;pointer-events:none}
+#alfalah-designer-credit{display:none!important;position:fixed;bottom:10px;left:12px;z-index:2147482000;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,151,44,.4);background:rgba(255,255,255,.94);color:#004c3f;font:700 11px Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 2px 8px rgba(0,42,34,.08);pointer-events:none}
 @media print {
  #alfalah-designer-credit{display:block!important;position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:2147482000!important;background:white!important;color:#333!important;box-shadow:none!important;border-top:1px solid #bbb!important;border-radius:0!important;text-align:center!important;font:600 9pt Tahoma,Arial,sans-serif!important;padding:3px!important}
 }

@@ -16,6 +16,14 @@ header{background:linear-gradient(135deg,#082942,#0c3d63 60%,#166291);color:#fff
 @media(max-width:900px){.head{grid-template-columns:1fr}.center{text-align:right}.stats{grid-template-columns:1fr 1fr}}@media(max-width:540px){.stats{grid-template-columns:1fr}.score{grid-template-columns:1fr}.issue{grid-template-columns:1fr}.sev{justify-self:start}}
 </style>
 <link rel="stylesheet" href="rased-theme.css">
+
+<!-- alfalah-unified-assets:start -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
+<script src="/alfalah-unified.js?v=20261223" defer></script>
+<!-- alfalah-unified-assets:end -->
 </head><body>
 <header><div class="head"><div class="brand"><img src="logo.jpeg"><div><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد</p></div></div><div class="center"><small>سلامة النظام</small><h2>جودة البيانات</h2></div><div class="actions"><button class="hbtn" onclick="location.href='control-center.html'">🎛️ مركز التحكم</button><button class="hbtn" onclick="loadAll()">⟳ إعادة الفحص</button></div></div></header>
 <main class="wrap">
@@ -99,7 +107,7 @@ async function loadAll(){try{const s=await Promise.all([db.collection("students"
 
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
-#alfalah-designer-credit{display:none!important;position:fixed;bottom:8px;left:12px;z-index:2147482000;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.96);color:#195b57;font:600 11px Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 1px 5px #0002;pointer-events:none}
+#alfalah-designer-credit{display:none!important;position:fixed;bottom:10px;left:12px;z-index:2147482000;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,151,44,.4);background:rgba(255,255,255,.94);color:#004c3f;font:700 11px Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 2px 8px rgba(0,42,34,.08);pointer-events:none}
 @media print {
  #alfalah-designer-credit{display:block!important;position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:2147482000!important;background:white!important;color:#333!important;box-shadow:none!important;border-top:1px solid #bbb!important;border-radius:0!important;text-align:center!important;font:600 9pt Tahoma,Arial,sans-serif!important;padding:3px!important}
 }

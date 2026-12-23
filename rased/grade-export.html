@@ -31,7 +31,15 @@ html,body{margin:0!important;padding:0!important;background:#fff!important;color
 .print-page{width:100%;min-height:0!important;height:auto;margin:0;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}.print-page:last-child{break-after:auto;page-break-after:auto}
 .paper-content{break-inside:avoid;page-break-inside:avoid}.paper-bottom{break-inside:avoid;page-break-inside:avoid}
 }
-</style></head>
+</style>
+<!-- alfalah-unified-assets:start -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
+<script src="/alfalah-unified.js?v=20261223" defer></script>
+<!-- alfalah-unified-assets:end -->
+</head>
 <body><header><div class="brand"><img src="logo.jpeg" alt="شعار مدارس الفلاح"><div><h1>كشف درجات الصف</h1><p>راصد | التصدير النهائي</p></div></div><nav><a href="final-export.html" class="primary">الشهادات الفردية</a><a href="analysis.html">العودة إلى التحليل</a></nav></header>
 <main>
 <section class="panel no-print"><h2>الكشف المجمّع للصف الدراسي</h2><div class="filters"><div class="field"><label for="grade">الصف الدراسي</label><select id="grade" disabled><option value="">جاري التحميل…</option></select></div><div class="field"><label for="section">الشعبة</label><select id="section" disabled><option value="">اختر الصف أولًا</option></select></div><div class="field"><label for="scope">نوع الاختبار</label><select id="scope"><option value="period1">الفترة الأولى</option><option value="period2">الفترة الثانية</option><option value="periods">الفترتان الأولى والثانية فقط (بدون النهائي)</option><option value="final">الاختبار النهائي</option><option value="official">الفترتان والنهائي</option><option value="diagnostic">اختبار تشخيصي</option><option value="unit">اختبار وحدة</option><option value="short">اختبار قصير / عادي</option><option value="other">أخرى / غير مصنف</option><option value="all">جميع الاختبارات المسجلة</option></select></div><button id="show" disabled>عرض كشف الدرجات</button></div><p class="hint">يظهر كل طالب في صف واحد والمواد في أعمدة، لجميع الشعب المصرح بها في الصف المختار.</p><p id="status" class="status" role="status" aria-live="polite">جاري التحقق من الحساب…</p></section>
@@ -229,7 +237,7 @@ el("grade").addEventListener("change",gradeChanged);el("section").addEventListen
 </script>
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
-#alfalah-designer-credit{display:none!important;position:fixed;bottom:8px;left:12px;z-index:2147482000;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.96);color:#195b57;font:600 11px Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 1px 5px #0002;pointer-events:none}
+#alfalah-designer-credit{display:none!important;position:fixed;bottom:10px;left:12px;z-index:2147482000;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,151,44,.4);background:rgba(255,255,255,.94);color:#004c3f;font:700 11px Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 2px 8px rgba(0,42,34,.08);pointer-events:none}
 @media print {
  #alfalah-designer-credit{display:block!important;position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:2147482000!important;background:white!important;color:#333!important;box-shadow:none!important;border-top:1px solid #bbb!important;border-radius:0!important;text-align:center!important;font:600 9pt Tahoma,Arial,sans-serif!important;padding:3px!important}
 }

@@ -32,6 +32,14 @@
   #result #note{font-size:8pt!important;margin-top:2mm!important}
 }
 </style>
+
+<!-- alfalah-unified-assets:start -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
+<script src="/alfalah-unified.js?v=20261223" defer></script>
+<!-- alfalah-unified-assets:end -->
 </head><body><header class="grade-sheet-header"><img class="grade-sheet-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم"><div><h1>كشف درجات اختبار مرصود</h1><div>مدارس الفلاح الأهلية — نظام راصد</div></div><img src="logo.jpeg" alt="شعار المدرسة"></header><main><div class="no-print"><a class="btn" href="supervisor-dashboard.html">العودة إلى المشرف</a></div><section class="card no-print"><h2>اختيار المعلم ثم بيانات الكشف</h2><div class="filters"><label>المعلم<select id="teacher"><option value="">اختر المعلم</option></select></label><label>الصف<select id="grade" disabled><option value="">اختر الصف</option></select></label><label>الشعبة<select id="section" disabled><option value="">اختر الشعبة</option></select></label><label>المادة<select id="subject" disabled><option value="">اختر المادة</option></select></label><label>الاختبار<select id="test" disabled><option value="">اختر الاختبار</option></select></label></div><button id="view">عرض درجات الاختبار</button><button id="print" disabled>طباعة الكشف</button><div id="msg">جارٍ التحقق من صلاحية المشرف...</div></section><section class="card hidden" id="result"><h2 style="text-align:center">كشف درجات الاختبار</h2><div id="meta" class="meta"></div><table><thead><tr><th>م</th><th>اسم الطالب</th><th>الدرجة</th><th>الدرجة النهائية</th></tr></thead><tbody id="rows"></tbody></table><p id="note"></p></section><div class="credit">تصميم محمد عامر أحمد</div></main><script>
 const config={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd"};firebase.initializeApp(config);const db=firebase.firestore(),el=id=>document.getElementById(id),norm=x=>String(x??"").trim().toLowerCase(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let classes=[],tests=[],students=[],actor="",teachersForSheet=[],teacherOptions=[],selectedTeacher=null;
 function msg(t){el("msg").textContent=t}function fill(id,items,placeholder){const s=el(id),old=s.value;s.replaceChildren(new Option(placeholder,""));items.forEach(x=>s.add(new Option(x.label,x.value)));if(items.some(x=>x.value===old))s.value=old}
@@ -118,7 +126,7 @@ el("teacher").addEventListener("change",refresh);el("grade").addEventListener("c
 
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">
-#alfalah-designer-credit{display:none!important;position:fixed;bottom:8px;left:12px;z-index:2147482000;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.96);color:#195b57;font:600 11px Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 1px 5px #0002;pointer-events:none}
+#alfalah-designer-credit{display:none!important;position:fixed;bottom:10px;left:12px;z-index:2147482000;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,151,44,.4);background:rgba(255,255,255,.94);color:#004c3f;font:700 11px Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 2px 8px rgba(0,42,34,.08);pointer-events:none}
 @media print {
  #alfalah-designer-credit{display:block!important;position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:2147482000!important;background:white!important;color:#333!important;box-shadow:none!important;border-top:1px solid #bbb!important;border-radius:0!important;text-align:center!important;font:600 9pt Tahoma,Arial,sans-serif!important;padding:3px!important}
 }
