@@ -7002,10 +7002,42 @@ function scheduleChoiceScope(plan){
  ]));
 }
 
+async function scheduleChoiceStorage(scope,entry){
+ const database=await new Promise((resolve,reject)=>{
+  const open=indexedDB.open("rased-weekly-schedule",1);
+  open.onupgradeneeded=()=>open.result.createObjectStore("choices");
+  open.onsuccess=()=>resolve(open.result);
+  open.onerror=()=>reject(open.error);
+  open.onblocked=()=>reject(new Error("تعذر فتح تخزين الجدول"));
+ });
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=database.transaction("choices",entry?"readwrite":"readonly");
+   const store=tx.objectStore("choices");
+   const request=store.get(scope);
+   let choices={};
+   request.onsuccess=()=>{
+    choices=request.result||{};
+    if(entry)store.put({...choices,[entry.key]:entry.value},scope);
+   };
+   tx.oncomplete=()=>resolve(choices);
+   tx.onabort=()=>reject(tx.error);
+  });
+ }finally{database.close();}
+}
+
 async function loadScheduleChoices(plan){
  const scope=scheduleChoiceScope(plan);
- const snapshot=await getDoc(doc(db,"weeklyScheduleTeacherMatches",scope));
- scheduleChoiceCache.set(scope,snapshot.data()?.choices||{});
+ const [remote,local]=await Promise.allSettled([
+  getDoc(doc(db,"weeklyScheduleTeacherMatches",scope)),
+  scheduleChoiceStorage(scope)
+ ]);
+ if(remote.status==="rejected"&&local.status==="rejected")throw remote.reason;
+ scheduleChoiceCache.set(scope,{
+  ...scheduleChoiceCache.get(scope),
+  ...(remote.status==="fulfilled"?remote.value.data()?.choices:{}),
+  ...(local.status==="fulfilled"?local.value:{})
+ });
 }
 
 function scheduleTeacherFromRow(row,plan){
@@ -7058,20 +7090,25 @@ function addScheduleTeacherChoice(cell,teacherDiv,match,subject,plan){
   const scope=scheduleChoiceScope(plan);
   select.disabled=true;
   try{
-   await setDoc(doc(db,"weeklyScheduleTeacherMatches",scope),{
-    choices:{[match.key]:value},
-    updatedAt:serverTimestamp()
-   },{merge:true});
+   const [remote,local]=await Promise.allSettled([
+    setDoc(doc(db,"weeklyScheduleTeacherMatches",scope),{
+     choices:{[match.key]:value},
+     updatedAt:serverTimestamp()
+    },{merge:true}),
+    scheduleChoiceStorage(scope,{key:match.key,value})
+   ]);
+   if(remote.status==="rejected"&&local.status==="rejected")throw local.reason;
+   const localOnly=remote.status==="rejected";
    scheduleChoiceCache.set(scope,{...scheduleChoiceCache.get(scope),[match.key]:value});
    if(select.isConnected){
     renderScheduleTable(plan);
-    showScheduleStatus(value?"تم حفظ ربط المعلم لهذا الصف والشعبة.":"تم إلغاء الربط المحفوظ.","success");
+    showScheduleStatus(value?(localOnly?"تم حفظ ربط المعلم في هذا المتصفح.":"تم حفظ ربط المعلم لهذا الصف والشعبة."):"تم إلغاء الربط المحفوظ.","success");
    }
   }catch(error){
    console.error("تعذر حفظ ربط المعلم",error);
    if(select.isConnected){
     select.value=match.selected||"";
-    showScheduleStatus("تعذر حفظ الربط في قاعدة البيانات. حاول مرة أخرى.","error");
+    showScheduleStatus("تعذر حفظ الربط في قاعدة البيانات وفي هذا المتصفح.","error");
    }
   }finally{select.disabled=false;}
  });
