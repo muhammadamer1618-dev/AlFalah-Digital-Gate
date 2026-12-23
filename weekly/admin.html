@@ -1111,6 +1111,10 @@ footer strong{
 
 <link rel="stylesheet" href="../rased/rased-theme.css">
 <script src="../rased/rased-logout.js?v=20261127-1"></script>
+<style>
+.schedule-cell > select{width:100%;font-size:12px;margin-top:4px}
+@media print{.schedule-cell > select{display:none!important}}
+</style>
 </head>
 
 <body>
@@ -6533,9 +6537,14 @@ async function loadScheduleTeacherAssignments(){
     return;
   }
 
-  const snapshot = await getDocs(
-    collection(assignmentsDb, "teachers")
-  );
+  const [snapshot, subjects] = await Promise.all([
+    getDocs(collection(assignmentsDb, "teachers")),
+    getDocs(collection(assignmentsDb, "subjects")).catch(error=>{
+      console.warn("تعذر تحميل أسماء المواد",error);
+      return null;
+    })
+  ]);
+  const subjectNames=new Map(subjects?.docs.map(doc=>[doc.id,doc.data().name])||[]);
 
   scheduleTeacherAssignments = [];
 
@@ -6549,10 +6558,11 @@ async function loadScheduleTeacherAssignments(){
     assignments.forEach(assignment=>{
 
       scheduleTeacherAssignments.push({
+        teacherId: teacherDoc.id,
         teacherName: teacher.name || teacherDoc.id,
         subjectId: String(assignment.subjectId || "").trim(),
         subjectName: String(
-          assignment.subjectName || assignment.subject || ""
+          assignment.subjectName || assignment.subject || subjectNames.get(String(assignment.subjectId||"").trim()) || ""
         ).trim(),
         grade: String(assignment.grade || "").trim(),
         section: String(assignment.section || "").trim()
@@ -6889,6 +6899,7 @@ function normalizeScheduleMatchValue(value){
     .trim()
     .toLowerCase()
     .replace(/[أإآٱ]/g, "ا")
+    .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه")
     .replace(/[ًٌٍَُِّْـ]/g, "")
@@ -6901,6 +6912,7 @@ function normalizeScheduleMatchValue(value){
 function scheduleComparableGrade(value){
 
   const normalized = normalizeScheduleMatchValue(value)
+    .replace(/^الصف/, "")
     .replace(/المتوسط/g, "متوسط")
     .replace(/الابتدائي/g, "ابتدائي")
     .replace(/الثانوي/g, "ثانوي");
@@ -6949,7 +6961,7 @@ function scheduleSubjectVariants(value){
 
   return new Set([
     normalized,
-    ...(aliases[normalized] || [])
+    ...(aliases[normalized] || []).map(normalizeScheduleMatchValue)
   ]);
 
 }
@@ -6970,70 +6982,72 @@ function scheduleSubjectFromRow(row){
 }
 
 
-function scheduleTeacherFromRow(row, plan){
-
-  if(!row){
-    return "";
+function scheduleSubjectDistance(a,b){
+ let previous=Array.from({length:b.length+1},(_,index)=>index);
+ for(let i=1;i<=a.length;i++){
+  const current=[i];
+  for(let j=1;j<=b.length;j++){
+   current[j]=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+Number(a[i-1]!==b[j-1]));
   }
-
-  const directTeacher = String(
-    row.teacherName ??
-    row.teacher ??
-    row.instructorName ??
-    row.instructor ??
-    row["اسم المعلم"] ??
-    row["المعلم"] ??
-    ""
-  ).trim();
-
-  if(directTeacher){
-    return directTeacher;
-  }
-
-  const subjectId = String(
-    row.subjectId ?? row.materialId ?? ""
-  ).trim();
-
-  const subjectName = scheduleSubjectFromRow(row);
-  const grade = String(plan?.grade || "").trim();
-  const section = String(plan?.section || "").trim();
-
-  const normalizedSubjectId =
-    normalizeScheduleMatchValue(subjectId);
-
-  const subjectVariants =
-    scheduleSubjectVariants(subjectName);
-
-  const normalizedGrade =
-    scheduleComparableGrade(grade);
-
-  const matched = scheduleTeacherAssignments.find(assignment=>{
-
-    const sameClass =
-      scheduleComparableGrade(assignment.grade) ===
-      normalizedGrade &&
-      scheduleSectionsMatch(assignment.section, section);
-
-    const assignmentSubjectId =
-      normalizeScheduleMatchValue(assignment.subjectId);
-
-    const assignmentSubjectName =
-      normalizeScheduleMatchValue(assignment.subjectName);
-
-    const sameSubject =
-      (normalizedSubjectId &&
-        assignmentSubjectId === normalizedSubjectId) ||
-      subjectVariants.has(assignmentSubjectName) ||
-      subjectVariants.has(assignmentSubjectId);
-
-    return sameClass && sameSubject;
-
-  });
-
-  return matched?.teacherName || "";
-
+  previous=current;
+ }
+ return previous[b.length];
 }
 
+function scheduleTeacherFromRow(row,plan){
+ const subject=scheduleSubjectFromRow(row);
+ const direct=[row?.teacherName,row?.teacher,row?.instructorName,row?.instructor,row?.["اسم المعلم"],row?.["المعلم"]]
+  .find(value=>typeof value==="string"&&value.trim());
+ const grade=scheduleComparableGrade(plan?.grade);
+ const section=normalizeScheduleSection(plan?.section);
+ const subjectId=String(row?.subjectId||row?.materialId||"").trim();
+ if(!subject||!grade||!section)return {name:direct||"",candidates:[]};
+ const key="rased.weekly.schedule-match.v1:"+JSON.stringify([grade,section,subjectId||normalizeScheduleMatchValue(subject)]);
+ const scope=scheduleTeacherAssignments.filter(assignment=>
+  scheduleComparableGrade(assignment.grade)===grade&&scheduleSectionsMatch(assignment.section,section));
+ const unique=new Map(scope.map(assignment=>[JSON.stringify([assignment.teacherId,assignment.subjectId||assignment.subjectName]),assignment]));
+ const candidates=[...unique.entries()];
+ if(direct)return {name:direct,candidates:[]};
+ let saved;
+ try{saved=localStorage.getItem(key);}catch{}
+ if(unique.has(saved))return {name:unique.get(saved).teacherName,candidates,key,selected:saved};
+ const variants=scheduleSubjectVariants(subject);
+ const aliases=candidates.filter(([,assignment])=>
+  normalizeScheduleMatchValue(assignment.subjectName)&&
+  [...scheduleSubjectVariants(assignment.subjectName)].some(variant=>variants.has(variant)));
+ const ids=subjectId?candidates.filter(([,assignment])=>assignment.subjectId===subjectId):[];
+ const normalized=normalizeScheduleMatchValue(subject).replace(/^ال/,"");
+ const similar=candidates.filter(([,assignment])=>{
+  const name=normalizeScheduleMatchValue(assignment.subjectName).replace(/^ال/,"");
+  return Math.min(name.length,normalized.length)>=5&&scheduleSubjectDistance(name,normalized)<=1;
+ });
+ const matches=ids.length?ids:aliases.length?aliases:similar;
+ const teacherIds=new Set(matches.map(([,assignment])=>assignment.teacherId));
+ return {name:teacherIds.size===1?matches[0][1].teacherName:"",candidates:matches.length?matches:candidates,key};
+}
+
+function addScheduleTeacherChoice(cell,teacherDiv,match,subject,plan){
+ if(!match.candidates.length||(!match.selected&&match.name))return;
+ const select=document.createElement("select");
+ select.setAttribute("aria-label","اختيار معلم حصة "+subject);
+ select.add(new Option(match.selected?"إلغاء الربط المحفوظ":"اختر المعلم والمادة",""));
+ for(const [id,assignment] of match.candidates){
+  select.add(new Option(assignment.teacherName+" — "+(assignment.subjectName||assignment.subjectId),id));
+ }
+ select.value=match.selected||"";
+ select.addEventListener("change",()=>{
+  try{
+   if(select.value)localStorage.setItem(match.key,select.value);
+   else localStorage.removeItem(match.key);
+  }catch(error){
+   alert("تعذر حفظ الاختيار في هذا المتصفح.");
+   select.value=match.selected||"";
+   return;
+  }
+  renderScheduleTable(plan);
+ });
+ cell.appendChild(select);
+}
 
 function renderScheduleTable(plan){
 
@@ -7093,7 +7107,7 @@ function renderScheduleTable(plan){
               ) === period
           )
           ||
-          rows[period - 1]
+          (rows.some(item=>Number(item?.period)>0)?null:rows[period - 1])
           ||
           null;
 
@@ -7127,12 +7141,13 @@ function renderScheduleTable(plan){
         teacherDiv.className =
           "schedule-cell-teacher";
 
-        teacherDiv.textContent = "";
+        teacherDiv.textContent = teacher.name;
         teacherDiv.contentEditable = "true";
-        teacherDiv.title = "اكتب اسم المعلم يدويًا";
+        teacherDiv.title = "اكتب اسم المعلم يدويًا لهذه المعاينة";
 
         td.appendChild(subjectDiv);
         td.appendChild(teacherDiv);
+        addScheduleTeacherChoice(td,teacherDiv,teacher,subject,plan);
 
 
         tr.appendChild(td);
