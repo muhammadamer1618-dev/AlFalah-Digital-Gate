@@ -36,12 +36,13 @@
 
 
 
+
 <!-- alfalah-unified-assets:start -->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
-<script src="/alfalah-unified.js?v=20261223-schools1" defer></script>
+<script src="/alfalah-unified.js?v=20261223" defer></script>
 <!-- alfalah-unified-assets:end -->
 </head><body><header class="grade-sheet-header"><img class="grade-sheet-ministry" src="moe-vision2030-logo.png" alt="شعار وزارة التعليم"><div><h1>كشف درجات اختبار مرصود</h1><div>مدارس الفلاح الأهلية — نظام راصد</div></div><img src="logo.jpeg" alt="شعار المدرسة"></header><main><div class="no-print"><a class="btn" href="supervisor-dashboard.html">العودة إلى المشرف</a></div><section class="card no-print"><h2>اختيار المعلم ثم بيانات الكشف</h2><div class="filters"><label>المعلم<select id="teacher"><option value="">اختر المعلم</option></select></label><label>الصف<select id="grade" disabled><option value="">اختر الصف</option></select></label><label>الشعبة<select id="section" disabled><option value="">اختر الشعبة</option></select></label><label>المادة<select id="subject" disabled><option value="">اختر المادة</option></select></label><label>الاختبار<select id="test" disabled><option value="">اختر الاختبار</option></select></label></div><button id="view">عرض درجات الاختبار</button><button id="print" disabled>طباعة الكشف</button><div id="msg">جارٍ التحقق من صلاحية المشرف...</div></section><section class="card hidden" id="result"><h2 style="text-align:center">كشف درجات الاختبار</h2><div id="meta" class="meta"></div><table><thead><tr><th>م</th><th>اسم الطالب</th><th>الدرجة</th><th>الدرجة النهائية</th></tr></thead><tbody id="rows"></tbody></table><p id="note"></p></section><div class="credit">تصميم محمد عامر أحمد</div></main><script>
 const config={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd"};firebase.initializeApp(config);const db=firebase.firestore(),el=id=>document.getElementById(id),norm=x=>String(x??"").trim().toLowerCase(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let classes=[],tests=[],students=[],actor="",teachersForSheet=[],teacherOptions=[],selectedTeacher=null;
