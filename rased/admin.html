@@ -11296,55 +11296,152 @@ async function saveRolePortal(role){
 }
 window.addEventListener("load",()=>{loadRolePortal("teacher");loadRolePortal("supervisor")});
 </script>
-<section hidden id="maintenanceSection" style="max-width:1100px;margin:28px auto;padding:24px;border:2px solid #d8b85a;border-radius:18px;background:linear-gradient(135deg,#fffdf5,#f7faf8);direction:rtl;scroll-margin-top:30px">
-<h2 style="color:#064e3b;margin:0 0 8px">🛠️ وضع الصيانة المركزي</h2>
-<p style="margin:0 0 16px;color:#52635e">التحكم اليدوي فقط: إغلاق صفحات المعلم والمشرف والطالب أو فتحها فورًا، مع بقاء لوحة الإدارة متاحة.</p>
-<label style="display:flex;flex-direction:column;gap:7px;font-weight:bold">رسالة الإغلاق
-<textarea id="maintenanceMessage" rows="3" style="width:100%;padding:10px;border:1px solid #cbd8d1;border-radius:10px;font:inherit">الموقع مغلق للتحسين أو الصيانة.</textarea></label>
-<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px">
-<button type="button" class="btn-warning" style="background:#c62828!important;border:1px solid #a51b1b!important;color:#fff!important" onclick="rasedEnableMaintenance()">🔒 إغلاق الآن</button>
-<button type="button" class="btn-success" style="background:#1565c0!important;border:1px solid #0d47a1!important;color:#fff!important" onclick="rasedDisableMaintenance()">✅ إعادة فتح الآن</button>
-<span id="maintenanceAdminStatus" role="status" style="font-weight:bold"></span>
+<section hidden id="maintenanceSection" style="max-width:1120px;margin:28px auto;padding:24px;border:2px solid #c9972c;border-radius:20px;background:#fff;direction:rtl;scroll-margin-top:30px;box-shadow:0 12px 32px rgba(0,51,43,.08)">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1.5px solid #e2ece7;padding-bottom:14px;margin-bottom:16px">
+  <div>
+    <h2 style="color:#00332b;margin:0 0 4px;font-size:21px;font-weight:900">🔒 نظام قفل البوابات ووضع الصيانة المركزي</h2>
+    <p style="margin:0;color:#546d66;font-size:13px;font-weight:700">اقفل أي بوابة بشكل مستقل (أو الكل معًا) — يشمل الصفحة الرئيسية وكل الصفحات الفرعية مع تسجيل كل عملية في سجل التدقيق.</p>
+  </div>
+  <span id="maintOverallBadge" style="padding:7px 15px;border-radius:999px;font-size:13px;font-weight:900;background:#e6f7ee;color:#0b6b47;border:1.5px solid #a9dfc1">جاري التحميل...</span>
 </div>
-<div id="maintenanceCurrentStatus" style="margin-top:12px;padding:10px;border-radius:10px;background:#eef5f0;color:#064e3b">جاري قراءة حالة الصيانة...</div>
+
+<div id="maintPortalGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:16px"></div>
+
+<div style="background:#f7fbf9;border:1.5px solid #d2e2db;border-radius:14px;padding:15px;margin-bottom:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <label for="maintenanceMessage" style="font-weight:900;color:#00332b;font-size:13.5px;margin:0">📝 رسالة الإغلاق التي تظهر للزوار:</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" onclick="rasedPresetMaint('نجري صيانة وتحديثًا سريعًا للمنصة حاليًا — نعود إليكم خلال دقائق بإذن الله.')" style="border:1px solid #c5dbd2;background:#fff;color:#004c3f;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer">🛠️ صيانة سريعة</button>
+      <button type="button" onclick="rasedPresetMaint('البوابة مغلقة مؤقتًا لمراجعة واعتماد الدرجات — ستُفتح فور الانتهاء بإذن الله.')" style="border:1px solid #c5dbd2;background:#fff;color:#004c3f;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer">📊 مراجعة الدرجات</button>
+      <button type="button" onclick="rasedPresetMaint('نواجه عطلًا فنيًا مؤقتًا ونعمل حاليًا على حله — نعتذر عن أي إزعاج.')" style="border:1px solid #c5dbd2;background:#fff;color:#004c3f;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer">⚠️ عطل مؤقت</button>
+      <button type="button" onclick="rasedPresetMaint('جاري تحديث جداول الاختبارات النهائية — يرجى المحاولة بعد قليل.')" style="border:1px solid #c5dbd2;background:#fff;color:#004c3f;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer">🗓️ تحديث الجداول</button>
+    </div>
+  </div>
+  <textarea id="maintenanceMessage" rows="2" style="width:100%;padding:10px 12px;border:1.5px solid #c3d7cf;border-radius:10px;font:700 13.5px inherit;background:#fff;color:#12332c">الموقع مغلق مؤقتًا للصيانة والتحديث — نعود إليكم قريبًا.</textarea>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button type="button" onclick="rasedSetAllMaintenance(true)" style="border:0;border-radius:10px;padding:10px 18px;background:#b42318;color:#fff;font:800 13px inherit;cursor:pointer">🔒 إغلاق الكل فورًا</button>
+    <button type="button" onclick="rasedSetAllMaintenance(false)" style="border:0;border-radius:10px;padding:10px 18px;background:#004c3f;color:#fff;font:800 13px inherit;cursor:pointer">✅ فتح الكل فورًا</button>
+    <button type="button" onclick="rasedSaveMaintMessage()" style="border:1.5px solid #c9972c;border-radius:10px;padding:9px 16px;background:#fbf4df;color:#6e4e0a;font:800 12.5px inherit;cursor:pointer">💾 حفظ الرسالة فقط</button>
+    <button type="button" onclick="rasedPreviewMaintOverlay()" style="border:1.5px solid #c5dbd2;border-radius:10px;padding:9px 16px;background:#fff;color:#00332b;font:800 12.5px inherit;cursor:pointer">👁️ معاينة شاشة القفل</button>
+    <span id="maintenanceAdminStatus" role="status" style="font-weight:800;font-size:12.5px"></span>
+  </div>
+</div>
+
+<div id="maintenanceCurrentStatus" style="padding:11px 14px;border-radius:12px;background:#edf6f2;color:#00332b;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>جاري قراءة حالة البوابات...</span></div>
 </section>
 <script>
 window.RASED_MAINTENANCE_BYPASS=true;
+let rasedMaintState={enabled:false,portals:{student:false,teacher:false,supervisor:false},message:"الموقع مغلق مؤقتًا للصيانة والتحديث — نعود إليكم قريبًا."};
 const rasedMaintenanceAdminDoc=()=>firebase.firestore().collection("systemSettings").doc("maintenance");
 function rasedMaintenanceAdminRole(){
  return String(sessionStorage.getItem("currentUserRole")||localStorage.getItem("currentUserRole")||"").trim().toLowerCase();
 }
 function rasedMaintenanceAdminStatus(text,ok=false){
  const el=document.getElementById("maintenanceAdminStatus");if(!el)return;
- el.textContent=text;el.style.color=ok?"#087f5b":"#b42318";
+ el.textContent=text;el.style.color=ok?"#0b6b47":"#b42318";
 }
-function rasedMaintenanceAdminFormat(data){
- const box=document.getElementById("maintenanceCurrentStatus");if(!box)return;
- box.textContent=data?.enabled===true && data?.scheduled!==true && !data?.startAt
-  ?"الحالة الحالية: الصيانة مفعّلة، والبوابات مغلقة إلى أن تضغط «إعادة فتح الآن»."
-  :"الحالة الحالية: البوابات مفتوحة. التحكم اليدوي فقط.";
+function rasedPresetMaint(txt){
+ const ta=document.getElementById("maintenanceMessage");if(ta){ta.value=txt;ta.focus();}
+}
+function rasedRenderMaintPanel(data){
+ const d=data||{};
+ const globalOn=d.enabled===true&&d.scheduled!==true&&!d.startAt;
+ const portals={student:d.portals?.student===true,teacher:d.portals?.teacher===true,supervisor:d.portals?.supervisor===true};
+ rasedMaintState={enabled:globalOn,portals,message:String(d.message||"الموقع مغلق مؤقتًا للصيانة والتحديث — نعود إليكم قريبًا.")};
+ const ta=document.getElementById("maintenanceMessage");
+ if(ta&&document.activeElement!==ta&&d.message)ta.value=d.message;
+
+ const badge=document.getElementById("maintOverallBadge");
+ const anyLocked=globalOn||portals.student||portals.teacher||portals.supervisor;
+ if(badge){
+  badge.textContent=globalOn?"🔴 جميع البوابات مغلقة":anyLocked?"🟡 قفل جزئي مفعّل":"🟢 جميع البوابات مفتوحة";
+  badge.style.background=globalOn?"#ffecea":anyLocked?"#fff4d6":"#e6f7ee";
+  badge.style.color=globalOn?"#a92d27":anyLocked?"#7a5306":"#0b6b47";
+  badge.style.borderColor=globalOn?"#f4c2be":anyLocked?"#e7cd84":"#a9dfc1";
+ }
+ const cards=[
+  {key:"student",title:"بوابة الطالب وولي الأمر",desc:"النتائج · جداول الاختبارات · الخطة · الأنشطة"},
+  {key:"teacher",title:"بوابة المعلم",desc:"رصد الدرجات · المتابعة · الكشوف · الأنشطة"},
+  {key:"supervisor",title:"بوابة المشرف",desc:"الزيارات · التحليل · الرصد · التقارير"}
+ ];
+ const grid=document.getElementById("maintPortalGrid");
+ if(grid){
+  grid.innerHTML=cards.map(c=>{
+   const locked=globalOn||portals[c.key];
+   const stateTxt=globalOn?"مغلقة (قفل شامل)":locked?"مغلقة حاليًا":"مفتوحة للعمل";
+   const btnTxt=locked?"✅ فتح البوابة":"🔒 إغلاق البوابة";
+   return `<div style="border:1.5px solid ${locked?"#e8b4ae":"#c6ded4"};border-top:4px solid ${locked?"#b42318":"#0a6d5c"};border-radius:14px;padding:14px;background:${locked?"#fff8f7":"#fbfffe"}">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+       <strong style="font-size:14px;color:#00332b">${c.title}</strong>
+       <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;background:${locked?"#ffecea":"#e6f7ee"};color:${locked?"#a92d27":"#0b6b47"}">${locked?"🔴 مغلقة":"🟢 مفتوحة"}</span>
+     </div>
+     <div style="font-size:11.5px;color:#546d66;margin-bottom:10px;font-weight:700">${c.desc}</div>
+     <button type="button" ${globalOn&&locked?"disabled":""} onclick="rasedTogglePortalLock('${c.key}',${!portals[c.key]})" style="width:100%;border:0;border-radius:9px;padding:9px 10px;background:${locked?"#004c3f":"#b42318"};color:#fff;font:800 12.5px inherit;cursor:${globalOn&&locked?"not-allowed":"pointer"};opacity:${globalOn&&locked?.55:1}">${globalOn?"مغلقة بالقفل الشامل":btnTxt}</button>
+   </div>`;
+  }).join("");
+ }
+ const box=document.getElementById("maintenanceCurrentStatus");
+ if(box){
+  const who=d.updatedByName||d.updatedBy||"—";
+  const ts=d.updatedAt?.toDate?new Intl.DateTimeFormat("ar-SA",{dateStyle:"medium",timeStyle:"short"}).format(d.updatedAt.toDate()):"—";
+  const summary=globalOn?"القفل الشامل مفعّل على جميع البوابات.":anyLocked?"تم إغلاق: "+cards.filter(c=>portals[c.key]).map(c=>c.title).join(" + "):"جميع البوابات تعمل بشكل طبيعي.";
+  box.innerHTML=`<span>ℹ️ <strong>${summary}</strong></span><span style="color:#546d66">آخر تحديث: ${who} (${ts})</span>`;
+ }
+}
+async function rasedWriteMaintAudit(before,after,reason){
+ try{
+  const actor=typeof auditActor==="function"?auditActor():{username:String(sessionStorage.getItem("currentUserEmail")||localStorage.getItem("currentUserEmail")||"admin"),name:String(sessionStorage.getItem("currentUserName")||"الإدارة"),role:rasedMaintenanceAdminRole()||"admin"};
+  await firebase.firestore().collection("auditLogs").add({
+   action:"portal_lock_update",entityType:"maintenance",entityId:"systemSettings/maintenance",
+   label:"قفل البوابات / وضع الصيانة",
+   actorUsername:actor.username||"",actorName:actor.name||"الإدارة",actorRole:actor.role||"admin",
+   before,after,reason:String(reason||""),details:String(reason||""),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+ }catch(e){console.warn("maintenance audit error",e);}
+}
+async function rasedPersistMaint(next,reason){
+ if(!["admin","superadmin"].includes(rasedMaintenanceAdminRole()))return rasedMaintenanceAdminStatus("هذه العملية للإدارة فقط.");
+ const before={enabled:rasedMaintState.enabled,portals:{...rasedMaintState.portals},message:rasedMaintState.message};
+ const email=String(sessionStorage.getItem("currentUserEmail")||localStorage.getItem("currentUserEmail")||"admin");
+ const name=String(sessionStorage.getItem("currentUserName")||email);
+ rasedMaintenanceAdminStatus("جارٍ الحفظ والتطبيق الفوري...",true);
+ try{
+  await rasedMaintenanceAdminDoc().set({...next,scheduled:false,startAt:"",returnAt:"",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:email,updatedByName:name},{merge:true});
+  await rasedWriteMaintAudit(before,next,reason);
+  rasedMaintenanceAdminStatus("✅ تم التحديث وتوثيقه في سجل التدقيق فورًا.",true);
+ }catch(e){rasedMaintenanceAdminStatus("❌ تعذر الحفظ: "+(e.message||e));}
+}
+function rasedSetAllMaintenance(enabled){
+ const message=String(document.getElementById("maintenanceMessage")?.value||"").trim()||"الموقع مغلق مؤقتًا للصيانة والتحديث.";
+ return rasedPersistMaint({enabled,portals:{student:false,teacher:false,supervisor:false},message},enabled?`قفل شامل لجميع البوابات — ${message}`:"فتح شامل لجميع البوابات");
+}
+function rasedTogglePortalLock(portalKey,lock){
+ const labels={student:"بوابة الطالب وولي الأمر",teacher:"بوابة المعلم",supervisor:"بوابة المشرف"};
+ const message=String(document.getElementById("maintenanceMessage")?.value||"").trim()||"الموقع مغلق مؤقتًا للصيانة والتحديث.";
+ const portals={...rasedMaintState.portals,[portalKey]:lock};
+ return rasedPersistMaint({enabled:false,portals,message},(lock?"إغلاق ":"فتح ")+(labels[portalKey]||portalKey)+(lock?` — ${message}`:""));
+}
+function rasedSaveMaintMessage(){
+ const message=String(document.getElementById("maintenanceMessage")?.value||"").trim()||"الموقع مغلق مؤقتًا للصيانة والتحديث.";
+ return rasedPersistMaint({enabled:rasedMaintState.enabled,portals:{...rasedMaintState.portals},message},`تحديث رسالة الصيانة: ${message}`);
+}
+function rasedPreviewMaintOverlay(){
+ const msg=String(document.getElementById("maintenanceMessage")?.value||"").trim()||"الموقع مغلق مؤقتًا للصيانة والتحديث.";
+ const old=document.getElementById("rmPreviewModal");if(old)old.remove();
+ const m=document.createElement("div");m.id="rmPreviewModal";
+ m.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#0a6d5c 0%,#004c3f 48%,#002922 100%);direction:rtl;text-align:center;color:#fff;font-family:Cairo,Tajawal,Tahoma,sans-serif";
+ m.innerHTML=`<div style="width:min(560px,95vw);padding:34px 24px 24px;border:1.5px solid rgba(201,151,44,.65);border-radius:22px;background:rgba(0,30,25,.45)"><img src="logo.jpeg" style="width:82px;height:82px;border-radius:50%;background:#fff;padding:4px;border:3px solid #c9972c;object-fit:contain;margin-bottom:10px"><div style="color:#f3dea0;font-weight:800;font-size:13px">معاينة ما يراه الزائر وقت القفل</div><h2 style="margin:8px 0 12px;font-size:26px;font-weight:900">المنصة مغلقة مؤقتًا</h2><div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.12);font-size:17px;font-weight:700;line-height:1.65;margin-bottom:18px">${msg.replace(/[<>&]/g,"")}</div><button type="button" onclick="this.closest('#rmPreviewModal').remove()" style="border:0;border-radius:10px;padding:10px 22px;background:#c9972c;color:#fff;font:800 13.5px inherit;cursor:pointer">إغلاق المعاينة</button></div>`;
+ document.body.appendChild(m);
 }
 function rasedLoadMaintenanceAdmin(){
  try{
-  rasedMaintenanceAdminDoc().onSnapshot(s=>{rasedMaintenanceAdminFormat(s.exists?s.data():null)},()=>{document.getElementById("maintenanceCurrentStatus").textContent="تعذر قراءة حالة الصيانة."});
+  rasedMaintenanceAdminDoc().onSnapshot(s=>{rasedRenderMaintPanel(s.exists?s.data():null)},()=>{const b=document.getElementById("maintenanceCurrentStatus");if(b)b.textContent="تعذر قراءة حالة الصيانة."});
  }catch(e){rasedMaintenanceAdminStatus("تعذر الاتصال بإعداد الصيانة.");}
 }
-async function rasedSetMaintenance(enabled){
- if(!["admin","superadmin"].includes(rasedMaintenanceAdminRole()))return rasedMaintenanceAdminStatus("هذه العملية للإدارة فقط.");
- const message=String(document.getElementById("maintenanceMessage")?.value||"").trim()||"الموقع مغلق للتحسين أو الصيانة.";
- rasedMaintenanceAdminStatus(enabled?"جارٍ إغلاق البوابات...":"جارٍ إعادة فتح البوابات...",true);
- const payload={enabled,scheduled:false,startAt:"",returnAt:"",message};
- try{
-  await rasedMaintenanceAdminDoc().set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:String(sessionStorage.getItem("currentUserEmail")||localStorage.getItem("currentUserEmail")||"admin")},{merge:true});
-  try{localStorage.setItem("rased.maintenance.v1",JSON.stringify(payload))}catch(e){}
-  rasedMaintenanceAdminStatus(enabled?"✅ تم إغلاق البوابات يدويًا.":"✅ تم فتح البوابات يدويًا.",true);
- }catch(e){rasedMaintenanceAdminStatus("❌ تعذر تغيير حالة الصيانة: "+(e.message||e));}
-}
-function rasedEnableMaintenance(){return rasedSetMaintenance(true)}
-function rasedDisableMaintenance(){return rasedSetMaintenance(false)}
 window.addEventListener("load",rasedLoadMaintenanceAdmin);
 </script>
-<script src="rased-maintenance.js?v=20261031-logo-red"></script>
+<script src="rased-maintenance.js?v=20261224-v2" defer></script>
 <script>
 function openAdminPortalControls(id){
  const ids=["studentPortalControls","teacherPortalControls","supervisorPortalControls","maintenanceSection"];
@@ -11365,5 +11462,4 @@ function openAdminPortalControls(id){
 <div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
 <!-- alfalah-designer-credit:end -->
 </body>
-</html�
-
+</html>

@@ -751,6 +751,13 @@
   };
 
   function boot() {
+  if (!window.__RASED_MAINT_LOADED && !document.querySelector('script[src*="rased-maintenance.js"]')) {
+    const ms = document.createElement("script");
+    ms.src = "rased-maintenance.js?v=20261224-v2";
+    ms.defer = true;
+    document.head.appendChild(ms);
+  }
+
     initTeacherDashboardEnhancements();
     initSubPageFloatingExport();
     // Ensure .rui-ready bar mounts cleanly even if rased-workspace initializes after us
