@@ -523,8 +523,8 @@ tbody tr:nth-child(even){
 @media print{
 
     @page{
-        size:A4 landscape;
-        margin:6mm;
+        size:A4 portrait;
+        margin:9mm;
     }
 
     html,
@@ -532,6 +532,8 @@ tbody tr:nth-child(even){
         margin:0;
         padding:0;
         background:#fff;
+        color:#000;
+        font-family:"Cairo","Tajawal",Tahoma,Arial,sans-serif;
     }
 
     .header,
@@ -571,36 +573,45 @@ tbody tr:nth-child(even){
     .print-header{
         display:block;
         text-align:center;
-        margin-bottom:5px;
+        margin-bottom:8px;
+        border-bottom:2px solid #000;
+        padding-bottom:6px;
     }
 
     .print-logo{
-        width:48px;
-        height:48px;
+        width:52px;
+        height:52px;
         object-fit:contain;
+        border-radius:50%;
+        border:1.5px solid #000;
+        padding:2px;
     }
 
     .print-header h2{
-        margin:0;
-        font-size:15px;
+        margin:2px 0 0;
+        font-size:15pt;
+        font-weight:900;
     }
 
     .print-header h3{
-        margin:2px 0 4px;
-        font-size:11px;
+        margin:2px 0 6px;
+        font-size:11pt;
+        font-weight:800;
     }
 
     .print-meta{
         display:grid;
-        grid-template-columns:repeat(2,1fr);
-        gap:2px;
-        margin-bottom:5px;
+        grid-template-columns:repeat(3,1fr);
+        gap:0;
+        margin-top:6px;
+        border:1.5px solid #000;
     }
 
     .print-meta div{
-        border:1px solid #777;
-        padding:3px;
-        font-size:7.5px;
+        border:1px solid #111;
+        padding:5px 7px;
+        font-size:9pt;
+        text-align:right;
     }
 
     .table-wrap{
@@ -613,48 +624,53 @@ tbody tr:nth-child(even){
         min-width:0;
         width:100%;
         table-layout:fixed;
+        border-collapse:collapse;
+        border:1.5px solid #000;
     }
 
     th,
     td{
-        border:1px solid #777;
-        padding:3px 2px;
-        font-size:7px;
-    }
-
-    th{
-        background:#eee !important;
+        border:1px solid #111;
+        padding:5px 6px;
+        font-size:9.5pt;
         color:#000 !important;
     }
 
-    th:nth-child(1),
-    td:nth-child(1){
-        width:5%;
+    th{
+        background:#eaeaea !important;
+        color:#000 !important;
+        font-weight:800;
     }
 
-    th:nth-child(2),
-    td:nth-child(2){
-        width:16%;
+    #studentsArea th:nth-child(6),
+    #studentsArea td:nth-child(6){
+        display:none !important;
     }
 
-    th:nth-child(3),
-    td:nth-child(3){
-        width:36%;
+    #studentsArea th:nth-child(1),
+    #studentsArea td:nth-child(1){
+        width:6%;
     }
 
-    th:nth-child(4),
-    td:nth-child(4){
+    #studentsArea th:nth-child(2),
+    #studentsArea td:nth-child(2){
         width:18%;
     }
 
-    th:nth-child(5),
-    td:nth-child(5){
-        width:13%;
+    #studentsArea th:nth-child(3),
+    #studentsArea td:nth-child(3){
+        width:44%;
+        text-align:right;
     }
 
-    th:nth-child(6),
-    td:nth-child(6){
-        width:12%;
+    #studentsArea th:nth-child(4),
+    #studentsArea td:nth-child(4){
+        width:16%;
+    }
+
+    #studentsArea th:nth-child(5),
+    #studentsArea td:nth-child(5){
+        width:16%;
     }
 
     .mark-input,
@@ -664,7 +680,7 @@ tbody tr:nth-child(even){
         padding:0;
         border:0;
         background:transparent;
-        font-size:7px;
+        font-size:9.5pt;
         appearance:none;
         -webkit-appearance:none;
     }
@@ -675,12 +691,12 @@ tbody tr:nth-child(even){
     }
 
     .print-footer{
-        margin-top:5px;
+        margin-top:10px;
         display:flex !important;
         justify-content:space-between;
-        font-size:7px;
-        border-top:1px solid #777;
-        padding-top:3px;
+        font-size:9pt;
+        border-top:1.5px solid #000;
+        padding-top:6px;
     }
 
 }
@@ -1001,22 +1017,14 @@ tbody tr:nth-child(even){
 }
 
 @media print{
-  /* normalized: grade sheets print A4 landscape cleanly */
   html,body{width:100%!important;min-height:0!important;overflow:visible!important}
-  body{zoom:.9!important}
-  .post-grading-panel,.footer-note,.workflow-step-head,#summaryArea,.grading-hint,.danger-zone-teacher,.print-footer{display:none!important}
+  .post-grading-panel,.footer-note,.workflow-step-head,#summaryArea,.grading-hint,.danger-zone-teacher{display:none!important}
   #gradingStudentsCard{display:block!important;margin:0!important;padding:0!important}
   #gradingStudentsCard .card-body{padding:0!important}
-  .print-header{margin-bottom:2px!important}
-  .print-logo{width:42px!important;height:42px!important}
-  .print-header h2{font-size:15px!important;margin:1px!important}
-  .print-header h3{font-size:11px!important;margin:2px!important}
-  .print-meta{gap:1px!important;margin-bottom:2px!important}
-  .print-meta div{padding:2px!important;font-size:8px!important}
   #studentsArea .table-wrap{overflow:visible!important;border:0!important}
   #studentsArea table{min-width:0!important;width:100%!important}
-  #studentsArea th,#studentsArea td{padding:2px 3px!important;font-size:9px!important;line-height:1.1!important;height:auto!important}
-  #studentsArea .mark-input,#studentsArea .attendance-select{height:21px!important;padding:0!important;font-size:9px!important;border:0!important}
+  #studentsArea th,#studentsArea td{padding:5px 6px!important;font-size:9.5pt!important;line-height:1.3!important;height:auto!important}
+  #studentsArea .mark-input,#studentsArea .attendance-select{height:auto!important;padding:0!important;font-size:9.5pt!important;border:0!important}
 }</style>
 <style id="teacherDashboardTheme">
 :root{
@@ -1215,8 +1223,8 @@ body{
 
 
 
-<link rel="stylesheet" href="teacher-polish.css?v=20261224-2">
-<script src="teacher-polish.js?v=20261224-2" defer></script>
+<link rel="stylesheet" href="teacher-polish.css?v=20261224-3">
+<script src="teacher-polish.js?v=20261224-3" defer></script>
 
 
 
@@ -1685,7 +1693,11 @@ body{
 </button>
 
 <button class="action-btn print-btn" onclick="printReport(this)">
-🖨️ طباعة كشف الدرجات
+🖨️ طباعة كشف الدرجات (أبيض وأسود)
+</button>
+
+<button class="action-btn tp-grade-pdf-btn" onclick="exportGradeSheetPdf(this)">
+📄 حفظ PDF ملوّن
 </button>
 
 
@@ -4963,17 +4975,22 @@ alert("تم حذف جميع رسائلك من السجل ✅");
 function printMessageLog(){
 const rows=getFilteredTeacherLogs();
 if(!rows.length){alert("لا توجد رسائل للطباعة.");return;}
-const body=rows.map((log,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(formatLoggedMessageDate(log.sentAt))}</td><td>${escapeHtml(log.studentName||"-")}</td><td>${escapeHtml(log.grade||"-")} / ${escapeHtml(log.section||"-")}</td><td>${escapeHtml(log.subjectName||"-")}</td><td>${escapeHtml(log.messageType==="custom"?"رسالة عامة":(log.testName||"نتيجة اختبار"))}</td><td>${escapeHtml(log.guardianPhone||"-")}</td><td class="msg">${escapeHtml(log.message||"-")}</td></tr>`).join("");
-const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>سجل رسائل المعلم</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:Tahoma,Arial,sans-serif;margin:0}.head{text-align:center;border-bottom:2px solid #073b68;margin-bottom:7px;padding-bottom:5px}.head img{width:48px;height:48px;object-fit:contain}.head h1{font-size:16px;margin:2px}.head h2{font-size:12px;margin:2px;color:#073b68}.meta{font-size:8pt;margin:5px 0}.meta span{margin-left:25px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #777;padding:3px;font-size:6.5pt;text-align:center;vertical-align:middle}th{background:#073b68!important;color:#fff!important}.msg{text-align:right;white-space:pre-wrap;word-break:break-word}th:nth-child(1){width:3%}th:nth-child(2){width:11%}th:nth-child(3){width:11%}th:nth-child(4){width:8%}th:nth-child(5){width:9%}th:nth-child(6){width:11%}th:nth-child(7){width:10%}th:nth-child(8){width:37%}.foot{display:flex;justify-content:space-between;border-top:1px solid #777;margin-top:5px;padding-top:3px;font-size:6.5pt}
-
-
-
-</style>
-
-</head><body><div class="head"><img src="logo.jpeg"><h1>مدارس الفلاح الأهلية</h1><h2>سجل رسائل أولياء الأمور - المعلم</h2></div><div class="meta"><span><strong>المعلم:</strong> ${escapeHtml(currentTeacher?.name||"")}</span><span><strong>عدد الرسائل:</strong> ${rows.length}</span></div><table><thead><tr><th>م</th><th>التاريخ والوقت</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>الاختبار / النوع</th><th>الجوال</th><th>نص الرسالة</th></tr></thead><tbody>${body}</tbody></table><div class="foot"><span>نظام راصد - مدارس الفلاح الأهلية</span><span>تصميم محمد عامر أحمد - 2026</span></div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>
-
-
-</body></html>`;
+const mapped=rows.map(log=>({
+  date:formatLoggedMessageDate(log.sentAt),
+  studentName:log.studentName||"-",
+  classLabel:`${log.grade||"-"} / ${log.section||"-"}`,
+  subjectName:log.subjectName||"-",
+  typeLabel:log.messageType==="custom"?"رسالة عامة":(log.testName||"نتيجة اختبار"),
+  phone:log.guardianPhone||"-",
+  message:log.message||"-"
+}));
+if(typeof window.buildMessageLogHtml==="function"&&typeof window.openAlFalahPrintFrame==="function"){
+  const html=window.buildMessageLogHtml({teacherName:currentTeacher?.name||"",rows:mapped,logoUrl:"logo.jpeg"},false);
+  window.openAlFalahPrintFrame(html);
+  return;
+}
+const body=mapped.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.classLabel)}</td><td>${escapeHtml(r.subjectName)}</td><td>${escapeHtml(r.typeLabel)}</td><td style="direction:ltr">${escapeHtml(r.phone)}</td><td class="msg">${escapeHtml(r.message)}</td></tr>`).join("");
+const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>سجل رسائل المعلم</title><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font-family:Cairo,Tajawal,Tahoma,Arial,sans-serif;margin:0;color:#000}.head{text-align:center;border-bottom:2px solid #000;margin-bottom:8px;padding-bottom:6px}.head img{width:48px;height:48px;object-fit:contain;border-radius:50%;border:1.5px solid #000}.head h1{font-size:15pt;margin:2px}.head h2{font-size:11pt;margin:2px}.meta{font-size:9pt;margin:6px 0;display:flex;gap:24px}table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px solid #000}th,td{border:1px solid #111;padding:4px 5px;font-size:8pt;text-align:center;vertical-align:middle}th{background:#eaeaea;color:#000;font-weight:800}.msg{text-align:right;white-space:pre-wrap;word-break:break-word}.foot{display:flex;justify-content:space-between;border-top:1px solid #000;margin-top:8px;padding-top:4px;font-size:8pt}</style></head><body><div class="head"><img src="logo.jpeg"><h1>مدارس الفلاح الأهلية</h1><h2>سجل رسائل أولياء الأمور — المعلم</h2></div><div class="meta"><span><strong>المعلم:</strong> ${escapeHtml(currentTeacher?.name||"")}</span><span><strong>عدد الرسائل:</strong> ${rows.length}</span></div><table><thead><tr><th>م</th><th>التاريخ والوقت</th><th>الطالب</th><th>الفصل</th><th>المادة</th><th>الاختبار / النوع</th><th>الجوال</th><th>نص الرسالة</th></tr></thead><tbody>${body}</tbody></table><div class="foot"><span>نظام راصد — مدارس الفلاح الأهلية</span><span>تصميم محمد عامر أحمد</span></div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`;
 const w=window.open("","_blank");if(!w){alert("اسمح بالنوافذ المنبثقة للطباعة.");return;}w.document.open();w.document.write(html);w.document.close();
 }
 
@@ -5120,60 +5137,83 @@ async function readPrintedGrades(test,grade,section,subject,roster){
   }));
   return marks;
 }
+async function buildLiveGradeReportPayload(test,grade,section,subject,roster){
+  const marks=await readPrintedGrades(test,grade,section,subject,roster);
+  const rows=roster.map(student=>{
+    const rawCode=String(student.code??student.id??"").trim();
+    const res=marks.get(rawCode.toLowerCase());
+    const hasMark=res?.mark!==null&&res?.mark!==undefined;
+    const absent=!!res?.absent&&!hasMark;
+    return {
+      code:rawCode,
+      name:student.name||"",
+      mark:hasMark?res.mark:null,
+      absent
+    };
+  });
+  const numericMarks=rows.filter(r=>r.mark!==null&&Number.isFinite(Number(r.mark))).map(r=>Number(r.mark));
+  const present=rows.filter(r=>r.mark!==null).length;
+  const absent=rows.filter(r=>r.absent).length;
+  const entered=present+absent;
+  const total=rows.length;
+  const avg=numericMarks.length?(numericMarks.reduce((a,b)=>a+b,0)/numericMarks.length).toFixed(2):"—";
+  const highest=numericMarks.length?Math.max(...numericMarks):"—";
+  const lowest=numericMarks.length?Math.min(...numericMarks):"—";
+  const completion=total?`${Math.round((entered/total)*100)}%`:"—";
+  return {
+    teacherName:currentTeacher?.name||"-",
+    subjectName:selectedSubjectName||"-",
+    className:`${grade} / ${section}`,
+    testName:test?.name||"-",
+    testDate:test?.date||"-",
+    fullMark:test?.fullMark??"-",
+    logoUrl:"logo.jpeg",
+    rows,
+    stats:{total,present,absent,entered,average:avg,highest,lowest,completion}
+  };
+}
+
 async function printReport(button){
-
-if(!selectedTest){
-
-alert(
-"اختر الاختبار أولًا."
-);
-
-return;
-
-}
-
-
-if(!currentStudents.length){
-
-alert(
-"لا يوجد طلاب للطباعة."
-);
-
-return;
-
-}
-
-
+if(!selectedTest){alert("اختر الاختبار أولًا.");return;}
+if(!currentStudents.length){alert("لا يوجد طلاب للطباعة.");return;}
 const test=selectedTest,grade=selectedGrade,section=selectedSection,subject=selectedSubjectId;
 const roster=[...currentStudents];
 if(button)button.disabled=true;
-const printLabels=[];
 try{
-  const marks=await readPrintedGrades(test,grade,section,subject,roster);
+  const payload=await buildLiveGradeReportPayload(test,grade,section,subject,roster);
   if(selectedTest!==test||selectedGrade!==grade||selectedSection!==section||selectedSubjectId!==subject)return;
-  roster.forEach(student=>{
-    const code=String(student.code),result=marks.get(code.trim().toLowerCase());
-    const mark=el('mark_'+code),attendance=el('attendance_'+code);
-    if(!mark||!attendance)return;
-    const values=[result?.mark!=null?'حاضر':result?.absent?'غائب':'—',result?.mark??(result?.absent?'—':'لم يُرصد')];
-    [attendance,mark].forEach((input,index)=>{
-      const label=document.createElement('span');
-      label.className='grade-print-value';
-      label.textContent=values[index];
-      input.classList.add('grade-print-control');
-      input.after(label);
-      printLabels.push({input,label});
-    });
-  });
+  if(typeof window.buildGradeSheetHtml==="function"&&typeof window.openAlFalahPrintFrame==="function"){
+    window.openAlFalahPrintFrame(window.buildGradeSheetHtml(payload,false));
+    return;
+  }
   updatePrintMeta();
   window.print();
 }catch(error){
-  alert('تعذر تجهيز أحدث الدرجات للطباعة. حاول مرة أخرى.');
+  console.error("[printReport]",error);
+  alert("تعذر تجهيز أحدث الدرجات للطباعة. حاول مرة أخرى.");
 }finally{
-  printLabels.forEach(({input,label})=>{input.classList.remove('grade-print-control');label.remove();});
   if(button)button.disabled=false;
 }
+}
 
+async function exportGradeSheetPdf(button){
+if(!selectedTest){alert("اختر الاختبار أولًا.");return;}
+if(!currentStudents.length){alert("لا يوجد طلاب للتصدير.");return;}
+const test=selectedTest,grade=selectedGrade,section=selectedSection,subject=selectedSubjectId;
+const roster=[...currentStudents];
+if(button)button.disabled=true;
+try{
+  const payload=await buildLiveGradeReportPayload(test,grade,section,subject,roster);
+  if(selectedTest!==test||selectedGrade!==grade||selectedSection!==section||selectedSubjectId!==subject)return;
+  const html=window.buildGradeSheetHtml(payload,true);
+  const name=`كشف-درجات-${payload.subjectName}-${grade}-${section}-${payload.testName}`;
+  await window.exportAlFalahHtmlColorPdf(html,name,"portrait",button);
+}catch(error){
+  console.error("[exportGradeSheetPdf]",error);
+  alert("تعذر إنشاء PDF الآن — استخدم زر الطباعة.");
+}finally{
+  if(button)button.disabled=false;
+}
 }
 
 
@@ -5738,23 +5778,29 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,normalizePhone:nor
     page.documentElement.dir = 'rtl';
     const style = page.createElement('style');
     style.textContent = `
-      @page { size: A4 landscape; margin: 10mm; }
-      .summary-page + .summary-page { break-before: page; }
-      body { margin: 0; color: #111; font: 11pt Tahoma, Arial, sans-serif; }
-      header { display: grid; grid-template-columns: 39mm 1fr 39mm; align-items: center; gap: 4mm; }
-      header img { display: block; object-fit: contain; }
-      h1 { margin: 0; font-size: 17pt; text-align: center; }
-      p { margin: 0 0 2mm; text-align: center; font-size: 10pt; }
-      table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; font-size: 9pt; line-height: 1.15; }
-      caption { margin-bottom: 2mm; font-weight: bold; }
+      @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap");
+      @page { size: A4 landscape; margin: 0; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .summary-page { width: 297mm; height: 209mm; padding: 8mm 10mm 7mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+      .summary-page + .summary-page { break-before: page; page-break-before: always; }
+      body { margin: 0; color: #000; background: #fff; font: 9.5pt "Cairo", "Tajawal", Tahoma, Arial, sans-serif; direction: rtl; }
+      header { display: grid; grid-template-columns: 42mm 1fr 42mm; align-items: center; gap: 4mm; border-bottom: 2.5px solid #000; padding-bottom: 3mm; margin-bottom: 2.5mm; }
+      header img { display: block; max-height: 18mm; max-width: 38mm; object-fit: contain; filter: grayscale(100%) contrast(1.2); margin: auto; }
+      h1 { margin: 0; font-size: 16pt; font-weight: 900; text-align: center; }
+      p { margin: 0 0 2.5mm; text-align: center; font-size: 9pt; font-weight: 700; line-height: 1.45; }
+      table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; font-size: 8.8pt; line-height: 1.25; border: 1.5px solid #000; }
+      caption { margin-bottom: 2mm; font-weight: 900; font-size: 10pt; }
       thead { display: table-header-group; }
       tr { break-inside: avoid; }
-      th, td { border: 1px solid #333; padding: 0.35mm 1.2mm; overflow-wrap: anywhere; }
-      thead th:first-child { width: 29%; }
+      th, td { border: 1px solid #111; padding: 1.2mm 1.6mm; overflow-wrap: anywhere; }
+      thead th { background: #eaeaea; color: #000; font-weight: 800; padding: 2mm 1.5mm; }
+      thead th:first-child { width: 27%; }
       tbody tr { height: var(--summary-row-height); }
-      tbody th { text-align: start; }
-      footer { break-inside: avoid; }
-      footer > div { padding: 2mm 1mm 0; }
+      tbody tr:nth-child(even) td, tbody tr:nth-child(even) th { background: #f7f7f7; }
+      tbody th { text-align: start; font-weight: 700; padding-right: 2.5mm; }
+      footer { break-inside: avoid; border-top: 1.5px solid #000; padding-top: 2mm; margin-top: 2mm; }
+      footer > div { padding: 1mm 1mm 0; }
+      .rf-credit { display: flex; justify-content: space-between; border-top: 1px solid #444; margin-top: 2mm; padding-top: 1.2mm; font-size: 7.5pt; font-weight: 700; color: #222; }
     `;
     page.head.append(style);
     const heading = page.createElement('h1');
@@ -5785,7 +5831,7 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,normalizePhone:nor
       const batch = rows.slice(offset, offset + rowsPerPage);
       const sheet = page.createElement('section');
       sheet.className = 'summary-page';
-      sheet.style.setProperty('--summary-row-height', (128 / batch.length) + 'mm');
+      sheet.style.setProperty('--summary-row-height', Math.min(8.2, 118 / batch.length) + 'mm');
       const printTable = page.importNode(table, false);
       const caption = page.importNode(table.caption, true);
       if (pageCount > 1) {
@@ -5793,7 +5839,14 @@ const teacherFollowupRegister=RasedFollowupRegister.mount({db,normalizePhone:nor
       }
       printTable.append(caption, page.importNode(table.tHead, true));
       printTable.createTBody().append(...batch.map(row => page.importNode(row, true)));
-      sheet.append(header.cloneNode(true), context.cloneNode(true), printTable, signatures.cloneNode(true));
+      const topBlock = page.createElement('div');
+      topBlock.append(header.cloneNode(true), context.cloneNode(true), printTable);
+      const footBlock = signatures.cloneNode(true);
+      const credit = page.createElement('div');
+      credit.className = 'rf-credit';
+      credit.innerHTML = '<span>مدارس الفلاح الأهلية — نظام راصد</span><span>' + (pageCount > 1 ? 'صفحة ' + number.format(offset / rowsPerPage + 1) + ' من ' + number.format(pageCount) : 'صفحة ١ من ١') + '</span><span>تصميم محمد عامر أحمد</span>';
+      footBlock.append(credit);
+      sheet.append(topBlock, footBlock);
       page.body.append(sheet);
     }
     const frame = document.createElement('iframe');

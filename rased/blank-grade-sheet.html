@@ -34,8 +34,8 @@
 
 
 
-<link rel="stylesheet" href="teacher-polish.css?v=20261224-1">
-<script src="teacher-polish.js?v=20261224-1" defer></script>
+<link rel="stylesheet" href="teacher-polish.css?v=20261224-3">
+<script src="teacher-polish.js?v=20261224-3" defer></script>
 
 
 
@@ -62,30 +62,81 @@ async function make(){const subjectId=el("subject").value,g=el("grade").value,c=
 el("subject").addEventListener("change",updateFilters);el("grade").addEventListener("change",updateFilters);el("make").addEventListener("click",make);el("updateHeadings").addEventListener("click",()=>{saveColumnTemplate();buildHead()});el("columns").addEventListener("change",()=>{ensureColumnInputs();saveColumnTemplate()});el("columnNames").addEventListener("input",()=>{saveColumnTemplate();if(!el("sheet").classList.contains("hidden"))buildHead()});["sheetTitle","orientation"].forEach(id=>el(id).addEventListener("change",()=>{saveColumnTemplate();if(id==="sheetTitle")el("headerTitle").textContent=el("sheetTitle").value||"كشف متابعة الدرجات"}));const printPageSize=22;
 function prepareBlankGradePrint(){
  if(el("sheet").classList.contains("hidden"))return;
- const tag=el("sheetPageRules")||document.createElement("style");
- tag.id="sheetPageRules";
  const orientation=el("orientation").value==="portrait"?"portrait":"landscape";
- tag.textContent='@media print{@page{size:A4 '+orientation+';margin:7mm}}';
- document.head.append(tag);
- const layout=document.createElement("div");layout.className="blank-grade-print";
- const rows=[...el("tbody").rows],header=document.querySelector("body > header");
- for(let start=0;start<rows.length;start+=printPageSize){
-  const page=document.createElement("section");
-  const heading=header.cloneNode(true),sheet=el("sheet").cloneNode(true);
-  sheet.querySelector("tbody").replaceChildren(...rows.slice(start,start+printPageSize).map(row=>row.cloneNode(true)));
-  [heading,sheet].forEach(element=>{
-   element.removeAttribute("id");element.querySelectorAll("[id]").forEach(child=>child.removeAttribute("id"));
-  });
-  page.append(heading,sheet);layout.append(page);
- }
- document.body.append(layout);document.body.classList.add("printing-blank-grade");
+ const isLand=orientation==="landscape";
+ const rowsPerPage=isLand?20:28;
+ const allRows=[...el("tbody").rows];
+ const chunks=[];
+ for(let start=0;start<allRows.length;start+=rowsPerPage)chunks.push(allRows.slice(start,start+rowsPerPage));
+ if(!chunks.length)chunks.push([]);
+ const titleText=el("sheetTitle").value.trim()||"كشف متابعة الدرجات";
+ const subjectText=[...el("subject").options].find(x=>x.value===el("subject").value)?.text||"-";
+ const gradeText=el("grade").value||"-";
+ const sectionText=el("section").value||"-";
+ const headHtml=el("thead").innerHTML;
+ const logo=new URL("logo.jpeg",location.href).href;
+ const today=(new Date()).toLocaleDateString("en-GB");
+ const pageCount=chunks.length;
+ const pages=chunks.map((batch,idx)=>{
+   const isLast=idx===pageCount-1;
+   const rowH=isLand?"7.1mm":"7.4mm";
+   const bodyHtml=batch.map(tr=>tr.outerHTML.replace("<tr",`<tr style="height:${rowH}"`)).join("");
+   return `<section class="bs-sheet">
+     <div class="bs-inner">
+       <header class="bs-hdr">
+         <div class="bs-side bs-right"><div>المملكة العربية السعودية</div><div>وزارة التعليم</div><div>الإدارة العامة للتعليم بالمنطقة الشرقية</div></div>
+         <div class="bs-center"><div class="bs-ring"><img src="${esc(logo)}" alt="شعار المدرسة"></div><div class="bs-school">مدارس الفلاح الأهلية</div><div class="bs-badge">${esc(titleText)}</div></div>
+         <div class="bs-side bs-left"><div>العام الدراسي: 1448هـ</div><div>نظام راصد الإلكتروني</div><div>التاريخ: ${esc(today)}</div></div>
+       </header>
+       <div class="bs-meta">
+         <div><span>المعلم</span><b>${esc(teacherName||"-")}</b></div>
+         <div><span>المادة</span><b>${esc(subjectText)}</b></div>
+         <div><span>الصف / الفصل</span><b>${esc(gradeText)} / ${esc(sectionText)}</b></div>
+         <div><span>عدد الطلاب</span><b>${roster.length} طالب</b></div>
+       </div>
+       <table class="bs-table"><thead>${headHtml}</thead><tbody>${bodyHtml}</tbody></table>
+     </div>
+     <footer class="bs-foot">
+       ${isLast?`<div class="bs-sigs"><div><b>معلم المادة</b><span>${esc(teacherName||"")}</span><i></i></div><div><b>وكيل الشؤون التعليمية</b><span>&nbsp;</span><i></i></div><div><b>مدير المدرسة</b><span>&nbsp;</span><i></i></div></div>`:""}
+       <div class="bs-credit"><span>مدارس الفلاح الأهلية — نظام راصد</span><span>صفحة ${idx+1} من ${pageCount}</span><span>تصميم محمد عامر أحمد</span></div>
+     </footer>
+   </section>`;
+ }).join("");
+ const docHtml=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(titleText)}</title><style>
+   @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap");
+   @page{size:A4 ${orientation};margin:0}
+   *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+   html,body{margin:0;padding:0;background:#fff;color:#000;font-family:"Cairo","Tajawal",Tahoma,Arial,sans-serif;direction:rtl}
+   .bs-sheet{width:${isLand?"297mm":"210mm"};height:${isLand?"209mm":"296mm"};padding:${isLand?"7.5mm 9mm 6mm":"8.5mm 9.5mm 7mm"};display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;break-after:page;overflow:hidden}
+   .bs-sheet:last-child{page-break-after:auto;break-after:auto}
+   .bs-inner{flex:1 1 auto;min-height:0}
+   .bs-hdr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-bottom:2.5px solid #000;padding-bottom:6px;margin-bottom:6px}
+   .bs-side{font-size:8.5pt;line-height:1.45;font-weight:700;color:#222}
+   .bs-right{text-align:right}.bs-left{text-align:left}
+   .bs-center{display:flex;flex-direction:column;align-items:center;text-align:center}
+   .bs-ring{width:${isLand?"44px":"52px"};height:${isLand?"44px":"52px"};border-radius:50%;border:2px solid #000;padding:3px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+   .bs-ring img{width:100%;height:100%;object-fit:contain;border-radius:50%;filter:grayscale(100%) contrast(1.2)}
+   .bs-school{font-size:${isLand?"12.5pt":"13.5pt"};font-weight:900}
+   .bs-badge{margin-top:2px;padding:2px 13px;border-radius:999px;background:#efefef;border:1px solid #000;font-size:9.5pt;font-weight:800}
+   .bs-meta{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #000;border-radius:5px;margin:5px 0 6px;overflow:hidden}
+   .bs-meta>div{padding:4px 7px;border-left:1px solid #111;font-size:8.6pt}
+   .bs-meta>div:last-child{border-left:0}
+   .bs-meta span{display:block;font-size:7pt;font-weight:700;color:#333}
+   .bs-meta b{display:block;font-weight:900}
+   .bs-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px solid #000}
+   .bs-table th,.bs-table td{border:1px solid #111;padding:2px 4px;text-align:center;font-size:8.5pt;line-height:1.15;word-break:break-word}
+   .bs-table th{background:#eaeaea;font-weight:800;padding:5px 4px;font-size:8.3pt}
+   .bs-table td.name{text-align:right;font-weight:700;padding-right:6px;width:30%}
+   .bs-table tbody tr:nth-child(even) td{background:#fafafa}
+   .bs-foot{margin-top:6px;flex-shrink:0}
+   .bs-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1.5px solid #000;padding-top:6px;margin-bottom:4px;text-align:center;font-size:8.5pt}
+   .bs-sigs span{display:block;min-height:14px;font-weight:700}
+   .bs-sigs i{display:block;width:72%;margin:12px auto 0;border-bottom:1px dotted #444}
+   .bs-credit{display:flex;justify-content:space-between;border-top:1px solid #222;padding-top:3px;font-size:7.3pt;font-weight:700;color:#222}
+ </style></head><body>${pages}</body></html>`;
+ if(typeof window.openAlFalahPrintFrame==="function"){window.openAlFalahPrintFrame(docHtml);}else{window.print();}
 }
-window.addEventListener("beforeprint",prepareBlankGradePrint);
-window.addEventListener("afterprint",()=>{
- document.querySelector(".blank-grade-print")?.remove();
- document.body.classList.remove("printing-blank-grade");
-});
-el("print").addEventListener("click",()=>window.print());init();
+el("print").addEventListener("click",prepareBlankGradePrint);init();
 </script>
 
 <script src="rased-portal-back.js?v=20261031-universal1"></script>
