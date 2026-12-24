@@ -1503,11 +1503,23 @@ tbody tr:hover{
 
   <section class="panel">
 
-    <div
-      id="resultInfo"
-      class="result-info"
-    >
-      اختر معلماً لعرض زياراته.
+    <div class="panel-top-bar">
+      <div
+        id="resultInfo"
+        class="result-info"
+        style="margin:0"
+      >
+        اختر معلماً لعرض زياراته.
+      </div>
+
+      <div id="batchActions" class="batch-actions">
+        <a id="downloadAllPdfBtn" class="batch-btn batch-pdf-btn" href="#" target="_blank" title="تنزيل جميع زيارات المعلم المعروضة في ملف PDF واحد ملوّن">
+          📚 حفظ جميع زيارات المعلم (PDF)
+        </a>
+        <a id="printAllVisitsBtn" class="batch-btn batch-print-btn" href="#" target="_blank" title="طباعة جميع زيارات المعلم المعروضة أبيض وأسود">
+          🖨️ طباعة الكل
+        </a>
+      </div>
     </div>
 
 
@@ -2707,6 +2719,36 @@ function sendVisitWhatsApp(visitId){
    RENDER VISITS
 ===================================== */
 
+function updateBatchButtons(list){
+  const box = el("batchActions");
+  const pdfBtn = el("downloadAllPdfBtn");
+  const printBtn = el("printAllVisitsBtn");
+  if(!box || !pdfBtn || !printBtn) return;
+
+  if(!Array.isArray(list) || !list.length){
+    box.classList.remove("show");
+    pdfBtn.href = "#";
+    printBtn.href = "#";
+    return;
+  }
+
+  const orderedIds = [...list]
+    .sort((a, b) => Number(a.visitNumber || 0) - Number(b.visitNumber || 0))
+    .map(v => v.id)
+    .filter(Boolean);
+
+  const idsParam = encodeURIComponent(orderedIds.join(","));
+  pdfBtn.href = `print-visit.html?ids=${idsParam}&download=pdf&v=20261224-batch`;
+  printBtn.href = `print-visit.html?ids=${idsParam}&v=20261224-batch`;
+  pdfBtn.textContent = orderedIds.length > 1
+    ? `📚 حفظ جميع زيارات المعلم PDF (${orderedIds.length})`
+    : `📄 حفظ الزيارة PDF`;
+  printBtn.textContent = orderedIds.length > 1
+    ? `🖨️ طباعة الكل (${orderedIds.length})`
+    : `🖨️ طباعة`;
+  box.classList.add("show");
+}
+
 function renderVisits(){
 
   if(!selectedTeacher){
@@ -2764,6 +2806,8 @@ function renderVisits(){
 
   el("resultInfo").textContent =
     `عدد الزيارات المعروضة للمعلم ${selectedTeacher.name || ""}: ${list.length}`;
+
+  updateBatchButtons(list);
 
 
   const tbody =

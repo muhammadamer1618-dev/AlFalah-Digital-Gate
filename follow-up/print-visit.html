@@ -190,6 +190,9 @@ body{
   overflow-x:auto;
   -webkit-overflow-scrolling:touch;
   padding-bottom:6px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
 }
 
 /* ===========================
@@ -965,7 +968,7 @@ body{
   </div>
 </div>
 
-<div class="sheet-scroll">
+<div id="sheetsContainer" class="sheet-scroll">
   <section id="visitSheet" class="visit-sheet" style="display:none">
     <div class="sheet-body">
 
@@ -1094,14 +1097,24 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-
 
 const el = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const visitId = params.get("id");
+const rawIds = params.get("ids") || "";
+const singleId = params.get("id") || "";
+const visitIds = [...new Set(
+  (rawIds ? rawIds.split(",") : [singleId])
+    .map((s) => s.trim())
+    .filter(Boolean)
+)];
 const autoDownloadPdf = params.get("download") === "pdf";
 
-let currentVisit = null;
+const sheetTemplate = el("visitSheet");
+if (sheetTemplate) sheetTemplate.remove();
 
-if (!visitId) {
-  showError("لم يتم تحديد الزيارة.");
-  throw new Error("Missing visit id");
+let loadedVisits = [];
+let renderedSheets = [];
+
+if (!visitIds.length) {
+  showError("لم يتم تحديد أي زيارة.");
+  throw new Error("Missing visit id(s)");
 }
 
 function esc(value) {
@@ -1215,7 +1228,7 @@ function findSavedAnswer(savedAnswers, domain, item, index) {
   return domainItems[index] || null;
 }
 
-function renderRubric(savedAnswers) {
+function renderRubricInto(container, savedAnswers) {
   let rows = "";
   rubricDefinition.forEach((domain) => {
     domain.items.forEach((item, index) => {
@@ -1249,7 +1262,7 @@ function renderRubric(savedAnswers) {
     });
   });
 
-  el("rubricContainer").innerHTML = `
+  container.innerHTML = `
     <table class="rubric-table">
       <thead>
         <tr>
@@ -1264,74 +1277,103 @@ function renderRubric(savedAnswers) {
   `;
 }
 
-function setCheckBox(boxId, textId, label, stateClass) {
-  el(textId).textContent = label;
-  el(boxId).className = stateClass ? `visit-check ${stateClass}` : "visit-check";
+function setCheckBoxNode(box, textNode, label, stateClass) {
+  textNode.textContent = label;
+  box.className = stateClass ? `visit-check ${stateClass}` : "visit-check";
 }
 
-function renderAcknowledgement(v) {
-  const box = el("teacherAck");
+function fillSheet(sheet, v) {
+  const q = (id) => sheet.querySelector(`#${id}`);
+
+  q("academicYearText").textContent = v.academicYear || "1448هـ";
+  q("termLabelText").textContent = v.termLabel || "الفصل الدراسي الأول";
+  q("headerVisitNumber").textContent = v.visitNumber || "-";
+  q("teacherCode").textContent = v.teacherCode || "-";
+  q("teacherName").textContent = v.teacherName || "-";
+  q("grade").textContent = v.grade || "-";
+  q("subject").textContent = v.subject || "-";
+  q("visitDate").textContent = v.visitDate || "-";
+  q("lessonTitle").textContent = v.lessonTitle || "-";
+  q("supervisorName").textContent = v.supervisorName || "-";
+
+  const score = Number(v.finalScore || 0);
+  q("finalScoreNum").textContent = Number.isInteger(score) ? score : score.toFixed(1);
+  q("scoreTier").textContent = getTier(score);
+
+  q("positives").textContent = v.positives || "—";
+  q("recommendations").textContent = v.recommendations || "—";
+  q("sigTeacherName").textContent = v.teacherName || "";
+  q("sigSupervisorName").textContent = v.supervisorName || "";
+  q("printedDateText").textContent = v.visitDate ? `تاريخ الزيارة: ${v.visitDate}` : "";
+
+  if (v.planMatchStatus === "matched") setCheckBoxNode(q("planMatchBox"), q("planMatchStatus"), "مطابقة ✓", "ok");
+  else if (v.planMatchStatus === "not_matched") setCheckBoxNode(q("planMatchBox"), q("planMatchStatus"), "غير مطابقة", "bad");
+  else setCheckBoxNode(q("planMatchBox"), q("planMatchStatus"), "غير محدد", "");
+
+  if (v.bookCorrectionStatus === "corrected") setCheckBoxNode(q("bookCorrectionBox"), q("bookCorrectionStatus"), "مصحح ✓", "ok");
+  else if (v.bookCorrectionStatus === "incomplete") setCheckBoxNode(q("bookCorrectionBox"), q("bookCorrectionStatus"), "ناقص", "warn");
+  else if (v.bookCorrectionStatus === "not_corrected") setCheckBoxNode(q("bookCorrectionBox"), q("bookCorrectionStatus"), "غير مصحح", "bad");
+  else setCheckBoxNode(q("bookCorrectionBox"), q("bookCorrectionStatus"), "غير محدد", "");
+
+  if (v.followUpRegisterStatus === "enabled") setCheckBoxNode(q("followUpRegisterBox"), q("followUpRegisterStatus"), "مفعّل ✓", "ok");
+  else if (v.followUpRegisterStatus === "not_enabled") setCheckBoxNode(q("followUpRegisterBox"), q("followUpRegisterStatus"), "غير مفعّل", "bad");
+  else setCheckBoxNode(q("followUpRegisterBox"), q("followUpRegisterStatus"), "غير محدد", "");
+
+  renderRubricInto(q("rubricContainer"), v.answers || []);
+
+  const ack = q("teacherAck");
   if (v.teacherViewed === true) {
-    box.className = "ack-strip viewed";
-    box.innerHTML = `
+    ack.className = "ack-strip viewed";
+    ack.innerHTML = `
       <span>✓ تم اطلاع المعلم على تقرير الزيارة الفنية</span>
       <span>تم تسجيل الاطلاع إلكترونيًا</span>
     `;
   } else {
-    box.className = "ack-strip";
-    box.innerHTML = `
+    ack.className = "ack-strip";
+    ack.innerHTML = `
       <span>بانتظار اطلاع المعلم على الزيارة</span>
       <span>لم يُسجَّل الاطلاع الإلكتروني بعد</span>
     `;
   }
+
+  // Strip inner ids so multi-visit DOM stays collision-free
+  sheet.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
 }
 
-function renderVisit(v) {
-  currentVisit = v;
+function renderVisits(visits) {
+  loadedVisits = visits;
+  renderedSheets = [];
+  const container = el("sheetsContainer");
+  container.innerHTML = "";
 
-  el("academicYearText").textContent = v.academicYear || "1448هـ";
-  el("termLabelText").textContent = v.termLabel || "الفصل الدراسي الأول";
-  el("headerVisitNumber").textContent = v.visitNumber || "-";
-  el("teacherCode").textContent = v.teacherCode || "-";
-  el("teacherName").textContent = v.teacherName || "-";
-  el("grade").textContent = v.grade || "-";
-  el("subject").textContent = v.subject || "-";
-  el("visitDate").textContent = v.visitDate || "-";
-  el("lessonTitle").textContent = v.lessonTitle || "-";
-  el("supervisorName").textContent = v.supervisorName || "-";
+  visits.forEach((v, idx) => {
+    const sheet = sheetTemplate.cloneNode(true);
+    sheet.id = `visitSheet_${idx}`;
+    sheet.style.display = "flex";
+    fillSheet(sheet, v);
+    container.appendChild(sheet);
+    renderedSheets.push(sheet);
+  });
 
-  const score = Number(v.finalScore || 0);
-  el("finalScoreNum").textContent = Number.isInteger(score) ? score : score.toFixed(1);
-  el("scoreTier").textContent = getTier(score);
+  const isBatch = visits.length > 1;
+  el("pngBtn").style.display = isBatch ? "none" : "inline-flex";
+  el("pdfBtn").textContent = isBatch
+    ? `📚 حفظ كل الزيارات PDF (${visits.length} صفحات)`
+    : "📄 حفظ PDF (ملوّن)";
+  el("printBtn").textContent = isBatch
+    ? `🖨️ طباعة الكل (${visits.length}) أبيض وأسود`
+    : "🖨️ طباعة (أبيض وأسود)";
 
-  el("positives").textContent = v.positives || "—";
-  el("recommendations").textContent = v.recommendations || "—";
-  el("sigTeacherName").textContent = v.teacherName || "";
-  el("sigSupervisorName").textContent = v.supervisorName || "";
-  el("printedDateText").textContent = v.visitDate ? `تاريخ الزيارة: ${v.visitDate}` : "";
-
-  if (v.planMatchStatus === "matched") setCheckBox("planMatchBox", "planMatchStatus", "مطابقة ✓", "ok");
-  else if (v.planMatchStatus === "not_matched") setCheckBox("planMatchBox", "planMatchStatus", "غير مطابقة", "bad");
-  else setCheckBox("planMatchBox", "planMatchStatus", "غير محدد", "");
-
-  if (v.bookCorrectionStatus === "corrected") setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "مصحح ✓", "ok");
-  else if (v.bookCorrectionStatus === "incomplete") setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "ناقص", "warn");
-  else if (v.bookCorrectionStatus === "not_corrected") setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "غير مصحح", "bad");
-  else setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "غير محدد", "");
-
-  if (v.followUpRegisterStatus === "enabled") setCheckBox("followUpRegisterBox", "followUpRegisterStatus", "مفعّل ✓", "ok");
-  else if (v.followUpRegisterStatus === "not_enabled") setCheckBox("followUpRegisterBox", "followUpRegisterStatus", "غير مفعّل", "bad");
-  else setCheckBox("followUpRegisterBox", "followUpRegisterStatus", "غير محدد", "");
-
-  renderRubric(v.answers || []);
-  renderAcknowledgement(v);
+  if (isBatch && visits[0]?.teacherName) {
+    document.title = `جميع زيارات ${visits[0].teacherName} (${visits.length}) - مدارس الفلاح`;
+    setStatus(`تم تحميل ${visits.length} زيارات جاهزة للحفظ في ملف PDF واحد`);
+  }
 
   el("loading").style.display = "none";
   el("toolbar").style.display = "flex";
-  el("visitSheet").style.display = "flex";
 
   if (autoDownloadPdf) {
-    setTimeout(() => { saveAsPdf(); }, 350);
+    setTimeout(() => { saveAsPdf(); }, 400);
   }
 }
 
@@ -1339,26 +1381,36 @@ async function waitForAssets() {
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch {}
   }
-  const logo = el("schoolLogo");
-  if (logo && !logo.complete) {
-    await new Promise((resolve) => {
-      logo.addEventListener("load", resolve, { once: true });
-      logo.addEventListener("error", resolve, { once: true });
+  const imgs = Array.from(document.querySelectorAll("#sheetsContainer img"));
+  await Promise.all(imgs.map((img) => {
+    if (img.complete) return Promise.resolve();
+    return new Promise((resolve) => {
+      img.addEventListener("load", resolve, { once: true });
+      img.addEventListener("error", resolve, { once: true });
       setTimeout(resolve, 2500);
     });
+  }));
+}
+
+function sanitizePart(val, fallback) {
+  return String(val || fallback).trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "_");
+}
+
+function buildPdfFilename(visits) {
+  if (visits.length === 1) {
+    const v = visits[0];
+    const safeTeacher = sanitizePart(v?.teacherName, "معلم");
+    const safeNum = String(v?.visitNumber || v?.id || "1").trim().replace(/[^\w\u0600-\u06FF-]+/g, "");
+    return `الزيارة_الفنية_${safeTeacher}_رقم_${safeNum}.pdf`;
   }
+  const uniqueTeachers = [...new Set(visits.map((v) => sanitizePart(v?.teacherName, "")).filter(Boolean))];
+  const label = uniqueTeachers.length === 1 ? uniqueTeachers[0] : "معلمين";
+  return `جميع_زيارات_${label}_${visits.length}_زيارات.pdf`;
 }
 
-function buildBaseFilename(v) {
-  const safeTeacher = String(v?.teacherName || "معلم").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "_");
-  const safeNum = String(v?.visitNumber || v?.id || "1").trim().replace(/[^\w\u0600-\u06FF-]+/g, "");
-  return `الزيارة_الفنية_${safeTeacher}_رقم_${safeNum}`;
-}
-
-async function renderSheetCanvas(sheet) {
-  await waitForAssets();
+async function renderSheetCanvas(sheet, scale = 2.5) {
   return window.html2canvas(sheet, {
-    scale: 2.5,
+    scale,
     useCORS: true,
     allowTaint: false,
     backgroundColor: "#ffffff",
@@ -1368,7 +1420,7 @@ async function renderSheetCanvas(sheet) {
     windowHeight: 1200,
     logging: false,
     onclone: (clonedDoc) => {
-      const clonedSheet = clonedDoc.getElementById("visitSheet");
+      const clonedSheet = clonedDoc.getElementById(sheet.id);
       if (clonedSheet) {
         clonedSheet.style.display = "flex";
         clonedSheet.style.width = "794px";
@@ -1388,8 +1440,7 @@ async function renderSheetCanvas(sheet) {
 async function saveAsPdf() {
   const btn = el("pdfBtn");
   const pngBtn = el("pngBtn");
-  const sheet = el("visitSheet");
-  if (!sheet || !currentVisit) return;
+  if (!renderedSheets.length || !loadedVisits.length) return;
   if (typeof window.html2canvas !== "function" || !window.jspdf?.jsPDF) {
     setStatus("تعذر تحميل مكتبة PDF. تأكد من الاتصال بالإنترنت.", true);
     return;
@@ -1397,16 +1448,26 @@ async function saveAsPdf() {
 
   btn.disabled = true;
   pngBtn.disabled = true;
-  setStatus("جاري تجهيز ملف PDF الملوّن في صفحة واحدة...");
+  const total = renderedSheets.length;
+  const isBatch = total > 1;
+  const captureScale = isBatch ? 2.1 : 2.5;
+  const jpegQuality = isBatch ? 0.91 : 0.96;
 
   try {
-    const canvas = await renderSheetCanvas(sheet);
-    const imgData = canvas.toDataURL("image/jpeg", 0.96);
+    await waitForAssets();
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
-    pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
-    pdf.save(`${buildBaseFilename(currentVisit)}.pdf`);
-    setStatus("✓ تم حفظ ملف PDF الملوّن (صفحة واحدة)");
+
+    for (let i = 0; i < total; i++) {
+      setStatus(isBatch ? `جاري تجهيز صفحة ${i + 1} من ${total}...` : "جاري تجهيز ملف PDF الملوّن في صفحة واحدة...");
+      const canvas = await renderSheetCanvas(renderedSheets[i], captureScale);
+      const imgData = canvas.toDataURL("image/jpeg", jpegQuality);
+      if (i > 0) pdf.addPage("a4", "portrait");
+      pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    }
+
+    pdf.save(buildPdfFilename(loadedVisits));
+    setStatus(isBatch ? `✓ تم حفظ ${total} زيارات في ملف PDF واحد ملوّن` : "✓ تم حفظ ملف PDF الملوّن (صفحة واحدة)");
   } catch (err) {
     console.error("PDF export failed:", err);
     setStatus("تعذر إنشاء ملف PDF. حاول مرة أخرى.", true);
@@ -1419,8 +1480,7 @@ async function saveAsPdf() {
 async function saveAsImage() {
   const btn = el("pngBtn");
   const pdfBtn = el("pdfBtn");
-  const sheet = el("visitSheet");
-  if (!sheet || !currentVisit) return;
+  if (!renderedSheets.length || !loadedVisits.length) return;
   if (typeof window.html2canvas !== "function") {
     setStatus("تعذر تحميل مكتبة حفظ الصورة. تأكد من الاتصال بالإنترنت.", true);
     return;
@@ -1431,9 +1491,13 @@ async function saveAsImage() {
   setStatus("جاري تجهيز الصورة الملوّنة...");
 
   try {
-    const canvas = await renderSheetCanvas(sheet);
+    await waitForAssets();
+    const canvas = await renderSheetCanvas(renderedSheets[0], 2.5);
     const link = document.createElement("a");
-    link.download = `${buildBaseFilename(currentVisit)}.png`;
+    const v = loadedVisits[0];
+    const safeTeacher = sanitizePart(v?.teacherName, "معلم");
+    const safeNum = String(v?.visitNumber || v?.id || "1").trim().replace(/[^\w\u0600-\u06FF-]+/g, "");
+    link.download = `الزيارة_الفنية_${safeTeacher}_رقم_${safeNum}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
     setStatus("✓ تم حفظ الصورة الملوّنة بنجاح");
@@ -1446,17 +1510,25 @@ async function saveAsImage() {
   }
 }
 
-async function loadVisit() {
+async function loadVisits() {
   try {
-    const snap = await getDoc(doc(db, "visits", visitId));
-    if (!snap.exists()) {
-      showError("الزيارة غير موجودة.");
+    if (visitIds.length > 1) {
+      el("loading").textContent = `جاري تحميل ${visitIds.length} زيارات لتجهيزها في ملف PDF واحد...`;
+    }
+    const snaps = await Promise.all(visitIds.map((id) => getDoc(doc(db, "visits", id))));
+    const found = snaps
+      .filter((s) => s.exists())
+      .map((s) => ({ id: s.id, ...s.data() }))
+      .sort((a, b) => Number(a.visitNumber || 0) - Number(b.visitNumber || 0));
+
+    if (!found.length) {
+      showError("لم يتم العثور على الزيارات المطلوبة.");
       return;
     }
-    renderVisit({ id: snap.id, ...snap.data() });
+    renderVisits(found);
   } catch (error) {
     console.error(error);
-    showError("تعذر تحميل بيانات الزيارة.");
+    showError("تعذر تحميل بيانات الزيارات.");
   }
 }
 
@@ -1473,7 +1545,7 @@ el("backBtn").addEventListener("click", () => {
   else location.href = "teacher-visits.html";
 });
 
-loadVisit();
+loadVisits();
 </script>
 
 
