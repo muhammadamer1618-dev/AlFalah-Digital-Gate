@@ -776,6 +776,7 @@ select:focus,input:focus{outline:none;border-color:var(--em-main);box-shadow:0 0
   }
   .screen-header,
   .selection-card,
+  .batch-card,
   .settings-card,
   .smart-card,
   .remedial-banner,
@@ -831,6 +832,140 @@ select:focus,input:focus{outline:none;border-color:var(--em-main);box-shadow:0 0
   tr{break-inside:avoid!important;page-break-inside:avoid!important}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
+
+/* ===========================
+   BATCH EXPORT CARD & SUMMARY COVER
+=========================== */
+.batch-card{
+  background:linear-gradient(135deg,#fffcf2 0%,#f5fbf8 100%);
+  border:1.8px solid var(--gold-border);
+  border-radius:16px;
+  box-shadow:0 6px 20px rgba(4,50,42,.07);
+  overflow:hidden;
+  margin-bottom:14px;
+}
+.batch-card-title{
+  padding:12px 18px;
+  background:linear-gradient(90deg,#04322a 0%,#0b5d4e 65%,#137a65 100%);
+  color:#f5dfa2;
+  font-size:14.5px;
+  font-weight:900;
+  border-bottom:3px solid var(--gold);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.batch-card-title small{color:#e2f2ec;font-size:11.5px;font-weight:700}
+.batch-card-body{padding:14px 18px}
+.batch-grid{
+  display:grid;
+  grid-template-columns:1fr 1.25fr auto;
+  gap:10px;
+  align-items:end;
+}
+.batch-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.batch-pdf-btn{
+  background:linear-gradient(135deg,#8f610c,#c8962e);
+  color:#fff;
+  border:0;
+  border-radius:10px;
+  padding:10px 15px;
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:900;
+  cursor:pointer;
+  box-shadow:0 3px 10px rgba(143,97,12,.22);
+  white-space:nowrap;
+}
+.batch-print-btn{
+  background:linear-gradient(135deg,#05382f,#0b5d4e);
+  color:#fff;
+  border:0;
+  border-radius:10px;
+  padding:10px 14px;
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:900;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.batch-pdf-btn:disabled,.batch-print-btn:disabled{opacity:.55;cursor:not-allowed}
+.batch-opts{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:10px;
+  padding-top:9px;
+  border-top:1px dashed var(--gold-border);
+  font-size:12px;
+  font-weight:800;
+  color:var(--em-deep);
+}
+.batch-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0}
+.batch-opts input[type="checkbox"]{width:16px;height:16px;accent-color:var(--em-main);margin:0}
+.batch-summary-pill{
+  display:inline-block;
+  background:#fff;
+  border:1px solid var(--em-border);
+  border-radius:999px;
+  padding:3px 12px;
+  font-size:11.5px;
+  color:var(--em-main);
+  font-weight:800;
+}
+.batch-status{
+  display:none;
+  margin-top:10px;
+  padding:9px 12px;
+  border-radius:9px;
+  background:#fff;
+  border:1px solid var(--em-border);
+  color:var(--em-deep);
+  font-size:12.5px;
+  font-weight:800;
+}
+.batch-status.show{display:block}
+.batch-status.error{border-color:#e4a1a5;background:#fff3f4;color:#9c1c14}
+.batch-host{
+  position:fixed;
+  left:-14000px;
+  top:0;
+  width:794px;
+  background:#fff;
+  pointer-events:none;
+  z-index:-1;
+}
+.batch-summary-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.2px}
+.batch-summary-table th{
+  background:var(--em-main);
+  color:#fff;
+  font-weight:800;
+  padding:5px 2px;
+  border:1px solid #08473c;
+  text-align:center;
+  line-height:1.25;
+}
+.batch-summary-table td{
+  padding:4.5px 2.5px;
+  border:1px solid #b9cdc5;
+  text-align:center;
+  font-weight:800;
+  color:#172b26;
+  overflow-wrap:anywhere;
+}
+.batch-summary-table tbody tr:nth-child(even) td{background:#f5faf7}
+.batch-summary-table tfoot td{
+  background:var(--gold-soft);
+  border:1.2px solid var(--gold-border);
+  color:var(--em-deep);
+  font-weight:900;
+}
+.batch-summary-table td.txt-r{text-align:right;padding-right:5px}
+@media(max-width:900px){.batch-grid{grid-template-columns:1fr}}
 </style>
 
 
@@ -884,6 +1019,34 @@ select:focus,input:focus{outline:none;border-color:var(--em-main);box-shadow:0 0
     </div>
   </div>
 
+  <div class="batch-card" id="batchAnalysisCard">
+    <div class="batch-card-title">
+      <span>📚 تنزيل تحليل النتائج لكل المعلمين والفصول مرة واحدة</span>
+      <small>اختر المادة ونوع/اسم الاختبار → ملف PDF واحد ملوّن أو طباعة أبيض وأسود</small>
+    </div>
+    <div class="batch-card-body">
+      <div class="batch-grid">
+        <div class="field">
+          <label for="batchSubjectSelect">المادة</label>
+          <select id="batchSubjectSelect" onchange="batchSubjectChanged()"><option value="">اختر المادة</option></select>
+        </div>
+        <div class="field">
+          <label for="batchTestNameSelect">الاختبار / نوع الاختبار</label>
+          <select id="batchTestNameSelect" onchange="batchTestNameChanged()"><option value="">اختر المادة أولًا</option></select>
+        </div>
+        <div class="batch-actions">
+          <button id="batchAnalysisPdfBtn" class="batch-pdf-btn" type="button" onclick="exportBatchAnalysisPdf()" disabled>📄 حفظ الكل PDF ملوّن (0)</button>
+          <button id="batchAnalysisPrintBtn" class="batch-print-btn" type="button" onclick="printBatchAnalysis()" disabled>🖨️ طباعة الكل (0)</button>
+        </div>
+      </div>
+      <div class="batch-opts">
+        <label><input type="checkbox" id="batchIncludeCover" checked> إضافة صفحة ملخص ومقارنة شاملة للمادة والفصول في أول الملف</label>
+        <span id="batchSummaryInfo" class="batch-summary-pill">اختر المادة ونوع الاختبار لعرض عدد التقارير المتاحة</span>
+      </div>
+      <div id="batchExportStatus" class="batch-status" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
   <div class="card settings-card">
     <div class="card-title">⚙️ حدود تصنيف الطلاب</div>
     <div class="card-body">
@@ -930,7 +1093,7 @@ firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 const gradeOrder=["1 ابتدائي","2 ابتدائي","3 ابتدائي","4 ابتدائي","5 ابتدائي","6 ابتدائي","1 متوسط","2 متوسط","3 متوسط","1 ثانوي","2 ثانوي","3 ثانوي"];
 const sectionOrder=["أ","ب","ج","د"];
-let role="",isAdmin=false,isTeacher=false,currentUsername="",currentTeacher=null,assignments=[],subjects=[],tests=[],selectedSubjectId="",selectedSubjectName="",selectedGrade="",selectedSection="",selectedTest=null,students=[],gradeRecords=[],analyzedStudents=[],supervisorTeacherEmails=new Set();
+let role="",isAdmin=false,isTeacher=false,currentUsername="",currentTeacher=null,assignments=[],subjects=[],tests=[],selectedSubjectId="",selectedSubjectName="",selectedGrade="",selectedSection="",selectedTest=null,students=[],gradeRecords=[],analyzedStudents=[],supervisorTeacherEmails=new Set(),teacherNameByEmail=new Map();
 const urlParams=new URLSearchParams(window.location.search);
 const incoming={subjectId:urlParams.get("subjectId")||"",grade:urlParams.get("grade")||"",section:urlParams.get("section")||"",testId:urlParams.get("testId")||""};
 
@@ -979,6 +1142,7 @@ async function loadCurrentTeacher(){
   const doc=await db.collection("teachers").doc(currentUsername).get();
   if(!doc.exists)throw new Error("لم يتم العثور على بيانات المعلم.");
   currentTeacher={email:doc.id,...doc.data()};
+  if(currentTeacher.name)teacherNameByEmail.set(doc.id.toLowerCase(),currentTeacher.name);
   assignments=Array.isArray(currentTeacher.assignments)?currentTeacher.assignments.filter(a=>a.subjectId&&a.grade&&a.section):[];
 }
 
@@ -995,7 +1159,10 @@ async function loadSupervisorAssignments(){
   const docs=await Promise.all([...supervisorTeacherEmails].map(id=>db.collection("teachers").doc(id).get()));
   for(const doc of docs){
     if(!doc.exists)continue;
-    for(const a of (doc.data().assignments||[])){
+    const tData=doc.data()||{};
+    if(tData.name)teacherNameByEmail.set(String(doc.id||"").toLowerCase(),tData.name);
+    if(tData.email&&tData.name)teacherNameByEmail.set(String(tData.email).toLowerCase(),tData.name);
+    for(const a of (tData.assignments||[])){
       if(a.subjectId&&a.grade&&a.section)assignments.push({subjectId:String(a.subjectId),grade:String(a.grade),section:String(a.section)});
     }
   }
@@ -1021,11 +1188,16 @@ async function loadSubjects(){
 }
 function renderSubjects(){
   const select=el("subjectSelect");
+  const batchSelect=el("batchSubjectSelect");
   clearSelect(select,"اختر المادة");
+  if(batchSelect)clearSelect(batchSelect,"اختر المادة");
   let list=[];
   if(isAdmin&&role!=="supervisor"){list=subjects}
   else{const allowedIds=new Set(assignments.map(a=>a.subjectId));list=subjects.filter(subject=>allowedIds.has(subject.id))}
-  list.forEach(subject=>{const option=document.createElement("option");option.value=subject.id;option.textContent=subject.name;select.appendChild(option)});
+  list.forEach(subject=>{
+    const option=document.createElement("option");option.value=subject.id;option.textContent=subject.name;select.appendChild(option);
+    if(batchSelect){const bo=document.createElement("option");bo.value=subject.id;bo.textContent=subject.name;batchSelect.appendChild(bo);}
+  });
 }
 async function subjectChanged(){selectedSubjectId=el("subjectSelect").value;const subject=subjects.find(s=>s.id===selectedSubjectId);selectedSubjectName=subject?.name||"";selectedGrade="";selectedSection="";selectedTest=null;await fillGrades();clearSelect(el("sectionSelect"),"اختر الشعبة");clearSelect(el("testSelect"),"اختر الاختبار");clearAnalysis()}
 async function fillGrades(){
@@ -1525,6 +1697,580 @@ function populateRemedialStudents(){}
 function filterRemedialStudentCards(){}
 function selectAllRemedialStudents(){}
 function saveRemedialPlan(){}
+
+/* ===========================================================
+   BATCH ANALYSIS EXPORT (By Subject + Exam Name/Type)
+   Strictly respects existing role/supervisor/teacher scoping.
+=========================================================== */
+let batchSubjectItems=[];
+let batchSelectedItems=[];
+
+function setBatchAnalysisStatus(msg,isError=false){
+  const box=el("batchExportStatus");if(!box)return;
+  if(!msg){box.className="batch-status";box.textContent="";return;}
+  box.className="batch-status show"+(isError?" error":"");
+  box.textContent=msg;
+}
+function normalizeBatchTestName(name){
+  return String(name||"")
+    .normalize("NFKC")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+    .replace(/[أإآ]/g,"ا")
+    .replace(/ى/g,"ي")
+    .replace(/ة/g,"ه")
+    .replace(/\s+/g," ")
+    .trim()
+    .toLowerCase();
+}
+function batchTestClassInScope(subjectId,grade,section,t){
+  if(!inAnalysisScope(subjectId,grade,section))return false;
+  if(role!=="supervisor")return true;
+  const owner=String(t?.teacherEmail||t?.teacherUsername||t?.createdByEmail||"").trim().toLowerCase();
+  return !owner||supervisorTeacherEmails.has(owner);
+}
+function resolveBatchTeacherName(testData,recordsList){
+  const fromTest=testData?.teacherName||testData?.createdByName||testData?.teacher||"";
+  if(fromTest)return String(fromTest).trim();
+  const owner=String(testData?.teacherEmail||testData?.teacherUsername||testData?.createdByEmail||"").trim().toLowerCase();
+  if(owner&&teacherNameByEmail.has(owner))return teacherNameByEmail.get(owner);
+  const fromRec=(recordsList||[]).find(r=>r.teacherName||r.createdByName);
+  if(fromRec)return String(fromRec.teacherName||fromRec.createdByName).trim();
+  if(currentTeacher?.name)return currentTeacher.name;
+  return "—";
+}
+function updateBatchButtons(){
+  const n=batchSelectedItems.length;
+  const pdfBtn=el("batchAnalysisPdfBtn"),printBtn=el("batchAnalysisPrintBtn");
+  if(pdfBtn){pdfBtn.textContent=`📄 حفظ الكل PDF ملوّن (${n})`;pdfBtn.disabled=n===0;}
+  if(printBtn){printBtn.textContent=`🖨️ طباعة الكل (${n})`;printBtn.disabled=n===0;}
+}
+async function batchSubjectChanged(){
+  const subjectId=el("batchSubjectSelect")?.value||"";
+  const testSelect=el("batchTestNameSelect");
+  const info=el("batchSummaryInfo");
+  batchSubjectItems=[];
+  batchSelectedItems=[];
+  setBatchAnalysisStatus("");
+  updateBatchButtons();
+  if(!subjectId){
+    clearSelect(testSelect,"اختر المادة أولًا");
+    if(info)info.textContent="اختر المادة ونوع الاختبار لعرض عدد التقارير المتاحة";
+    return;
+  }
+  clearSelect(testSelect,"جاري تحميل الاختبارات...");
+  if(info)info.textContent="جاري فحص الاختبارات والمعلمين ضمن نطاقك...";
+  try{
+    const snap=await db.collection("tests").where("subjectId","==",subjectId).get();
+    const seen=new Set();
+    snap.forEach(doc=>{
+      const data=doc.data()||{};
+      const classes=Array.isArray(data.classes)?data.classes:[];
+      classes.forEach(c=>{
+        const grade=String(c?.grade||"").trim(),section=String(c?.section||"").trim();
+        if(!grade||!section)return;
+        if(!batchTestClassInScope(subjectId,grade,section,data))return;
+        const key=`${doc.id}__${grade}__${section}`;
+        if(seen.has(key))return;
+        seen.add(key);
+        const owner=String(data.teacherEmail||data.teacherUsername||data.createdByEmail||"").trim().toLowerCase();
+        const teacherLabel=resolveBatchTeacherName(data,[]);
+        const normName=normalizeBatchTestName(data.name||"اختبار بدون اسم");
+        batchSubjectItems.push({
+          testId:doc.id,
+          test:{id:doc.id,...data},
+          subjectId,
+          grade,
+          section,
+          owner,
+          teacherLabel,
+          normName,
+          displayName:String(data.name||"اختبار بدون اسم").trim()
+        });
+      });
+    });
+    batchSubjectItems.sort((a,b)=>{
+      const gDiff=gradeOrder.indexOf(a.grade)-gradeOrder.indexOf(b.grade);
+      if(gDiff!==0)return gDiff;
+      const sDiff=sectionOrder.indexOf(a.section)-sectionOrder.indexOf(b.section);
+      if(sDiff!==0)return sDiff;
+      const tDiff=String(a.teacherLabel).localeCompare(String(b.teacherLabel),"ar");
+      if(tDiff!==0)return tDiff;
+      return String(a.test.date||"").localeCompare(String(b.test.date||""));
+    });
+    clearSelect(testSelect,"اختر نوع / اسم الاختبار");
+    if(!batchSubjectItems.length){
+      clearSelect(testSelect,"لا توجد اختبارات ضمن نطاقك لهذه المادة");
+      if(info)info.textContent="لا توجد اختبارات مرصودة ضمن نطاق صلاحياتك لهذه المادة";
+      return;
+    }
+    const groups=new Map();
+    batchSubjectItems.forEach(item=>{
+      if(!groups.has(item.normName))groups.set(item.normName,{label:item.displayName,count:0});
+      groups.get(item.normName).count++;
+    });
+    const allOpt=document.createElement("option");
+    allOpt.value="__ALL__";
+    allOpt.textContent=`«الكل» — جميع الاختبارات المتاحة (${batchSubjectItems.length} تقرير)`;
+    testSelect.appendChild(allOpt);
+    [...groups.entries()]
+      .sort((a,b)=>b[1].count-a[1].count||String(a[1].label).localeCompare(String(b[1].label),"ar"))
+      .forEach(([normKey,meta])=>{
+        const opt=document.createElement("option");
+        opt.value=normKey;
+        opt.textContent=`${meta.label} (${meta.count} ${meta.count===1?"تقرير":meta.count===2?"تقريران":"تقارير"})`;
+        testSelect.appendChild(opt);
+      });
+    if(info)info.textContent=`تم العثور على ${batchSubjectItems.length} تقرير متاح في ${groups.size} نوع اختبار — اختر الاختبار`;
+  }catch(err){
+    console.error("Batch subject load failed:",err);
+    clearSelect(testSelect,"تعذر تحميل الاختبارات");
+    setBatchAnalysisStatus("تعذر تحميل اختبارات المادة: "+(err.message||err),true);
+  }
+}
+function batchTestNameChanged(){
+  const val=el("batchTestNameSelect")?.value||"";
+  const info=el("batchSummaryInfo");
+  if(!val){
+    batchSelectedItems=[];
+    updateBatchButtons();
+    if(info)info.textContent="اختر نوع / اسم الاختبار لعرض عدد التقارير المتاحة";
+    return;
+  }
+  batchSelectedItems=val==="__ALL__"?batchSubjectItems.slice():batchSubjectItems.filter(it=>it.normName===val);
+  const teacherSet=new Set(batchSelectedItems.map(it=>it.owner||it.teacherLabel).filter(v=>v&&v!=="—"));
+  const classSet=new Set(batchSelectedItems.map(it=>it.grade+"/"+it.section));
+  const repWord=batchSelectedItems.length===1?"تقرير":batchSelectedItems.length===2?"تقريران":batchSelectedItems.length<=10?"تقارير":"تقريرًا";
+  const tWord=teacherSet.size===2?"معلمان":teacherSet.size>=3&&teacherSet.size<=10?"معلمين":"معلم";
+  const cWord=classSet.size===2?"فصلان":classSet.size>=3&&classSet.size<=10?"فصول":"فصل";
+  if(info){
+    info.textContent=`جاهز للتنزيل: ${batchSelectedItems.length} ${repWord} · ${teacherSet.size||1} ${tWord} · ${classSet.size} ${cWord}`;
+  }
+  setBatchAnalysisStatus("");
+  updateBatchButtons();
+}
+
+async function computeBatchReportEntry(item,studentsByGradeCache,gradesByTestCache,limits){
+  if(!studentsByGradeCache.has(item.grade)){
+    const snap=await db.collection("students").where("grade","==",item.grade).get();
+    const list=[];
+    snap.forEach(doc=>{const data=doc.data()||{};list.push({...data,code:data.code||doc.id});});
+    studentsByGradeCache.set(item.grade,list);
+  }
+  const classStudents=studentsByGradeCache.get(item.grade)
+    .filter(s=>s.section===item.section)
+    .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
+  if(!gradesByTestCache.has(item.testId)){
+    const gSnap=await db.collection("grades").where("testId","==",item.testId).get();
+    const gList=[];
+    gSnap.forEach(doc=>gList.push({id:doc.id,...(doc.data()||{})}));
+    gradesByTestCache.set(item.testId,gList);
+  }
+  const codeSet=new Set(classStudents.map(s=>String(s.code)));
+  const classGrades=gradesByTestCache.get(item.testId).filter(r=>codeSet.has(String(r.studentCode)));
+  const analyzed=classStudents.map(student=>{
+    const record=classGrades.find(r=>String(r.studentCode)===String(student.code));
+    if(!record)return{student,attendance:"unrecorded",mark:null,fullMark:Number(item.test.fullMark),percentage:null,level:"unrecorded"};
+    if(record.attendance==="absent")return{student,record,attendance:"absent",mark:null,fullMark:Number(record.fullMark||item.test.fullMark),percentage:null,level:"absent"};
+    const mark=Number(record.mark),fullMark=Number(record.fullMark||item.test.fullMark),percentage=fullMark>0?(mark/fullMark)*100:0;
+    let level="case";
+    if(percentage>=limits.high)level="high";
+    else if(percentage>=limits.medium)level="medium";
+    else if(percentage>=limits.care)level="care";
+    return{student,record,attendance:"present",mark,fullMark,percentage,level};
+  });
+  const total=analyzed.length;
+  const present=analyzed.filter(x=>x.attendance==="present");
+  const absent=analyzed.filter(x=>x.attendance==="absent");
+  const unrecorded=analyzed.filter(x=>x.attendance==="unrecorded");
+  const high=present.filter(x=>x.level==="high");
+  const medium=present.filter(x=>x.level==="medium");
+  const care=present.filter(x=>x.level==="care");
+  const cases=present.filter(x=>x.level==="case");
+  const marks=present.map(x=>x.mark).filter(v=>!Number.isNaN(Number(v)));
+  const average=marks.length?marks.reduce((a,b)=>a+b,0)/marks.length:null;
+  const highest=marks.length?Math.max(...marks):null;
+  const lowest=marks.length?Math.min(...marks):null;
+  const passed=present.filter(x=>x.percentage>=50).length;
+  const successRate=present.length?(passed/present.length)*100:0;
+  const validForTotal=present.filter(x=>Number.isFinite(Number(x.mark))&&Number.isFinite(Number(x.fullMark))&&Number(x.fullMark)>0);
+  const totalMarks=validForTotal.reduce((s,x)=>s+Number(x.mark),0);
+  const totalFullMarks=validForTotal.reduce((s,x)=>s+Number(x.fullMark),0);
+  const totalMarksRate=totalFullMarks>0?(totalMarks/totalFullMarks)*100:0;
+  const teacherName=resolveBatchTeacherName(item.test,classGrades);
+  return{
+    item,teacherName,analyzed,total,present,absent,unrecorded,high,medium,care,cases,
+    average,highest,lowest,passed,successRate,totalMarks,totalFullMarks,totalMarksRate
+  };
+}
+
+function buildBatchStudentsTableHtml(list){
+  if(!list.length)return `<div class="empty" style="border:0">لا يوجد طلاب في هذا الفصل.</div>`;
+  let rows="";
+  list.forEach((item,index)=>{
+    let rowClass="",attendance="",mark="—",percentage="—",lvText="—";
+    if(item.attendance==="absent"){rowClass="row-absent";attendance="غائب";lvText="غائب"}
+    else if(item.attendance==="unrecorded"){rowClass="row-unrecorded";attendance="لم يُرصد";lvText="غير مرصود"}
+    else{
+      attendance="حاضر";
+      mark=formatNumber(item.mark)+" / "+formatNumber(item.fullMark);
+      percentage=item.percentage.toFixed(1)+"%";
+      if(item.level==="high"){rowClass="row-high";lvText="مرتفع"}
+      else if(item.level==="medium"){rowClass="row-medium";lvText="متوسط"}
+      else if(item.level==="care"){rowClass="row-care";lvText="أولى بالرعاية"}
+      else{rowClass="row-case";lvText="دراسة حالة"}
+    }
+    rows+=`<tr class="${rowClass}"><td>${index+1}</td><td>${escapeHtml(item.student.code)}</td><td class="student-name">${escapeHtml(item.student.name)}</td><td>${attendance}</td><td dir="ltr">${mark}</td><td>${percentage}</td><td><span class="lv-pill">${lvText}</span></td></tr>`;
+  });
+  return `<div class="table-wrap"><table><thead><tr><th>#</th><th>رقم الهوية</th><th>اسم الطالب</th><th>الحضور</th><th>الدرجة</th><th>النسبة</th><th>المستوى</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function buildBatchAnalysisSheetHtml(entry,subjectName,limits){
+  const t=entry.item.test;
+  const dens=entry.total>32?"density-tight":entry.total>22?"density-compact":"";
+  const signerName=analysisAuthGet("currentUserName")||currentTeacher?.name||entry.teacherName||"الإدارة";
+  const signerRole=role==="teacher"?"معلم المادة":role==="supervisor"?"المشرف التربوي":"الإدارة المدرسية";
+  return `
+  <div class="report ${dens}">
+    <div class="report-hero">
+      <div class="report-logo-ring"><img src="logo.jpeg" class="report-logo" alt="شعار مدارس الفلاح"></div>
+      <div class="hero-center">
+        <h1 class="report-school">مدارس الفلاح الأهلية</h1>
+        <div class="hero-system">نظام راصد · القياس والتقويم</div>
+        <div class="report-title">تقرير تحليل نتائج الاختبار</div>
+      </div>
+      <div class="hero-meta">
+        <div>العام الدراسي: <strong>${escapeHtml(t.academicYear||"1448هـ")}</strong></div>
+        <div>${escapeHtml(t.termLabel||"الفصل الدراسي الأول")}</div>
+        <div class="hero-pill">الدرجة النهائية: ${escapeHtml(t.fullMark||"-")}</div>
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><span class="meta-label">اسم المعلم</span><span class="meta-value">${escapeHtml(entry.teacherName)}</span></div>
+      <div class="meta-item"><span class="meta-label">المادة</span><span class="meta-value">${escapeHtml(subjectName)}</span></div>
+      <div class="meta-item"><span class="meta-label">الصف / الشعبة</span><span class="meta-value">${escapeHtml(entry.item.grade+" / "+entry.item.section)}</span></div>
+      <div class="meta-item gold"><span class="meta-label">اسم الاختبار</span><span class="meta-value">${escapeHtml(t.name||"-")}</span></div>
+      <div class="meta-item gold"><span class="meta-label">تاريخ الاختبار</span><span class="meta-value">${escapeHtml(t.date||"-")}</span></div>
+    </div>
+    <div class="kpis">
+      ${buildKpi("إجمالي الطلاب",entry.total,"total")}
+      ${buildKpi("حاضر",entry.present.length,"green")}
+      ${buildKpi("غائب",entry.absent.length,"red")}
+      ${buildKpi("لم يُرصد",entry.unrecorded.length,"purple")}
+      ${buildKpi("متوسط الدرجات",formatNumber(entry.average),"blue")}
+      ${buildKpi("أعلى درجة",formatNumber(entry.highest),"green")}
+      ${buildKpi("أقل درجة",formatNumber(entry.lowest),"red")}
+      ${buildKpi("نسبة النجاح",entry.successRate.toFixed(1)+"%","yellow")}
+      ${buildKpi("نسبة المجموع",entry.totalMarksRate.toFixed(1)+"%","purple")}
+    </div>
+    <div class="visual-row">
+      <div class="panel-box">
+        <div class="panel-box-head">✦ توزيع مستويات الطلاب (الحاضرون: ${entry.present.length})</div>
+        <div class="level-strip">
+          ${buildLevel(entry.high.length,entry.present.length,"level-high","مرتفع")}
+          ${buildLevel(entry.medium.length,entry.present.length,"level-medium","متوسط")}
+          ${buildLevel(entry.care.length,entry.present.length,"level-care","أولى بالرعاية")}
+          ${buildLevel(entry.cases.length,entry.present.length,"level-case","دراسة حالة")}
+        </div>
+      </div>
+      ${buildChart(entry.high.length,entry.medium.length,entry.care.length,entry.cases.length,entry.present.length)}
+    </div>
+    ${buildInsightsHtml({total:entry.total,present:entry.present,absent:entry.absent,unrecorded:entry.unrecorded,high:entry.high,medium:entry.medium,care:entry.care,cases:entry.cases,successRate:entry.successRate,totalMarksRate:entry.totalMarksRate})}
+    <div class="students-box">
+      <div class="students-title">✦ كشف وتحليل درجات الطلاب (${entry.total} طالب)</div>
+      ${buildBatchStudentsTableHtml(entry.analyzed)}
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="dot green"></span>مرتفع ≥ ${limits.high}%</span>
+      <span class="legend-item"><span class="dot blue"></span>متوسط ${limits.medium}% - ${limits.high-1}%</span>
+      <span class="legend-item"><span class="dot yellow"></span>أولى بالرعاية ${limits.care}% - ${limits.medium-1}%</span>
+      <span class="legend-item"><span class="dot red"></span>دراسة حالة &lt; ${limits.care}%</span>
+      <span class="legend-item"><span class="dot gray"></span>غائب / لم يتم الرصد</span>
+    </div>
+    <div class="print-signatures">
+      <div class="sig-item"><span class="sig-role">${escapeHtml(signerRole)}</span><span class="sig-name">${escapeHtml(signerName)}</span><div class="sig-line"></div></div>
+      <div class="sig-item"><span class="sig-role">المشرف العام</span><span class="sig-name">أحمد سمير</span><div class="sig-line"></div></div>
+      <div class="sig-item"><span class="sig-role">مدير المدرسة</span><span class="sig-name">عبد العزيز القحطاني</span><div class="sig-line"></div></div>
+    </div>
+    <footer class="report-footer">
+      <span><strong>مدارس الفلاح الأهلية</strong> · نظام راصد</span>
+      <span>${t.date?`تاريخ الاختبار: ${escapeHtml(t.date)}`:""}</span>
+      <span class="designer-badge">تصميم محمد عامر أحمد</span>
+    </footer>
+  </div>`;
+}
+
+function buildBatchSummaryCoverHtml(subjectName,examLabel,entries,limits){
+  const sumTotal=entries.reduce((s,e)=>s+e.total,0);
+  const sumPresent=entries.reduce((s,e)=>s+e.present.length,0);
+  const sumAbsent=entries.reduce((s,e)=>s+e.absent.length,0);
+  const sumUnrec=entries.reduce((s,e)=>s+e.unrecorded.length,0);
+  const sumHigh=entries.reduce((s,e)=>s+e.high.length,0);
+  const sumMed=entries.reduce((s,e)=>s+e.medium.length,0);
+  const sumCare=entries.reduce((s,e)=>s+e.care.length,0);
+  const sumCase=entries.reduce((s,e)=>s+e.cases.length,0);
+  const sumPassed=entries.reduce((s,e)=>s+e.passed,0);
+  const sumMarks=entries.reduce((s,e)=>s+e.totalMarks,0);
+  const sumFull=entries.reduce((s,e)=>s+e.totalFullMarks,0);
+  const overallSuccess=sumPresent?(sumPassed/sumPresent)*100:0;
+  const overallMarksRate=sumFull?(sumMarks/sumFull)*100:0;
+  const teacherCount=new Set(entries.map(e=>e.teacherName).filter(n=>n&&n!=="—")).size||1;
+  const signerName=analysisAuthGet("currentUserName")||currentTeacher?.name||"الإدارة";
+  const signerRole=role==="teacher"?"معلم المادة":role==="supervisor"?"المشرف التربوي":"الإدارة المدرسية";
+  const rowsHtml=entries.map((e,i)=>`<tr>
+    <td style="width:3.5%">${i+1}</td>
+    <td style="width:12%">${escapeHtml(e.item.grade+" / "+e.item.section)}</td>
+    <td class="txt-r" style="width:16.5%">${escapeHtml(e.teacherName)}</td>
+    <td class="txt-r" style="width:13.5%">${escapeHtml(e.item.test.name||"—")}</td>
+    <td style="width:5%">${e.total}</td>
+    <td style="width:5.5%">${e.present.length}</td>
+    <td style="width:5%">${e.absent.length}</td>
+    <td style="width:6%">${formatNumber(e.average)}</td>
+    <td style="width:7.5%">${e.successRate.toFixed(1)}%</td>
+    <td style="width:7.5%">${e.totalMarksRate.toFixed(1)}%</td>
+    <td style="width:4.5%;color:#06573d">${e.high.length}</td>
+    <td style="width:4.5%;color:#1e40af">${e.medium.length}</td>
+    <td style="width:4.5%;color:#855300">${e.care.length}</td>
+    <td style="width:4.5%;color:#9c1c14">${e.cases.length}</td>
+  </tr>`).join("");
+  return `
+  <div class="report">
+    <div class="report-hero">
+      <div class="report-logo-ring"><img src="logo.jpeg" class="report-logo" alt="شعار مدارس الفلاح"></div>
+      <div class="hero-center">
+        <h1 class="report-school">مدارس الفلاح الأهلية</h1>
+        <div class="hero-system">نظام راصد · التقرير الإشرافي المجمّع</div>
+        <div class="report-title">ملخص مقارنة تحليل نتائج المادة</div>
+      </div>
+      <div class="hero-meta">
+        <div>عدد التقارير: <strong>${entries.length}</strong></div>
+        <div>المعلمون: <strong>${teacherCount}</strong></div>
+        <div class="hero-pill">${escapeHtml(subjectName)}</div>
+      </div>
+    </div>
+    <div class="meta-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="meta-item"><span class="meta-label">المادة</span><span class="meta-value">${escapeHtml(subjectName)}</span></div>
+      <div class="meta-item gold"><span class="meta-label">الاختبار / النوع</span><span class="meta-value">${escapeHtml(examLabel)}</span></div>
+      <div class="meta-item"><span class="meta-label">المؤشر العام للمادة</span><span class="meta-value">${escapeHtml(getPerformanceTier(overallMarksRate||overallSuccess))}</span></div>
+    </div>
+    <div class="kpis">
+      ${buildKpi("إجمالي الفصول",entries.length,"total")}
+      ${buildKpi("إجمالي الطلاب",sumTotal,"blue")}
+      ${buildKpi("حاضر",sumPresent,"green")}
+      ${buildKpi("غائب",sumAbsent,"red")}
+      ${buildKpi("لم يُرصد",sumUnrec,"purple")}
+      ${buildKpi("مرتفع",sumHigh,"green")}
+      ${buildKpi("أولى/حالة",sumCare+sumCase,"red")}
+      ${buildKpi("نسبة النجاح",overallSuccess.toFixed(1)+"%","yellow")}
+      ${buildKpi("نسبة المجموع",overallMarksRate.toFixed(1)+"%","purple")}
+    </div>
+    <div class="visual-row">
+      <div class="panel-box">
+        <div class="panel-box-head">✦ التوزيع العام للمستويات (جميع الحاضرين: ${sumPresent})</div>
+        <div class="level-strip">
+          ${buildLevel(sumHigh,sumPresent,"level-high","مرتفع")}
+          ${buildLevel(sumMed,sumPresent,"level-medium","متوسط")}
+          ${buildLevel(sumCare,sumPresent,"level-care","أولى بالرعاية")}
+          ${buildLevel(sumCase,sumPresent,"level-case","دراسة حالة")}
+        </div>
+      </div>
+      ${buildChart(sumHigh,sumMed,sumCare,sumCase,sumPresent)}
+    </div>
+    <div class="students-box">
+      <div class="students-title">✦ جدول مقارنة جميع المعلمين والفصول (${entries.length} تقرير)</div>
+      <div class="table-wrap">
+        <table class="batch-summary-table">
+          <thead><tr>
+            <th style="width:3.5%">#</th>
+            <th style="width:12%">الصف / الشعبة</th>
+            <th style="width:16.5%">المعلم</th>
+            <th style="width:13.5%">الاختبار</th>
+            <th style="width:5%">الكل</th>
+            <th style="width:5.5%">حاضر</th>
+            <th style="width:5%">غائب</th>
+            <th style="width:6%">المتوسط</th>
+            <th style="width:7.5%">النجاح</th>
+            <th style="width:7.5%">المجموع</th>
+            <th style="width:4.5%">مرتفع</th>
+            <th style="width:4.5%">متوسط</th>
+            <th style="width:4.5%">رعاية</th>
+            <th style="width:4.5%">حالة</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot><tr>
+            <td colspan="4">الإجمالي / المعدل العام للمادة</td>
+            <td>${sumTotal}</td>
+            <td>${sumPresent}</td>
+            <td>${sumAbsent}</td>
+            <td>—</td>
+            <td>${overallSuccess.toFixed(1)}%</td>
+            <td>${overallMarksRate.toFixed(1)}%</td>
+            <td>${sumHigh}</td>
+            <td>${sumMed}</td>
+            <td>${sumCare}</td>
+            <td>${sumCase}</td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="dot green"></span>مرتفع ≥ ${limits.high}%</span>
+      <span class="legend-item"><span class="dot blue"></span>متوسط ${limits.medium}% - ${limits.high-1}%</span>
+      <span class="legend-item"><span class="dot yellow"></span>أولى بالرعاية ${limits.care}% - ${limits.medium-1}%</span>
+      <span class="legend-item"><span class="dot red"></span>دراسة حالة &lt; ${limits.care}%</span>
+    </div>
+    <div class="print-signatures">
+      <div class="sig-item"><span class="sig-role">${escapeHtml(signerRole)}</span><span class="sig-name">${escapeHtml(signerName)}</span><div class="sig-line"></div></div>
+      <div class="sig-item"><span class="sig-role">المشرف العام</span><span class="sig-name">أحمد سمير</span><div class="sig-line"></div></div>
+      <div class="sig-item"><span class="sig-role">مدير المدرسة</span><span class="sig-name">عبد العزيز القحطاني</span><div class="sig-line"></div></div>
+    </div>
+    <footer class="report-footer">
+      <span><strong>مدارس الفلاح الأهلية</strong> · نظام راصد</span>
+      <span>ملخص مقارنة ${entries.length} تقرير</span>
+      <span class="designer-badge">تصميم محمد عامر أحمد</span>
+    </footer>
+  </div>`;
+}
+
+async function gatherBatchReportHtmlSheets(statusFn){
+  const subjectId=el("batchSubjectSelect")?.value||"";
+  const subjectName=subjects.find(s=>s.id===subjectId)?.name||"مادة";
+  const examVal=el("batchTestNameSelect")?.value||"";
+  const examLabel=examVal==="__ALL__"?"جميع الاختبارات":(el("batchTestNameSelect")?.selectedOptions?.[0]?.textContent?.replace(/\s*\(\d+.*\)$/,"")||"اختبار");
+  const limits=getLevelSettings();
+  const studentsByGradeCache=new Map();
+  const gradesByTestCache=new Map();
+  const entries=[];
+  for(let i=0;i<batchSelectedItems.length;i++){
+    const item=batchSelectedItems[i];
+    if(statusFn)statusFn(`جاري تحميل وتحليل ${i+1} من ${batchSelectedItems.length}: ${item.grade} / ${item.section} — ${item.teacherLabel}...`);
+    const entry=await computeBatchReportEntry(item,studentsByGradeCache,gradesByTestCache,limits);
+    entries.push(entry);
+  }
+  const sheets=[];
+  if(el("batchIncludeCover")?.checked&&entries.length>1){
+    sheets.push({label:"ملخص المادة",html:buildBatchSummaryCoverHtml(subjectName,examLabel,entries,limits)});
+  }
+  entries.forEach(entry=>{
+    sheets.push({label:`${entry.item.grade} / ${entry.item.section}`,html:buildBatchAnalysisSheetHtml(entry,subjectName,limits)});
+  });
+  return {subjectName,examLabel,entries,sheets};
+}
+
+async function exportBatchAnalysisPdf(){
+  if(!batchSelectedItems.length){alert("اختر المادة ونوع الاختبار أولًا.");return}
+  if(typeof window.html2canvas!=="function"||!window.jspdf?.jsPDF){setBatchAnalysisStatus("تعذر تحميل مكتبة PDF. تحقق من الاتصال.",true);return}
+  const pdfBtn=el("batchAnalysisPdfBtn"),printBtn=el("batchAnalysisPrintBtn");
+  pdfBtn.disabled=true;printBtn.disabled=true;
+  let host=null;
+  try{
+    const {subjectName,examLabel,entries,sheets}=await gatherBatchReportHtmlSheets(m=>setBatchAnalysisStatus(m));
+    host=document.createElement("div");
+    host.className="batch-host";
+    host.setAttribute("dir","rtl");
+    document.body.appendChild(host);
+    if(document.fonts&&document.fonts.ready){try{await document.fonts.ready}catch{}}
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
+    const pageW=210,pageH=297;
+    let totalPdfPages=0;
+    for(let i=0;i<sheets.length;i++){
+      setBatchAnalysisStatus(`جاري تجهيز صفحة PDF (${i+1} من ${sheets.length}): ${sheets[i].label}...`);
+      host.innerHTML=sheets[i].html;
+      const imgs=[...host.querySelectorAll("img")];
+      await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r;setTimeout(r,2000);})));
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const sheetEl=host.querySelector(".report");
+      if(!sheetEl)continue;
+      const canvas=await window.html2canvas(sheetEl,{
+        scale:2.1,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",
+        width:794,scrollX:0,scrollY:0,logging:false
+      });
+      const imgH=(canvas.height*pageW)/canvas.width;
+      if(imgH<=pageH*1.45){
+        if(totalPdfPages>0)pdf.addPage("a4","portrait");
+        totalPdfPages++;
+        const ratio=Math.min(pageW/canvas.width,pageH/canvas.height);
+        const drawW=canvas.width*ratio,drawH=canvas.height*ratio;
+        const offsetX=(pageW-drawW)/2;
+        pdf.addImage(canvas.toDataURL("image/jpeg",0.93),"JPEG",offsetX,0,drawW,drawH,undefined,"FAST");
+      }else{
+        const pageCanvasH=Math.floor((pageH*canvas.width)/pageW);
+        for(let y=0;y<canvas.height;y+=pageCanvasH){
+          const sliceH=Math.min(pageCanvasH,canvas.height-y);
+          const slice=document.createElement("canvas");
+          slice.width=canvas.width;slice.height=sliceH;
+          const ctx=slice.getContext("2d");
+          ctx.fillStyle="#ffffff";ctx.fillRect(0,0,slice.width,slice.height);
+          ctx.drawImage(canvas,0,y,canvas.width,sliceH,0,0,canvas.width,sliceH);
+          if(totalPdfPages>0)pdf.addPage("a4","portrait");
+          totalPdfPages++;
+          pdf.addImage(slice.toDataURL("image/jpeg",0.92),"JPEG",0,0,pageW,(sliceH*pageW)/canvas.width,undefined,"FAST");
+        }
+      }
+    }
+    const fname=`تحليل_نتائج_${sanitizeFilePart(subjectName,"مادة")}_${sanitizeFilePart(examLabel,"اختبار")}_${entries.length}_تقارير`;
+    pdf.save(fname+".pdf");
+    setBatchAnalysisStatus(`✓ تم حفظ ${entries.length} تقرير تحليل نتائج (${totalPdfPages} صفحة PDF ملوّنة) لمادة ${subjectName} بنجاح`);
+  }catch(err){
+    console.error("Batch analysis PDF failed:",err);
+    setBatchAnalysisStatus("تعذر تجهيز ملف PDF المجمّع: "+(err.message||err),true);
+  }finally{
+    if(host)host.remove();
+    updateBatchButtons();
+  }
+}
+
+async function printBatchAnalysis(){
+  if(!batchSelectedItems.length){alert("اختر المادة ونوع الاختبار أولًا.");return}
+  const pdfBtn=el("batchAnalysisPdfBtn"),printBtn=el("batchAnalysisPrintBtn");
+  pdfBtn.disabled=true;printBtn.disabled=true;
+  try{
+    const {subjectName,examLabel,entries,sheets}=await gatherBatchReportHtmlSheets(m=>setBatchAnalysisStatus(m));
+    const pageCss=document.querySelector("style").textContent;
+    const batchPrintExtra=`
+      @page{size:A4 portrait;margin:4mm}
+      html,body{background:#fff!important;margin:0!important;padding:0!important;color:#000!important}
+      .bp-toolbar{position:sticky;top:0;z-index:99;background:linear-gradient(125deg,#04322a,#0b5d4e);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #c8962e;font-family:"Cairo",Tahoma,sans-serif}
+      .bp-toolbar button{border:0;border-radius:9px;padding:8px 14px;font-family:inherit;font-weight:800;cursor:pointer;margin-inline-start:6px}
+      .bp-btn-print{background:#c8962e;color:#fff}.bp-btn-close{background:rgba(255,255,255,.16);color:#fff}
+      .bp-stack{padding:14px 8px}
+      .bp-stack .report{margin:0 auto 18px!important}
+      @media print{
+        .bp-toolbar{display:none!important}
+        .bp-stack{padding:0!important;margin:0!important}
+        .bp-stack .report{
+          width:202mm!important;min-width:202mm!important;max-width:202mm!important;
+          margin:0 auto!important;padding:3.5mm 4mm!important;
+          border:1.5px solid #000!important;border-radius:0!important;box-shadow:none!important;
+          break-after:page!important;page-break-after:always!important;
+        }
+        .bp-stack .report:last-child{break-after:auto!important;page-break-after:auto!important}
+        .bp-stack .report *:not(img){background:transparent!important;background-image:none!important;color:#000!important;box-shadow:none!important}
+        .bp-stack .report-logo-ring{background:#fff!important;border:1.5px solid #000!important}
+        .bp-stack .report-logo{filter:grayscale(100%) contrast(1.2)!important}
+        .bp-stack .bar{background:#cfcfcf!important;border:1.2px solid #000!important}
+        .bp-stack .batch-summary-table th,.bp-stack .batch-summary-table td,.bp-stack .batch-summary-table tfoot td{border:1px solid #000!important}
+      }
+    `;
+    const bodyHtml=sheets.map(s=>s.html).join("\n");
+    const win=window.open("","_blank");
+    if(!win){setBatchAnalysisStatus("اسمح بالنوافذ المنبثقة لطباعة جميع التقارير.",true);return;}
+    win.document.open();
+    win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تحليل نتائج ${escapeHtml(subjectName)} — ${escapeHtml(examLabel)}</title><base href="${escapeHtml(location.href)}"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><style>${pageCss}${batchPrintExtra}</style></head><body><div class="bp-toolbar"><strong>طباعة جميع تقارير ${escapeHtml(subjectName)} — ${escapeHtml(examLabel)} (${entries.length})</strong><div><button class="bp-btn-print" onclick="window.print()">🖨️ طباعة (أبيض وأسود)</button><button class="bp-btn-close" onclick="window.close()">إغلاق</button></div></div><div class="bp-stack">${bodyHtml}</div><script>
+      function fitBatch(){const maxPx=(284*96)/25.4;document.querySelectorAll(".bp-stack .report").forEach(r=>{r.style.zoom="1";const h=r.getBoundingClientRect().height;if(h>maxPx)r.style.zoom=String(Math.max(0.55,maxPx/h));});}
+      window.addEventListener("beforeprint",fitBatch);
+      window.addEventListener("afterprint",()=>document.querySelectorAll(".bp-stack .report").forEach(r=>r.style.zoom=""));
+      window.addEventListener("load",async()=>{try{if(document.fonts)await document.fonts.ready;}catch{}fitBatch();window.focus();window.print();});
+    <\/script></body></html>`);
+    win.document.close();
+    setBatchAnalysisStatus(`✓ تم فتح ${entries.length} تقرير للطباعة (أبيض وأسود)`);
+  }catch(err){
+    console.error("Batch analysis print failed:",err);
+    setBatchAnalysisStatus("تعذر فتح نافذة الطباعة: "+(err.message||err),true);
+  }finally{
+    updateBatchButtons();
+  }
+}
 
 async function start(){
   if(!protectPage())return;
