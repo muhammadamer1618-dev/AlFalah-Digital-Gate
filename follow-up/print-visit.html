@@ -2,1248 +2,16 @@
 <html lang="ar" dir="rtl">
 
 <head>
-
 <meta charset="UTF-8">
-
-<meta
-  name="viewport"
-  content="width=device-width,initial-scale=1"
->
-
-<title>طباعة الزيارة - مدارس الفلاح الأهلية</title>
-
-<link
-  href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
-  rel="stylesheet"
->
-
-<style>
-
-:root{
-  --green:#0b4a3f;
-  --green-dark:#07372f;
-  --green-soft:#edf5f1;
-
-  --gold:#c89a3b;
-  --gold-dark:#a87921;
-  --gold-soft:#faf2e3;
-
-  --text:#1f2926;
-  --muted:#707873;
-  --border:#bfc9c3;
-  --red:#b42318;
-}
-
-
-/* =====================================
-   PAGE SETUP
-===================================== */
-
-@page{
-  size:A4 portrait;
-  margin:5mm;
-}
-
-
-*{
-  box-sizing:border-box;
-}
-
-
-html,
-body{
-  margin:0;
-  padding:0;
-  font-family:"Cairo",Arial,sans-serif;
-  color:var(--text);
-  background:#e7ebe8;
-}
-
-
-body{
-  padding:16px 0;
-}
-
-
-/* =====================================
-   SCREEN BUTTONS
-===================================== */
-
-.toolbar{
-  width:200mm;
-  max-width:calc(100% - 20px);
-  margin:0 auto 10px;
-
-  display:flex;
-  justify-content:flex-end;
-  gap:8px;
-}
-
-
-.toolbar button{
-  border:0;
-  border-radius:9px;
-  padding:9px 16px;
-
-  font-family:"Cairo",sans-serif;
-  font-size:11px;
-  font-weight:900;
-
-  cursor:pointer;
-}
-
-
-.btn-print{
-  background:var(--green);
-  color:#fff;
-}
-
-
-.btn-back{
-  background:#fff;
-  color:var(--green);
-  border:1px solid var(--border) !important;
-}
-
-
-/* =====================================
-   LOADING
-===================================== */
-
-.loading{
-  width:200mm;
-  max-width:calc(100% - 20px);
-
-  margin:30px auto;
-
-  background:#fff;
-
-  border-radius:14px;
-
-  padding:35px;
-
-  text-align:center;
-
-  color:var(--green);
-
-  font-weight:900;
-
-  box-shadow:
-    0 8px 30px rgba(0,0,0,.08);
-}
-
-
-.error{
-  color:var(--red);
-}
-
-
-/* =====================================
-   A4 SHEET
-===================================== */
-
-.sheet{
-
-  width:200mm;
-  min-height:287mm;
-
-  margin:0 auto 15px;
-
-  background:#fff;
-
-  padding:5mm;
-
-  box-shadow:
-    0 7px 30px rgba(0,0,0,.13);
-
-  position:relative;
-
-  overflow:hidden;
-}
-
-
-.page1{
-  page-break-after:always;
-  break-after:page;
-}
-
-
-.page2{
-  page-break-after:auto;
-  break-after:auto;
-}
-
-
-/* =====================================
-   HEADER
-===================================== */
-
-.header{
-
-  display:grid;
-
-  grid-template-columns:
-    58px 1fr 100px;
-
-  align-items:center;
-
-  gap:7px;
-
-  padding-bottom:4px;
-
-  border-bottom:
-    1.5px solid var(--green);
-
-  margin-bottom:5px;
-}
-
-
-.logo{
-  width:54px;
-  height:54px;
-  object-fit:contain;
-}
-
-
-.header-center{
-  text-align:center;
-}
-
-
-.school-name{
-  margin:0;
-
-  color:var(--green);
-
-  font-size:15px;
-  font-weight:900;
-}
-
-
-.system-title{
-  margin-top:0;
-
-  color:var(--gold-dark);
-
-  font-size:7px;
-  font-weight:800;
-}
-
-
-.form-title{
-  margin-top:2px;
-
-  color:#1e2925;
-
-  font-size:12px;
-  font-weight:900;
-}
-
-
-.header-meta{
-
-  font-size:6.7px;
-
-  line-height:1.7;
-
-  color:#313c37;
-
-  font-weight:700;
-}
-
-
-.header-meta strong{
-  color:var(--green);
-}
-
-
-/* =====================================
-   INFO TABLE
-===================================== */
-
-.info-table{
-
-  width:100%;
-
-  border-collapse:collapse;
-
-  table-layout:fixed;
-
-  margin-bottom:4px;
-}
-
-
-.info-table th,
-.info-table td{
-
-  border:1px solid var(--border);
-
-  padding:3px 4px;
-
-  height:20px;
-
-  font-size:7.3px;
-
-  line-height:1.3;
-
-  vertical-align:middle;
-}
-
-
-.info-table th{
-
-  background:var(--green);
-
-  color:#fff;
-
-  font-weight:900;
-
-  text-align:center;
-}
-
-
-.info-table td{
-  font-weight:700;
-}
-
-
-.score-cell{
-
-  color:var(--green);
-
-  font-size:10px !important;
-
-  font-weight:900 !important;
-
-  text-align:center;
-
-  background:var(--gold-soft);
-}
-
-
-/* =====================================
-   RUBRIC TITLE
-===================================== */
-
-.section-heading{
-
-  margin:3px 0;
-
-  padding:3px 7px;
-
-  background:var(--green-soft);
-
-  color:var(--green);
-
-  border-right:
-    4px solid var(--gold);
-
-  font-size:8px;
-
-  font-weight:900;
-}
-
-
-/* =====================================
-   RUBRIC
-===================================== */
-
-.rubric-table{
-
-  width:100%;
-
-  border-collapse:collapse;
-
-  table-layout:fixed;
-
-  font-size:6px;
-}
-
-
-.rubric-table thead{
-  display:table-header-group;
-}
-
-
-.rubric-table tr{
-  page-break-inside:avoid;
-  break-inside:avoid;
-}
-
-
-.rubric-table th{
-
-  background:var(--green);
-
-  color:#fff;
-
-  border:1px solid var(--green-dark);
-
-  padding:2px;
-
-  height:18px;
-
-  font-size:6.5px;
-
-  font-weight:900;
-
-  text-align:center;
-}
-
-
-.rubric-table td{
-
-  border:1px solid var(--border);
-
-  padding:1.5px 3px;
-
-  height:17px;
-
-  line-height:1.15;
-
-  vertical-align:middle;
-}
-
-
-.col-num{
-  width:20px;
-  text-align:center;
-  font-weight:900;
-}
-
-
-.col-domain{
-
-  width:72px;
-
-  text-align:center;
-
-  color:var(--green);
-
-  background:#f3f8f5;
-
-  font-weight:900;
-}
-
-
-.col-item{
-
-  width:210px;
-
-  font-weight:800;
-
-  text-align:right;
-}
-
-
-.rating-cell{
-  padding:1px !important;
-}
-
-
-.rating-grid{
-
-  display:grid;
-
-  grid-template-columns:
-    repeat(3,1fr);
-
-  gap:1px;
-}
-
-
-.rating-option{
-
-  min-height:14px;
-
-  padding:1px 2px;
-
-  border-radius:2px;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-  gap:2px;
-
-  text-align:center;
-
-  font-size:5.25px;
-
-  line-height:1.1;
-
-  background:#fafbfa;
-}
-
-
-.rating-option.selected{
-
-  background:#dfeee7;
-
-  color:var(--green);
-
-  font-weight:900;
-}
-
-
-.radio-mark{
-  font-size:6px;
-  flex-shrink:0;
-}
-
-
-/* =====================================
-   NOTES
-===================================== */
-
-.notes{
-
-  display:grid;
-
-  grid-template-columns:1fr 1fr;
-
-  gap:5px;
-
-  margin-top:4px;
-}
-
-
-.note{
-
-  border:
-    1px solid var(--border);
-
-  border-radius:5px;
-
-  overflow:hidden;
-}
-
-
-.note-title{
-
-  background:var(--green-soft);
-
-  color:var(--green);
-
-  text-align:center;
-
-  padding:2px;
-
-  font-size:6.7px;
-
-  font-weight:900;
-}
-
-
-.note-body{
-
-  height:27px;
-
-  padding:3px 5px;
-
-  font-size:6.2px;
-
-  line-height:1.4;
-
-  overflow:hidden;
-
-  white-space:pre-wrap;
-}
-
-
-.visit-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
-.visit-check{border:1px solid var(--border);border-radius:5px;padding:3px 5px;text-align:center;font-size:7px;font-weight:800}
-.visit-check b{display:block;font-size:7px;color:var(--green)}
-.visit-check span{display:block;font-size:7px;margin-top:2px}
-@media print{.visit-check{border-color:#000!important;color:#000!important}.visit-check b{color:#000!important}}
-
-/* =====================================
-   VIEW STATUS
-===================================== */
-
-.ack{
-
-  margin-top:4px;
-
-  border:
-    1px solid #dfc79b;
-
-  background:#fff8e9;
-
-  color:#8d5c00;
-
-  border-radius:4px;
-
-  padding:2px 5px;
-
-  display:flex;
-
-  justify-content:space-between;
-
-  align-items:center;
-
-  gap:5px;
-
-  font-size:6px;
-
-  font-weight:800;
-}
-
-
-.ack.viewed{
-
-  background:var(--green-soft);
-
-  border-color:#bbd1c6;
-
-  color:var(--green);
-}
-
-
-/* =====================================
-   SIGNATURES
-===================================== */
-
-.signatures{
-
-  display:grid;
-
-  grid-template-columns:
-    1fr 1fr;
-
-  gap:12px;
-
-  margin-top:7px;
-}
-
-
-.signature{
-
-  border-top:
-    1px solid #444;
-
-  padding-top:2px;
-
-  text-align:center;
-
-  font-size:6.5px;
-
-  font-weight:900;
-
-  height:18px;
-}
-
-
-/* =====================================
-   FOOTER
-===================================== */
-
-.footer{
-
-  position:absolute;
-
-  bottom:4mm;
-
-  right:5mm;
-  left:5mm;
-
-  border-top:
-    1px solid #cfd6d2;
-
-  padding-top:2px;
-
-  display:flex;
-
-  justify-content:space-between;
-
-  align-items:center;
-
-  font-size:5.5px;
-
-  color:#777;
-}
-
-
-.footer strong{
-  color:var(--green);
-}
-
-
-/* =====================================
-   PAGE TWO
-===================================== */
-
-.page2-main-title{
-
-  text-align:center;
-
-  margin:3px 0 3px;
-
-  color:var(--green);
-
-  font-size:13px;
-
-  font-weight:900;
-}
-
-
-.page2-subtitle{
-
-  text-align:center;
-
-  margin-bottom:7px;
-
-  color:var(--muted);
-
-  font-size:6.5px;
-}
-
-
-.work-info{
-
-  width:100%;
-
-  border-collapse:collapse;
-
-  margin-bottom:7px;
-}
-
-
-.work-info th,
-.work-info td{
-
-  border:1px solid var(--border);
-
-  padding:4px;
-
-  font-size:7px;
-}
-
-
-.work-info th{
-
-  background:var(--green-soft);
-
-  color:var(--green);
-
-  font-weight:900;
-
-  width:14%;
-}
-
-
-/* =====================================
-   STUDENTS TABLE
-===================================== */
-
-.students{
-
-  width:100%;
-
-  border-collapse:collapse;
-
-  table-layout:fixed;
-}
-
-
-.students th{
-
-  border:
-    1px solid var(--green-dark);
-
-  background:var(--green);
-
-  color:#fff;
-
-  padding:5px;
-
-  font-size:8px;
-
-  font-weight:900;
-}
-
-
-.students td{
-
-  border:
-    1px solid var(--border);
-
-  padding:5px;
-
-  height:28px;
-
-  text-align:center;
-
-  font-size:8px;
-}
-
-
-.students td.name{
-
-  text-align:right;
-
-  font-weight:800;
-}
-
-
-.check{
-
-  color:var(--green);
-
-  font-weight:900;
-
-  font-size:15px;
-}
-
-
-/* =====================================
-   WORK STATS
-===================================== */
-
-.work-stats{
-
-  display:grid;
-
-  grid-template-columns:
-    repeat(3,1fr);
-
-  gap:7px;
-
-  margin-top:8px;
-}
-
-
-.work-stat{
-
-  background:#f8faf9;
-
-  border:
-    1px solid var(--border);
-
-  border-radius:6px;
-
-  padding:6px;
-
-  text-align:center;
-}
-
-
-.work-stat span{
-
-  display:block;
-
-  color:var(--muted);
-
-  font-size:6px;
-}
-
-
-.work-stat strong{
-
-  display:block;
-
-  margin-top:1px;
-
-  color:var(--green);
-
-  font-size:14px;
-
-  font-weight:900;
-}
-
-
-/* =====================================
-   PAGE 2 SIGN
-===================================== */
-
-.page2-signatures{
-
-  display:grid;
-
-  grid-template-columns:
-    1fr 1fr;
-
-  gap:15px;
-
-  margin-top:30px;
-}
-
-
-.page2-signature{
-
-  border-top:
-    1px solid #444;
-
-  text-align:center;
-
-  padding-top:4px;
-
-  height:30px;
-
-  font-size:7px;
-
-  font-weight:900;
-}
-
-
-/* =====================================
-   PRINT
-===================================== */
-
-@media print{
-
-  html,
-  body{
-    width:210mm;
-    margin:0 !important;
-    padding:0 !important;
-    background:#fff !important;
-  }
-
-
-  body{
-    overflow:visible;
-  }
-
-
-  .toolbar,
-  .loading{
-    display:none !important;
-  }
-
-
-  .sheet{
-
-    width:200mm;
-
-    height:287mm;
-    min-height:287mm;
-    max-height:287mm;
-
-    margin:0 !important;
-
-    padding:5mm;
-
-    box-shadow:none;
-
-    overflow:hidden;
-  }
-
-
-  .page1{
-
-    page-break-after:always !important;
-    break-after:page !important;
-  }
-
-
-  .page2{
-
-    page-break-after:auto !important;
-    break-after:auto !important;
-  }
-
-
-  *{
-    -webkit-print-color-adjust:exact !important;
-    print-color-adjust:exact !important;
-  }
-
-}
-
-
-/* =====================================
-   MOBILE
-===================================== */
-
-@media(max-width:850px){
-
-  .sheet{
-    width:calc(100% - 10px);
-    min-height:auto;
-  }
-
-
-  .toolbar{
-    width:calc(100% - 10px);
-  }
-
-}
-
-
-
-/* =====================================
-   PAGE 1 - LARGER / BETTER A4 FILL
-   الصفحة الثانية بدون تعديل
-===================================== */
-
-.page1 .header{
-  grid-template-columns:68px 1fr 118px;
-  gap:9px;
-  padding-bottom:7px;
-  margin-bottom:8px;
-}
-
-.page1 .logo{
-  width:64px;
-  height:64px;
-}
-
-.page1 .school-name{
-  font-size:19px;
-}
-
-.page1 .system-title{
-  margin-top:2px;
-  font-size:9px;
-}
-
-.page1 .form-title{
-  margin-top:3px;
-  font-size:15px;
-}
-
-.page1 .header-meta{
-  font-size:8.5px;
-  line-height:1.85;
-}
-
-.page1 .info-table{
-  margin-bottom:7px;
-}
-
-.page1 .info-table th,
-.page1 .info-table td{
-  padding:5px 5px;
-  height:27px;
-  font-size:9.2px;
-  line-height:1.45;
-}
-
-.page1 .score-cell{
-  font-size:12px !important;
-}
-
-.page1 .section-heading{
-  margin:6px 0 5px;
-  padding:5px 8px;
-  font-size:10px;
-}
-
-.page1 .rubric-table{
-  font-size:7.2px;
-}
-
-.page1 .rubric-table th{
-  padding:3px;
-  height:22px;
-  font-size:8px;
-}
-
-.page1 .rubric-table td{
-  padding:2.4px 4px;
-  height:21px;
-  line-height:1.25;
-}
-
-.page1 .col-num{
-  width:24px;
-}
-
-.page1 .col-domain{
-  width:82px;
-  font-size:7.5px;
-}
-
-.page1 .col-item{
-  width:220px;
-  font-size:7.5px;
-}
-
-.page1 .rating-option{
-  min-height:17px;
-  padding:2px 3px;
-  font-size:6.5px;
-  line-height:1.15;
-}
-
-.page1 .radio-mark{
-  font-size:7px;
-}
-
-.page1 .notes{
-  gap:7px;
-  margin-top:7px;
-}
-
-.page1 .note-title{
-  padding:4px;
-  font-size:8.5px;
-}
-
-.page1 .note-body{
-  height:40px;
-  padding:5px 6px;
-  font-size:8px;
-  line-height:1.5;
-}
-
-.page1 .ack{
-  margin-top:7px;
-  padding:4px 7px;
-  font-size:7.5px;
-}
-
-.page1 .signatures{
-  gap:18px;
-  margin-top:12px;
-}
-
-.page1 .signature{
-  padding-top:4px;
-  font-size:8px;
-  height:24px;
-}
-
-.page1 .footer{
-  font-size:6.5px;
-}
-
-@media print{
-  .page1{
-    padding:5mm;
-  }
-}
-
-
-
-/* =====================================
-   PRINT ONLY - BLACK & WHITE
-   الشاشة تبقى بالألوان، والطباعة فقط أبيض وأسود
-===================================== */
-@media print{
-
-  .sheet,
-  .page1,
-  .page2{
-    background:#fff !important;
-    color:#000 !important;
-  }
-
-  .header{
-    border-bottom-color:#000 !important;
-  }
-
-  .school-name,
-  .system-title,
-  .form-title,
-  .header-meta,
-  .header-meta strong,
-  .section-heading,
-  .col-domain,
-  .score-cell,
-  .note-title,
-  .ack,
-  .ack.viewed,
-  .work-info th,
-  .check,
-  .work-stat strong,
-  .footer strong,
-  .page2-main-title{
-    color:#000 !important;
-  }
-
-  .info-table th,
-  .rubric-table th,
-  .students th{
-    background:#fff !important;
-    color:#000 !important;
-    border-color:#000 !important;
-  }
-
-  .info-table td,
-  .rubric-table td,
-  .work-info th,
-  .work-info td,
-  .students td,
-  .note,
-  .ack,
-  .ack.viewed,
-  .work-stat{
-    border-color:#000 !important;
-  }
-
-  .section-heading,
-  .col-domain,
-  .score-cell,
-  .note-title,
-  .ack,
-  .ack.viewed,
-  .work-info th,
-  .rating-option,
-  .rating-option.selected,
-  .work-stat{
-    background:#fff !important;
-  }
-
-  .section-heading{
-    border-right-color:#000 !important;
-  }
-
-  .rating-option.selected{
-    color:#000 !important;
-    font-weight:900 !important;
-    outline:1px solid #000;
-  }
-
-  .footer,
-  .signature,
-  .page2-signature{
-    border-color:#000 !important;
-  }
-
-  .footer,
-  .work-stat span,
-  .page2-subtitle{
-    color:#000 !important;
-  }
-
-  *{
-    -webkit-print-color-adjust:exact !important;
-    print-color-adjust:exact !important;
-  }
-}
-
-/* Technical-visit print: single white page, no obsolete students sheet */
-.page2{display:none!important}
-.page1{break-after:auto!important;page-break-after:auto!important}
-@media print{
- @page{size:A4 portrait;margin:5mm}
- html,body{background:#fff!important;color:#111!important;padding:0!important;margin:0!important}
- .toolbar,.loading,#page2,.page2{display:none!important}
- .sheet,.page1{display:block!important;background:#fff!important;box-shadow:none!important;border:0!important;margin:0 auto!important;
-  width:200mm!important;min-height:0!important;max-width:200mm!important;padding:3mm 4mm!important;overflow:hidden!important;
-  page-break-after:auto!important;break-after:auto!important}
- .sheet *:not(img):not(svg){background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important}
- .sheet th,.sheet td,.sheet .section-heading,.sheet .header,.sheet .school-name,.sheet .note-title,
- .sheet .ack,.sheet .visit-check,.sheet .score-cell,.sheet .rubric-table *{
-   color:#151515!important;border-color:#aaa!important}
- .sheet .rubric-table .selected,.sheet .rubric-table .active,
- .sheet .rubric-table [aria-checked="true"]{background:#eee!important}
-}
-
-</style>
-
-  <link rel="stylesheet" href="mobile.css?v=20261012-4">
-
-<link rel="stylesheet" href="../rased/rased-theme.css">
-
-
-
-
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تقرير الزيارة الفنية - مدارس الفلاح الأهلية</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
 <!-- alfalah-unified-assets:start -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -1252,1591 +20,1417 @@ body{
 <link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
 <script src="/alfalah-unified.js?v=20261223" defer></script>
 <!-- alfalah-unified-assets:end -->
-</head>
 
+<style>
+:root{
+  --em-deep:#05382f;
+  --em-main:#0b5d4e;
+  --em-mid:#127864;
+  --em-soft:#e8f4ef;
+  --em-tint:#f4faf7;
+  --em-border:#9bc2b5;
+
+  --gold:#c8962e;
+  --gold-bright:#f0cf79;
+  --gold-dark:#8e610c;
+  --gold-soft:#fdf5df;
+  --gold-border:#e1c070;
+
+  --amber-bg:#fef3d6;
+  --amber-tx:#8a5600;
+  --amber-bd:#dfb047;
+
+  --rose-bg:#fee8e7;
+  --rose-tx:#a61b1b;
+  --rose-bd:#e27d77;
+
+  --ink:#14221f;
+  --muted:#51645e;
+  --line:#c5d4ce;
+}
+
+@page{
+  size:A4 portrait;
+  margin:4mm;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  font-family:"Cairo",Tahoma,Arial,sans-serif;
+  color:var(--ink);
+  background:#dfe7e4;
+  -webkit-font-smoothing:antialiased;
+}
+
+body{
+  padding:14px 10px 28px;
+}
+
+/* ===========================
+   TOOLBAR (SCREEN ONLY)
+=========================== */
+.toolbar{
+  width:794px;
+  max-width:100%;
+  margin:0 auto 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+  padding:10px 14px;
+  border-radius:14px;
+  border:1px solid #cdd9d4;
+  box-shadow:0 8px 24px rgba(5,56,47,.08);
+}
+
+.toolbar-group{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.toolbar button{
+  border:0;
+  border-radius:10px;
+  padding:9px 15px;
+  font-family:"Cairo",Tahoma,Arial,sans-serif;
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:transform .12s ease, opacity .15s ease, box-shadow .15s ease;
+}
+
+.toolbar button:hover{
+  transform:translateY(-1px);
+}
+
+.toolbar button:disabled{
+  opacity:.65;
+  cursor:wait;
+  transform:none;
+}
+
+.btn-back{
+  background:#f1f5f3;
+  color:var(--em-deep);
+  border:1px solid #cdd9d4 !important;
+}
+
+.btn-pdf{
+  background:linear-gradient(135deg,#b91c1c,#dc2626);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(185,28,28,.22);
+}
+
+.btn-print{
+  background:linear-gradient(135deg,var(--em-deep),var(--em-main));
+  color:#fff;
+  box-shadow:0 4px 12px rgba(11,93,78,.2);
+}
+
+.pdf-status{
+  font-size:11.5px;
+  font-weight:800;
+  padding:5px 11px;
+  border-radius:999px;
+  background:var(--em-soft);
+  color:var(--em-deep);
+  border:1px solid var(--em-border);
+  display:none;
+}
+
+.pdf-status.show{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+
+.pdf-status.error{
+  background:var(--rose-bg);
+  color:var(--rose-tx);
+  border-color:var(--rose-bd);
+}
+
+.loading{
+  width:794px;
+  max-width:100%;
+  margin:36px auto;
+  background:#fff;
+  border-radius:16px;
+  padding:42px 24px;
+  text-align:center;
+  color:var(--em-main);
+  font-size:15px;
+  font-weight:900;
+  border:2px solid var(--gold-border);
+  box-shadow:0 12px 32px rgba(5,56,47,.1);
+}
+
+.loading.error{
+  color:var(--rose-tx);
+  border-color:var(--rose-bd);
+}
+
+/* ===========================
+   SCROLLABLE PREVIEW WRAPPER
+   (keeps exact A4 width on phones)
+=========================== */
+.sheet-scroll{
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:6px;
+}
+
+/* ===========================
+   EXACT SINGLE-PAGE A4 SHEET
+   (794px x 1123px @ 96dpi)
+=========================== */
+.visit-sheet{
+  width:794px;
+  min-width:794px;
+  height:1123px;
+  max-height:1123px;
+  margin:0 auto;
+  background:#fff;
+  border:1.5px solid var(--gold);
+  border-radius:10px;
+  padding:14px 16px 12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 16px 40px rgba(5,56,47,.16);
+}
+
+.visit-sheet::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:4px solid var(--em-deep);
+  border-radius:9px;
+  pointer-events:none;
+  opacity:.06;
+}
+
+.sheet-body{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  flex:1;
+  min-height:0;
+}
+
+/* ===========================
+   OFFICIAL COLOR HERO HEADER
+=========================== */
+.report-hero{
+  display:grid;
+  grid-template-columns:80px 1fr 158px;
+  align-items:center;
+  gap:12px;
+  padding:10px 14px;
+  border-radius:10px;
+  background:linear-gradient(125deg,#04322a 0%,#0b5d4e 58%,#137a65 100%);
+  border-bottom:4px solid var(--gold);
+  color:#fff;
+}
+
+.logo-ring{
+  width:68px;
+  height:68px;
+  border-radius:50%;
+  background:#fff;
+  border:2.5px solid var(--gold-bright);
+  padding:3px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  box-shadow:0 4px 12px rgba(0,0,0,.22);
+}
+
+.logo-img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+  display:block;
+}
+
+.hero-center{
+  text-align:center;
+  min-width:0;
+}
+
+.hero-school{
+  margin:0;
+  font-size:21px;
+  font-weight:900;
+  color:#fff;
+  line-height:1.25;
+  letter-spacing:0;
+}
+
+.hero-system{
+  display:inline-block;
+  margin-top:2px;
+  padding:1px 11px;
+  border-radius:999px;
+  background:rgba(240,207,121,.18);
+  border:1px solid rgba(240,207,121,.55);
+  color:var(--gold-bright);
+  font-size:10px;
+  font-weight:800;
+  line-height:1.5;
+}
+
+.hero-form-title{
+  margin-top:3px;
+  font-size:14.5px;
+  font-weight:900;
+  color:#fff;
+  line-height:1.25;
+}
+
+.hero-meta{
+  background:rgba(255,255,255,.11);
+  border:1px solid rgba(240,207,121,.45);
+  border-radius:9px;
+  padding:6px 10px;
+  font-size:9.8px;
+  font-weight:700;
+  line-height:1.65;
+  color:#f2f8f5;
+  text-align:right;
+}
+
+.hero-meta strong{
+  color:var(--gold-bright);
+  font-weight:900;
+}
+
+.hero-visit-pill{
+  margin-top:3px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:var(--gold);
+  color:#1f1602;
+  padding:1px 8px;
+  border-radius:999px;
+  font-size:9.5px;
+  font-weight:900;
+}
+
+/* ===========================
+   INFO & SCORE CARD
+=========================== */
+.info-grid-wrap{
+  display:grid;
+  grid-template-columns:1fr 122px;
+  gap:8px;
+  align-items:stretch;
+}
+
+.info-table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  border:1.2px solid var(--em-border);
+  background:#fff;
+}
+
+.info-table th,
+.info-table td{
+  border:1px solid #c6d7d0;
+  padding:4.5px 6px;
+  font-size:10px;
+  line-height:1.3;
+  vertical-align:middle;
+}
+
+.info-table th{
+  background:var(--em-soft);
+  color:var(--em-deep);
+  font-weight:900;
+  text-align:center;
+  width:14%;
+}
+
+.info-table td{
+  background:#fff;
+  color:var(--ink);
+  font-weight:800;
+}
+
+.score-card{
+  border-radius:9px;
+  background:linear-gradient(160deg,#fdf6e0 0%,#f7e7b4 100%);
+  border:1.8px solid var(--gold);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:5px 6px;
+  text-align:center;
+}
+
+.score-label{
+  font-size:9px;
+  font-weight:900;
+  color:var(--gold-dark);
+}
+
+.score-value{
+  font-size:21px;
+  font-weight:900;
+  color:var(--em-deep);
+  line-height:1.15;
+  margin:1px 0;
+}
+
+.score-max{
+  font-size:10.5px;
+  font-weight:800;
+  color:var(--gold-dark);
+}
+
+.score-tier{
+  display:inline-block;
+  margin-top:2px;
+  padding:1px 8px;
+  border-radius:999px;
+  background:var(--em-deep);
+  color:var(--gold-bright);
+  font-size:8.8px;
+  font-weight:900;
+}
+
+/* ===========================
+   SECTION HEADING
+=========================== */
+.section-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 10px;
+  background:linear-gradient(90deg,#f5faf7 0%,#e5f3ec 100%);
+  border-right:4px solid var(--gold);
+  border-left:1px solid var(--em-border);
+  border-top:1px solid var(--em-border);
+  border-bottom:1px solid var(--em-border);
+  border-radius:6px;
+}
+
+.section-bar-title{
+  font-size:10.8px;
+  font-weight:900;
+  color:var(--em-deep);
+}
+
+.section-bar-legend{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:8.5px;
+  font-weight:800;
+  color:var(--muted);
+}
+
+.legend-dot{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+}
+
+.legend-dot i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  display:inline-block;
+}
+
+.dot-top{background:#0e8a64}
+.dot-mid{background:#d49b22}
+.dot-low{background:#dc4c41}
+
+/* ===========================
+   RUBRIC TABLE (25 ITEMS)
+=========================== */
+.rubric-table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  border:1.2px solid var(--em-main);
+}
+
+.rubric-table th{
+  background:var(--em-deep);
+  color:#fff;
+  border:1px solid #042923;
+  padding:4px 3px;
+  font-size:9.3px;
+  font-weight:900;
+  text-align:center;
+  line-height:1.2;
+}
+
+.rubric-table td{
+  border:1px solid #c9d8d2;
+  padding:2.2px 4px;
+  font-size:8.3px;
+  line-height:1.2;
+  vertical-align:middle;
+  height:21.5px;
+}
+
+.rubric-table tbody tr:nth-child(even) td.col-item,
+.rubric-table tbody tr:nth-child(even) td.rating-cell{
+  background:#f8fcfa;
+}
+
+.col-num{
+  width:25px;
+  text-align:center;
+  background:#fdf6e3 !important;
+  color:var(--gold-dark);
+  font-weight:900;
+  font-size:9px;
+}
+
+.col-domain{
+  width:88px;
+  text-align:center;
+  background:var(--em-soft) !important;
+  color:var(--em-deep);
+  font-weight:900;
+  font-size:8.5px;
+  padding:3px 4px !important;
+}
+
+.col-item{
+  width:214px;
+  text-align:right;
+  font-weight:800;
+  color:#1c2d29;
+  font-size:8.3px;
+  padding-right:6px !important;
+}
+
+.rating-cell{
+  padding:1.8px 3px !important;
+}
+
+.rating-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:3px;
+}
+
+.rating-option{
+  min-height:17.5px;
+  padding:1.5px 3px;
+  border-radius:4px;
+  border:1px solid #e1e8e5;
+  background:#fafcfb;
+  color:#6c7d77;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  text-align:center;
+  font-size:7.6px;
+  font-weight:700;
+  line-height:1.1;
+}
+
+.radio-mark{
+  font-size:8.5px;
+  line-height:1;
+  flex-shrink:0;
+}
+
+.rating-option.selected-top{
+  background:#d9f4e7;
+  border:1.2px solid #0e8a64;
+  color:#06573d;
+  font-weight:900;
+}
+
+.rating-option.selected-mid{
+  background:#fef3d4;
+  border:1.2px solid #d49b22;
+  color:#855300;
+  font-weight:900;
+}
+
+.rating-option.selected-low{
+  background:#fee7e5;
+  border:1.2px solid #dc4c41;
+  color:#9c1c14;
+  font-weight:900;
+}
+
+/* ===========================
+   POSITIVES & RECOMMENDATIONS
+=========================== */
+.notes-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.note-box{
+  border-radius:8px;
+  overflow:hidden;
+  border:1.2px solid var(--em-border);
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+}
+
+.note-box.rec{
+  border-color:var(--gold-border);
+}
+
+.note-title{
+  background:linear-gradient(90deg,var(--em-deep),var(--em-mid));
+  color:#fff;
+  padding:3.5px 9px;
+  font-size:9.3px;
+  font-weight:900;
+  text-align:center;
+}
+
+.note-box.rec .note-title{
+  background:linear-gradient(90deg,#8f610d,#c8962e);
+}
+
+.note-body{
+  height:52px;
+  padding:5px 8px;
+  font-size:8.4px;
+  font-weight:700;
+  line-height:1.45;
+  color:#1c2d29;
+  white-space:pre-wrap;
+  overflow:hidden;
+  background:#fcfffe;
+}
+
+.note-box.rec .note-body{
+  background:#fffdf7;
+}
+
+/* ===========================
+   3 OVERALL CHECK BOXES
+=========================== */
+.visit-checks{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+
+.visit-check{
+  border:1.2px solid var(--line);
+  border-radius:7px;
+  padding:4.5px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  background:#f7f9f8;
+  font-size:8.6px;
+  font-weight:800;
+  color:var(--em-deep);
+}
+
+.visit-check .check-val{
+  padding:1.5px 9px;
+  border-radius:999px;
+  font-size:8.2px;
+  font-weight:900;
+  white-space:nowrap;
+  background:#e7ecea;
+  color:#4b5d57;
+}
+
+.visit-check.ok{
+  border-color:#8ed0b6;
+  background:#effaf5;
+}
+.visit-check.ok .check-val{
+  background:#0e8a64;
+  color:#fff;
+}
+
+.visit-check.warn{
+  border-color:#e5bd62;
+  background:#fef9eb;
+}
+.visit-check.warn .check-val{
+  background:#b87908;
+  color:#fff;
+}
+
+.visit-check.bad{
+  border-color:#ea9b95;
+  background:#fff4f3;
+}
+.visit-check.bad .check-val{
+  background:#c22d22;
+  color:#fff;
+}
+
+/* ===========================
+   ACK STRIP
+=========================== */
+.ack-strip{
+  border-radius:7px;
+  padding:4px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:8.6px;
+  font-weight:900;
+  background:var(--gold-soft);
+  border:1px solid var(--gold-border);
+  color:var(--gold-dark);
+}
+
+.ack-strip.viewed{
+  background:var(--em-soft);
+  border-color:var(--em-border);
+  color:var(--em-deep);
+}
+
+/* ===========================
+   SIGNATURES & FOOTER
+=========================== */
+.signatures{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:28px;
+  padding:0 16px;
+  margin-top:2px;
+}
+
+.sig-box{
+  text-align:center;
+  font-size:9px;
+  font-weight:900;
+  color:var(--em-deep);
+}
+
+.sig-name{
+  font-size:8.3px;
+  font-weight:700;
+  color:var(--muted);
+  min-height:13px;
+  margin-top:2px;
+}
+
+.sig-line{
+  margin-top:16px;
+  border-top:1.4px dashed #6b8079;
+}
+
+.sheet-footer{
+  margin-top:6px;
+  padding-top:5px;
+  border-top:2px solid var(--gold);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:8.5px;
+  font-weight:800;
+  color:var(--muted);
+}
+
+.sheet-footer strong{
+  color:var(--em-deep);
+  font-weight:900;
+}
+
+.sheet-footer .designer-badge{
+  color:var(--gold-dark);
+  background:var(--gold-soft);
+  border:1px solid var(--gold-border);
+  padding:1px 9px;
+  border-radius:999px;
+  font-weight:900;
+}
+
+/* Hide legacy duplicate designer fixed overlay on this report (already integrated in .sheet-footer) */
+#alfalah-designer-credit{
+  display:none !important;
+}
+
+/* ===========================
+   PURE BLACK & WHITE PRINT
+   (Single A4 Page — crisp ink)
+=========================== */
+@media print{
+  @page{
+    size:A4 portrait;
+    margin:4mm;
+  }
+
+  html,body{
+    width:210mm !important;
+    margin:0 !important;
+    padding:0 !important;
+    background:#fff !important;
+    color:#000 !important;
+  }
+
+  .toolbar,
+  .loading,
+  #af-unified-bar,
+  .af-unified-bar,
+  #alfalah-designer-credit{
+    display:none !important;
+  }
+
+  .sheet-scroll{
+    overflow:visible !important;
+    padding:0 !important;
+  }
+
+  .visit-sheet{
+    width:202mm !important;
+    min-width:202mm !important;
+    max-width:202mm !important;
+    height:288mm !important;
+    max-height:288mm !important;
+    margin:0 auto !important;
+    padding:3.5mm 4mm !important;
+    border:1.5px solid #000 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    background:#fff !important;
+    page-break-inside:avoid !important;
+    break-inside:avoid !important;
+    page-break-after:auto !important;
+    break-after:auto !important;
+  }
+
+  .visit-sheet::before{
+    display:none !important;
+  }
+
+  .visit-sheet *:not(img){
+    background:transparent !important;
+    background-image:none !important;
+    color:#000 !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+  }
+
+  .report-hero{
+    border:1.5px solid #000 !important;
+    border-bottom:3px solid #000 !important;
+    border-radius:0 !important;
+    padding:7px 10px !important;
+  }
+
+  .logo-ring{
+    background:#fff !important;
+    border:1.5px solid #000 !important;
+    padding:2px !important;
+  }
+
+  .logo-img{
+    filter:grayscale(100%) contrast(1.2) !important;
+  }
+
+  .hero-system,
+  .hero-meta,
+  .hero-visit-pill,
+  .score-tier,
+  .designer-badge,
+  .visit-check .check-val{
+    border:1px solid #000 !important;
+    border-radius:3px !important;
+  }
+
+  .info-table,
+  .info-table th,
+  .info-table td,
+  .score-card,
+  .section-bar,
+  .rubric-table,
+  .rubric-table th,
+  .rubric-table td,
+  .note-box,
+  .note-title,
+  .visit-check,
+  .ack-strip{
+    border-color:#000 !important;
+    border-radius:0 !important;
+    overflow:visible !important;
+  }
+
+  .score-card{
+    border:1.5px solid #000 !important;
+  }
+
+  .info-table{
+    border:1.2px solid #000 !important;
+  }
+
+  .info-table th,
+  .rubric-table th,
+  .note-title{
+    border-bottom:1.5px solid #000 !important;
+    font-weight:900 !important;
+  }
+
+  .section-bar{
+    border-right:4px solid #000 !important;
+    border-radius:0 !important;
+  }
+
+  .legend-dot i{
+    border:1px solid #000 !important;
+    background:#fff !important;
+  }
+
+  .rating-option{
+    border:0.5px solid #bbb !important;
+    border-radius:2px !important;
+    color:#444 !important;
+  }
+
+  .rating-option.selected-top,
+  .rating-option.selected-mid,
+  .rating-option.selected-low{
+    border:1.8px solid #000 !important;
+    color:#000 !important;
+    font-weight:900 !important;
+  }
+
+  .sig-line{
+    border-top:1px solid #000 !important;
+  }
+
+  .sheet-footer{
+    border-top:1.5px solid #000 !important;
+  }
+
+  *{
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+}
+</style>
+</head>
 
 <body>
 
-
-<div
-  id="loading"
-  class="loading"
->
-  جاري تحميل بيانات الزيارة...
+<div id="loading" class="loading">
+  جاري تحميل تقرير الزيارة الفنية...
 </div>
 
-
-<div
-  id="toolbar"
-  class="toolbar"
-  style="display:none"
->
-
-  <button
-    id="backBtn"
-    class="btn-back"
-  >
-    رجوع
-  </button>
-
-
-  <button
-    id="printBtn"
-    class="btn-print"
-  >
-    طباعة
-  </button>
-
-</div>
-
-
-
-<!-- =================================
-     PAGE 1
-================================= -->
-
-<section
-  id="page1"
-  class="sheet page1"
-  style="display:none"
->
-
-
-<header class="header">
-
-
-  <div>
-
-    <img
-      src="logo.jpeg"
-      class="logo"
-      alt="شعار المدرسة"
-    >
-
+<div id="toolbar" class="toolbar" style="display:none">
+  <div class="toolbar-group">
+    <button id="backBtn" type="button" class="btn-back">← رجوع</button>
+    <span id="pdfStatus" class="pdf-status"></span>
   </div>
+  <div class="toolbar-group">
+    <button id="pdfBtn" type="button" class="btn-pdf">📄 حفظ PDF (ملوّن)</button>
+    <button id="printBtn" type="button" class="btn-print">🖨️ طباعة (أبيض وأسود)</button>
+  </div>
+</div>
 
+<div class="sheet-scroll">
+  <section id="visitSheet" class="visit-sheet" style="display:none">
+    <div class="sheet-body">
 
-  <div class="header-center">
+      <!-- Official Colored Hero Header -->
+      <div class="report-hero">
+        <div class="logo-ring">
+          <img id="schoolLogo" src="logo.jpeg" class="logo-img" alt="شعار مدارس الفلاح">
+        </div>
 
-    <h1 class="school-name">
-      مدارس الفلاح الأهلية
-    </h1>
+        <div class="hero-center">
+          <h1 class="hero-school">مدارس الفلاح الأهلية</h1>
+          <div class="hero-system">نظام الإشراف التربوي · بوابة الفلاح الرقمية</div>
+          <div class="hero-form-title">استمارة دعم وتطوير الهيئة التعليمية</div>
+        </div>
 
-    <div class="system-title">
-      نظام الإشراف التربوي
+        <div class="hero-meta">
+          <div>العام الدراسي: <strong id="academicYearText">1448هـ</strong></div>
+          <div id="termLabelText">الفصل الدراسي الأول</div>
+          <div class="hero-visit-pill">رقم الزيارة: <span id="headerVisitNumber">-</span></div>
+        </div>
+      </div>
+
+      <!-- Info Table + Gold Score Card -->
+      <div class="info-grid-wrap">
+        <table class="info-table">
+          <tr>
+            <th>كود المعلم</th>
+            <td id="teacherCode" style="width:14%;text-align:center">-</td>
+            <th>اسم المعلم</th>
+            <td id="teacherName" colspan="3">-</td>
+          </tr>
+          <tr>
+            <th>الصف</th>
+            <td id="grade" style="text-align:center">-</td>
+            <th>المادة</th>
+            <td id="subject" style="text-align:center">-</td>
+            <th>التاريخ</th>
+            <td id="visitDate" style="text-align:center">-</td>
+          </tr>
+          <tr>
+            <th>عنوان الدرس</th>
+            <td id="lessonTitle" colspan="3">-</td>
+            <th>المشرف</th>
+            <td id="supervisorName">-</td>
+          </tr>
+        </table>
+
+        <div class="score-card">
+          <div class="score-label">الدرجة النهائية</div>
+          <div class="score-value"><span id="finalScoreNum">0</span><span class="score-max"> / 100</span></div>
+          <div id="scoreTier" class="score-tier">—</div>
+        </div>
+      </div>
+
+      <!-- Rubric Section -->
+      <div class="section-bar">
+        <span class="section-bar-title">عناصر استمارة الزيارة الفنية (7 مجالات · 25 بندًا)</span>
+        <span class="section-bar-legend">
+          <span class="legend-dot"><i class="dot-top"></i>متحقق (4)</span>
+          <span class="legend-dot"><i class="dot-mid"></i>جزئي (3)</span>
+          <span class="legend-dot"><i class="dot-low"></i>يحتاج دعم (1)</span>
+        </span>
+      </div>
+
+      <div id="rubricContainer"></div>
+
+      <!-- Positives & Recommendations -->
+      <div class="notes-grid">
+        <div class="note-box">
+          <div class="note-title">✦ إيجابيات الحصة ونقاط التميز</div>
+          <div id="positives" class="note-body"></div>
+        </div>
+        <div class="note-box rec">
+          <div class="note-title">✦ التوصيات والتوجيهات التطويرية</div>
+          <div id="recommendations" class="note-body"></div>
+        </div>
+      </div>
+
+      <!-- 3 Overall Status Boxes -->
+      <div class="visit-checks" aria-label="متابعة مطابقة الخطة وتصحيح الكتب وسجل المتابعة">
+        <div id="planMatchBox" class="visit-check">
+          <b>مطابقة الخطة مع الشرح</b>
+          <span id="planMatchStatus" class="check-val">—</span>
+        </div>
+        <div id="bookCorrectionBox" class="visit-check">
+          <b>حالة تصحيح الكتب</b>
+          <span id="bookCorrectionStatus" class="check-val">—</span>
+        </div>
+        <div id="followUpRegisterBox" class="visit-check">
+          <b>تفعيل سجل المتابعة</b>
+          <span id="followUpRegisterStatus" class="check-val">—</span>
+        </div>
+      </div>
+
+      <!-- Teacher Acknowledgement -->
+      <div id="teacherAck" class="ack-strip"></div>
+
+      <!-- Signatures -->
+      <div class="signatures">
+        <div class="sig-box">
+          <div>توقيع المعلم</div>
+          <div id="sigTeacherName" class="sig-name"></div>
+          <div class="sig-line"></div>
+        </div>
+        <div class="sig-box">
+          <div>توقيع المشرف التربوي</div>
+          <div id="sigSupervisorName" class="sig-name"></div>
+          <div class="sig-line"></div>
+        </div>
+      </div>
+
     </div>
 
-    <div class="form-title">
-      استمارة دعم وتطوير الهيئة التعليمية
-    </div>
-
-  </div>
-
-
-  <div class="header-meta">
-
-    العام الدراسي:
-    <strong>1448هـ</strong>
-
-    <br>
-
-    الفصل الدراسي الأول
-
-    <br>
-
-    رقم الزيارة:
-    <strong id="headerVisitNumber">-</strong>
-
-  </div>
-
-
-</header>
-
-
-
-<table class="info-table">
-
-
-<tr>
-
-  <th>
-    كود المعلم
-  </th>
-
-  <td id="teacherCode"></td>
-
-
-  <th>
-    اسم المعلم
-  </th>
-
-  <td
-    id="teacherName"
-    colspan="3"
-  ></td>
-
-
-  <th>
-    رقم الزيارة
-  </th>
-
-  <td id="visitNumber"></td>
-
-</tr>
-
-
-<tr>
-
-  <th>
-    الصف
-  </th>
-
-  <td id="grade"></td>
-
-
-  <th>
-    المادة
-  </th>
-
-  <td id="subject"></td>
-
-
-  <th>
-    تاريخ الزيارة
-  </th>
-
-  <td id="visitDate"></td>
-
-
-  <th>
-    الدرجة
-  </th>
-
-  <td
-    id="finalScore"
-    class="score-cell"
-  ></td>
-
-</tr>
-
-
-<tr>
-
-  <th>
-    عنوان الدرس
-  </th>
-
-  <td
-    id="lessonTitle"
-    colspan="5"
-  ></td>
-
-
-  <th>
-    المشرف
-  </th>
-
-  <td id="supervisorName"></td>
-
-</tr>
-
-
-</table>
-
-
-
-<div class="section-heading">
-  عناصر استمارة الزيارة
+    <!-- Integrated Official Footer -->
+    <footer class="sheet-footer">
+      <span><strong>مدارس الفلاح الأهلية</strong> · نظام الإشراف التربوي</span>
+      <span id="printedDateText"></span>
+      <span class="designer-badge">تصميم محمد عامر أحمد</span>
+    </footer>
+  </section>
 </div>
-
-
-
-<div id="rubricContainer"></div>
-
-
-
-<div class="notes">
-
-
-  <div class="note">
-
-    <div class="note-title">
-      إيجابيات الحصة
-    </div>
-
-    <div
-      id="positives"
-      class="note-body"
-    ></div>
-
-  </div>
-
-
-  <div class="note">
-
-    <div class="note-title">
-      التوصيات والتوجيهات
-    </div>
-
-    <div
-      id="recommendations"
-      class="note-body"
-    ></div>
-
-  </div>
-
-
-</div>
-
-
-
-<div class="visit-checks" aria-label="متابعة مطابقة الخطة وتصحيح الكتب وسجل المتابعة">
-  <div class="visit-check"><b>مطابقة الخطة مع الشرح</b><span id="planMatchStatus">—</span></div>
-  <div class="visit-check"><b>حالة تصحيح الكتب</b><span id="bookCorrectionStatus">—</span></div>
-  <div class="visit-check"><b>متابعة سجل المتابعة</b><span id="followUpRegisterStatus">—</span></div>
-</div>
-
-<div
-  id="teacherAck"
-  class="ack"
-></div>
-
-
-
-<div class="signatures">
-
-  <div class="signature">
-    توقيع المعلم
-  </div>
-
-  <div class="signature">
-    توقيع المشرف التربوي
-  </div>
-
-</div>
-
-
-
-<footer class="footer">
-
-  <span>
-    مدارس الفلاح الأهلية
-  </span>
-
-  <strong>
-    تصميم محمد عامر أحمد
-  </strong>
-
-</footer>
-
-
-</section>
-
-
-
-<!-- =================================
-     PAGE 2
-================================= -->
-
-<section
-  id="page2"
-  class="sheet page2"
-  style="display:none"
->
-
-
-<header class="header">
-
-
-  <div>
-
-    <img
-      src="logo.jpeg"
-      class="logo"
-      alt="شعار المدرسة"
-    >
-
-  </div>
-
-
-  <div class="header-center">
-
-    <h1 class="school-name">
-      مدارس الفلاح الأهلية
-    </h1>
-
-    <div class="system-title">
-      نظام الإشراف التربوي
-    </div>
-
-    <div class="form-title">
-      متابعة الأعمال التحريرية للطلاب
-    </div>
-
-  </div>
-
-
-  <div class="header-meta">
-
-    العام الدراسي:
-    <strong>
-      1448هـ
-    </strong>
-
-    <br>
-
-    الفصل الدراسي الأول
-
-  </div>
-
-
-</header>
-
-
-
-<h2 class="page2-main-title">
-  متابعة الأعمال التحريرية للطلاب
-</h2>
-
-
-<div class="page2-subtitle">
-  متابعة عينة من أعمال الطلاب أثناء الزيارة الصفية
-</div>
-
-
-
-<table class="work-info">
-
-<tr>
-
-  <th>
-    المعلم
-  </th>
-
-  <td id="workTeacherName"></td>
-
-
-  <th>
-    المادة
-  </th>
-
-  <td id="workSubject"></td>
-
-
-  <th>
-    الصف
-  </th>
-
-  <td id="workGrade"></td>
-
-</tr>
-
-</table>
-
-
-
-<table class="students">
-
-<thead>
-
-<tr>
-
-  <th style="width:8%">
-    م
-  </th>
-
-  <th style="width:50%">
-    اسم الطالب
-  </th>
-
-  <th style="width:14%">
-    مصحح
-  </th>
-
-  <th style="width:14%">
-    غير مكتمل
-  </th>
-
-  <th style="width:14%">
-    غير مصحح
-  </th>
-
-</tr>
-
-</thead>
-
-
-<tbody id="workRows"></tbody>
-
-</table>
-
-
-
-<div class="work-stats">
-
-
-  <div class="work-stat">
-
-    <span>
-      مصحح
-    </span>
-
-    <strong id="correctCount">
-      0
-    </strong>
-
-  </div>
-
-
-  <div class="work-stat">
-
-    <span>
-      غير مكتمل
-    </span>
-
-    <strong id="partialCount">
-      0
-    </strong>
-
-  </div>
-
-
-  <div class="work-stat">
-
-    <span>
-      غير مصحح
-    </span>
-
-    <strong id="notCount">
-      0
-    </strong>
-
-  </div>
-
-
-</div>
-
-
-
-<div class="page2-signatures">
-
-  <div class="page2-signature">
-    توقيع المعلم
-  </div>
-
-  <div class="page2-signature">
-    توقيع المشرف التربوي
-  </div>
-
-</div>
-
-
-
-<footer class="footer">
-
-  <span>
-    مدارس الفلاح الأهلية
-  </span>
-
-  <strong>
-    تصميم محمد عامر أحمد
-  </strong>
-
-</footer>
-
-
-</section>
-
-
 
 <script type="module">
+import { db } from "./firebase.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
 
+const el = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const visitId = params.get("id");
+const autoDownloadPdf = params.get("download") === "pdf";
 
-import { db }
-from "./firebase.js";
+let currentVisit = null;
 
-
-import {
-
-  doc,
-  getDoc
-
-}
-from
-"https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-
-
-const el =
-  id =>
-    document.getElementById(id);
-
-
-/* =====================================
-   VISIT ID
-===================================== */
-
-const params =
-  new URLSearchParams(
-    location.search
-  );
-
-
-const visitId =
-  params.get("id");
-
-
-if(!visitId){
-
-  showError(
-    "لم يتم تحديد الزيارة."
-  );
-
-  throw new Error(
-    "Missing visit id"
-  );
-
+if (!visitId) {
+  showError("لم يتم تحديد الزيارة.");
+  throw new Error("Missing visit id");
 }
 
-
-/* =====================================
-   ESCAPE
-===================================== */
-
-function esc(value){
-
-  return String(
-    value ?? ""
-  )
-
-  .replaceAll("&","&amp;")
-  .replaceAll("<","&lt;")
-  .replaceAll(">","&gt;")
-  .replaceAll('"',"&quot;")
-  .replaceAll("'","&#039;");
-
+function esc(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
 
+function getTier(score) {
+  const n = Number(score || 0);
+  if (n >= 90) return "متميز";
+  if (n >= 80) return "جيد جدًا";
+  if (n >= 70) return "جيد";
+  if (n >= 60) return "مقبول";
+  return "يحتاج تطوير";
+}
 
-/* =====================================
-   ALL 25 RUBRIC ITEMS
-===================================== */
+function setStatus(text, isError = false) {
+  const node = el("pdfStatus");
+  if (!text) {
+    node.className = "pdf-status";
+    node.textContent = "";
+    return;
+  }
+  node.className = isError ? "pdf-status show error" : "pdf-status show";
+  node.textContent = text;
+}
 
 const rubricDefinition = [
-
-{
-  no:1,
-  name:"الرؤية",
-  items:[
-    {
-      label:"القيمة التربوية",
-      top:"مناسب",
-      mid:"إلى حد ما",
-      low:"غير مناسب"
-    }
-  ]
-},
-
-{
-  no:2,
-  name:"التخطيط للدرس",
-  items:[
-
-    {
-      label:"التحضير بمنصة مدرستي",
-      top:"مكتمل",
-      mid:"غير مكتمل",
-      low:"غير موجود"
-    },
-
-    {
-      label:"خطة الدرس",
-      top:"مكتملة ومفصلة",
-      mid:"غير مكتملة",
-      low:"غير موجودة"
-    },
-
-    {
-      label:"أهداف الدرس",
-      top:"واضحة قابلة للقياس",
-      mid:"أهداف عامة",
-      low:"غير موجودة"
-    },
-
-    {
-      label:"المفاهيم والمصطلحات الهامة",
-      top:"محددة وواضحة",
-      mid:"غير محددة بدقة",
-      low:"غير موجودة"
-    },
-
-    {
-      label:"تسلسل خطوات الدرس",
-      top:"متسلسلة ومعدة جيدا",
-      mid:"يوجد بعض خطوات",
-      low:"خطوات قليلة"
-    },
-
-    {
-      label:"إعدادات الفروق الفردية",
-      top:"موجود بقوة",
-      mid:"بعض الشواهد",
-      low:"لا توجد شواهد"
-    }
-
-  ]
-},
-
-{
-  no:3,
-  name:"إدارة الصف",
-  items:[
-
-    {
-      label:"تنظيم المقاعد",
-      top:"مجموعات",
-      mid:"خطوط",
-      low:"مزعج"
-    },
-
-    {
-      label:"نظافة الفصل",
-      top:"اهتمام عال بالنظافة",
-      mid:"اهتمام مناسب",
-      low:"لا يوجد اهتمام"
-    },
-
-    {
-      label:"البيئة الصفية",
-      top:"معززة وإيجابية",
-      mid:"مناسبة",
-      low:"غير مناسبة"
-    },
-
-    {
-      label:"تنظيم إجابات الطلاب",
-      top:"منظم",
-      mid:"إلى حد ما",
-      low:"غير منظم"
-    },
-
-    {
-      label:"الإدارة الصفية",
-      top:"جيدة وفعالة",
-      mid:"متوسطة",
-      low:"ضعيفة"
-    },
-
-    {
-      label:"تفعيل القوانين الصفية",
-      top:"مفعلة وفعالة",
-      mid:"مفعلة إلى حد ما",
-      low:"غير مفعلة"
-    }
-
-  ]
-},
-
-{
-  no:4,
-  name:"دعم السلوك",
-  items:[
-
-    {
-      label:"توجيهات المعلم",
-      top:"واضحة وإجرائية",
-      mid:"مبهمة",
-      low:"غير موجودة"
-    },
-
-    {
-      label:"سلوك الطلاب",
-      top:"ممتاز",
-      mid:"جيد",
-      low:"مقبول"
-    },
-
-    {
-      label:"تفاعل الطلاب",
-      top:"ممتاز وقوي",
-      mid:"إلى حد ما",
-      low:"ضعيف"
-    },
-
-    {
-      label:"صوت المعلم وتواصله مع الطلاب",
-      top:"فعال عال المستوى",
-      mid:"متوسط",
-      low:"محدود"
-    }
-
-  ]
-},
-
-{
-  no:5,
-  name:"استراتيجيات التدريس",
-  items:[
-
-    {
-      label:"خصائص الأسئلة حسب المنظومة",
-      top:"مطابقة",
-      mid:"إلى حد ما",
-      low:"غير مطابقة"
-    },
-
-    {
-      label:"تنفيذ استراتيجية التدريس",
-      top:"ينفذ",
-      mid:"إلى حد ما",
-      low:"لا ينفذ"
-    },
-
-    {
-      label:"ممارسة الفصحى",
-      top:"ممارسة ممتازة",
-      mid:"ممارسة متوسطة",
-      low:"ممارسة غير مناسبة"
-    },
-
-    {
-      label:"إعلان أهداف الدرس",
-      top:"معلنة وتناقش بداية الحصة",
-      mid:"إما مدونة أو تناقش",
-      low:"لا مدونة ولا تناقش"
-    }
-
-  ]
-},
-
-{
-  no:6,
-  name:"أدوات مساندة للتعلم",
-  items:[
-
-    {
-      label:"الوسيلة التعليمية",
-      top:"مستخدمة",
-      mid:"محدودة",
-      low:"غير مستخدمة"
-    },
-
-    {
-      label:"تفعيل السبورة التفاعلية",
-      top:"مناسب جدا",
-      mid:"محدود",
-      low:"لا يوجد تفعيل"
-    },
-
-    {
-      label:"تطبيق ما تم التدريب عليه",
-      top:"مستوى عال",
-      mid:"مستوى مناسب",
-      low:"مستوى ضعيف"
-    }
-
-  ]
-},
-
-{
-  no:7,
-  name:"التقويم الصفي",
-  items:[
-
-    {
-      label:"ملخص الدرس",
-      top:"خلاصة جيدة وواضحة",
-      mid:"خلاصة محدودة",
-      low:"لا توجد خلاصة"
-    }
-
-  ]
-}
-
+  {
+    no: 1,
+    name: "الرؤية",
+    items: [
+      { label: "القيمة التربوية", top: "مناسب", mid: "إلى حد ما", low: "غير مناسب" }
+    ]
+  },
+  {
+    no: 2,
+    name: "التخطيط للدرس",
+    items: [
+      { label: "التحضير بمنصة مدرستي", top: "مكتمل", mid: "غير مكتمل", low: "غير موجود" },
+      { label: "خطة الدرس", top: "مكتملة ومفصلة", mid: "غير مكتملة", low: "غير موجودة" },
+      { label: "أهداف الدرس", top: "واضحة قابلة للقياس", mid: "أهداف عامة", low: "غير موجودة" },
+      { label: "المفاهيم والمصطلحات الهامة", top: "محددة وواضحة", mid: "غير محددة بدقة", low: "غير موجودة" },
+      { label: "تسلسل خطوات الدرس", top: "متسلسلة ومعدة جيدا", mid: "يوجد بعض خطوات", low: "خطوات قليلة" },
+      { label: "إعدادات الفروق الفردية", top: "موجود بقوة", mid: "بعض الشواهد", low: "لا توجد شواهد" }
+    ]
+  },
+  {
+    no: 3,
+    name: "إدارة الصف",
+    items: [
+      { label: "تنظيم المقاعد", top: "مجموعات", mid: "خطوط", low: "مزعج" },
+      { label: "نظافة الفصل", top: "اهتمام عال بالنظافة", mid: "اهتمام مناسب", low: "لا يوجد اهتمام" },
+      { label: "البيئة الصفية", top: "معززة وإيجابية", mid: "مناسبة", low: "غير مناسبة" },
+      { label: "تنظيم إجابات الطلاب", top: "منظم", mid: "إلى حد ما", low: "غير منظم" },
+      { label: "الإدارة الصفية", top: "جيدة وفعالة", mid: "متوسطة", low: "ضعيفة" },
+      { label: "تفعيل القوانين الصفية", top: "مفعلة وفعالة", mid: "مفعلة إلى حد ما", low: "غير مفعلة" }
+    ]
+  },
+  {
+    no: 4,
+    name: "دعم السلوك",
+    items: [
+      { label: "توجيهات المعلم", top: "واضحة وإجرائية", mid: "مبهمة", low: "غير موجودة" },
+      { label: "سلوك الطلاب", top: "ممتاز", mid: "جيد", low: "مقبول" },
+      { label: "تفاعل الطلاب", top: "ممتاز وقوي", mid: "إلى حد ما", low: "ضعيف" },
+      { label: "صوت المعلم وتواصله مع الطلاب", top: "فعال عال المستوى", mid: "متوسط", low: "محدود" }
+    ]
+  },
+  {
+    no: 5,
+    name: "استراتيجيات التدريس",
+    items: [
+      { label: "خصائص الأسئلة حسب المنظومة", top: "مطابقة", mid: "إلى حد ما", low: "غير مطابقة" },
+      { label: "تنفيذ استراتيجية التدريس", top: "ينفذ", mid: "إلى حد ما", low: "لا ينفذ" },
+      { label: "ممارسة الفصحى", top: "ممارسة ممتازة", mid: "ممارسة متوسطة", low: "ممارسة غير مناسبة" },
+      { label: "إعلان أهداف الدرس", top: "معلنة وتناقش بداية الحصة", mid: "إما مدونة أو تناقش", low: "لا مدونة ولا تناقش" }
+    ]
+  },
+  {
+    no: 6,
+    name: "أدوات مساندة للتعلم",
+    items: [
+      { label: "الوسيلة التعليمية", top: "مستخدمة", mid: "محدودة", low: "غير مستخدمة" },
+      { label: "تفعيل السبورة التفاعلية", top: "مناسب جدا", mid: "محدود", low: "لا يوجد تفعيل" },
+      { label: "تطبيق ما تم التدريب عليه", top: "مستوى عال", mid: "مستوى مناسب", low: "مستوى ضعيف" }
+    ]
+  },
+  {
+    no: 7,
+    name: "التقويم الصفي",
+    items: [
+      { label: "ملخص الدرس", top: "خلاصة جيدة وواضحة", mid: "خلاصة محدودة", low: "لا توجد خلاصة" }
+    ]
+  }
 ];
 
+function findSavedAnswer(savedAnswers, domain, item, index) {
+  if (!Array.isArray(savedAnswers)) return null;
+  const found = savedAnswers.find(
+    (answer) => String(answer.itemLabel || "").trim() === String(item.label).trim()
+  );
+  if (found) return found;
+  const domainItems = savedAnswers.filter(
+    (answer) => Number(answer.domainNo || 0) === Number(domain.no)
+  );
+  return domainItems[index] || null;
+}
 
-/* =====================================
-   LOAD VISIT
-===================================== */
+function renderRubric(savedAnswers) {
+  let rows = "";
+  rubricDefinition.forEach((domain) => {
+    domain.items.forEach((item, index) => {
+      const saved = findSavedAnswer(savedAnswers, domain, item, index);
+      const selected = Number(saved?.selected || saved?.value || 0);
+      rows += `
+        <tr>
+          ${index === 0 ? `
+            <td class="col-num" rowspan="${domain.items.length}">${domain.no}</td>
+            <td class="col-domain" rowspan="${domain.items.length}">${esc(domain.name)}</td>
+          ` : ""}
+          <td class="col-item">${esc(item.label)}</td>
+          <td class="rating-cell">
+            <div class="rating-grid">
+              <div class="rating-option ${selected === 4 ? "selected-top" : ""}">
+                <span class="radio-mark">${selected === 4 ? "●" : "○"}</span>
+                <span>${esc(item.top)}</span>
+              </div>
+              <div class="rating-option ${selected === 3 ? "selected-mid" : ""}">
+                <span class="radio-mark">${selected === 3 ? "●" : "○"}</span>
+                <span>${esc(item.mid)}</span>
+              </div>
+              <div class="rating-option ${selected === 1 ? "selected-low" : ""}">
+                <span class="radio-mark">${selected === 1 ? "●" : "○"}</span>
+                <span>${esc(item.low)}</span>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+  });
 
-async function loadVisit(){
+  el("rubricContainer").innerHTML = `
+    <table class="rubric-table">
+      <thead>
+        <tr>
+          <th style="width:25px">م</th>
+          <th style="width:88px">المجال</th>
+          <th style="width:214px">البند / المعيار</th>
+          <th>مستوى الأداء والتقييم</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
 
-  try{
+function setCheckBox(boxId, textId, label, stateClass) {
+  el(textId).textContent = label;
+  el(boxId).className = stateClass ? `visit-check ${stateClass}` : "visit-check";
+}
 
-    const snap =
-      await getDoc(
-        doc(
-          db,
-          "visits",
-          visitId
-        )
-      );
+function renderAcknowledgement(v) {
+  const box = el("teacherAck");
+  if (v.teacherViewed === true) {
+    box.className = "ack-strip viewed";
+    box.innerHTML = `
+      <span>✓ تم اطلاع المعلم على تقرير الزيارة الفنية</span>
+      <span>تم تسجيل الاطلاع إلكترونيًا</span>
+    `;
+  } else {
+    box.className = "ack-strip";
+    box.innerHTML = `
+      <span>بانتظار اطلاع المعلم على الزيارة</span>
+      <span>لم يُسجَّل الاطلاع الإلكتروني بعد</span>
+    `;
+  }
+}
 
+function renderVisit(v) {
+  currentVisit = v;
 
-    if(!snap.exists()){
+  el("academicYearText").textContent = v.academicYear || "1448هـ";
+  el("termLabelText").textContent = v.termLabel || "الفصل الدراسي الأول";
+  el("headerVisitNumber").textContent = v.visitNumber || "-";
+  el("teacherCode").textContent = v.teacherCode || "-";
+  el("teacherName").textContent = v.teacherName || "-";
+  el("grade").textContent = v.grade || "-";
+  el("subject").textContent = v.subject || "-";
+  el("visitDate").textContent = v.visitDate || "-";
+  el("lessonTitle").textContent = v.lessonTitle || "-";
+  el("supervisorName").textContent = v.supervisorName || "-";
 
-      showError(
-        "الزيارة غير موجودة."
-      );
+  const score = Number(v.finalScore || 0);
+  el("finalScoreNum").textContent = Number.isInteger(score) ? score : score.toFixed(1);
+  el("scoreTier").textContent = getTier(score);
 
-      return;
+  el("positives").textContent = v.positives || "—";
+  el("recommendations").textContent = v.recommendations || "—";
+  el("sigTeacherName").textContent = v.teacherName || "";
+  el("sigSupervisorName").textContent = v.supervisorName || "";
+  el("printedDateText").textContent = v.visitDate ? `تاريخ الزيارة: ${v.visitDate}` : "";
 
-    }
+  if (v.planMatchStatus === "matched") setCheckBox("planMatchBox", "planMatchStatus", "مطابقة ✓", "ok");
+  else if (v.planMatchStatus === "not_matched") setCheckBox("planMatchBox", "planMatchStatus", "غير مطابقة", "bad");
+  else setCheckBox("planMatchBox", "planMatchStatus", "غير محدد", "");
 
+  if (v.bookCorrectionStatus === "corrected") setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "مصحح ✓", "ok");
+  else if (v.bookCorrectionStatus === "incomplete") setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "ناقص", "warn");
+  else if (v.bookCorrectionStatus === "not_corrected") setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "غير مصحح", "bad");
+  else setCheckBox("bookCorrectionBox", "bookCorrectionStatus", "غير محدد", "");
 
-    const visit = {
+  if (v.followUpRegisterStatus === "enabled") setCheckBox("followUpRegisterBox", "followUpRegisterStatus", "مفعّل ✓", "ok");
+  else if (v.followUpRegisterStatus === "not_enabled") setCheckBox("followUpRegisterBox", "followUpRegisterStatus", "غير مفعّل", "bad");
+  else setCheckBox("followUpRegisterBox", "followUpRegisterStatus", "غير محدد", "");
 
-      id:snap.id,
+  renderRubric(v.answers || []);
+  renderAcknowledgement(v);
 
-      ...snap.data()
+  el("loading").style.display = "none";
+  el("toolbar").style.display = "flex";
+  el("visitSheet").style.display = "flex";
 
-    };
+  if (autoDownloadPdf) {
+    setTimeout(() => { saveAsPdf(); }, 350);
+  }
+}
 
+async function waitForAssets() {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch {}
+  }
+  const logo = el("schoolLogo");
+  if (logo && !logo.complete) {
+    await new Promise((resolve) => {
+      logo.addEventListener("load", resolve, { once: true });
+      logo.addEventListener("error", resolve, { once: true });
+      setTimeout(resolve, 2500);
+    });
+  }
+}
 
-    renderVisit(
-      visit
-    );
+function buildPdfFilename(v) {
+  const safeTeacher = String(v?.teacherName || "معلم").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "_");
+  const safeNum = String(v?.visitNumber || v?.id || "1").trim().replace(/[^\w\u0600-\u06FF-]+/g, "");
+  return `الزيارة_الفنية_${safeTeacher}_رقم_${safeNum}.pdf`;
+}
 
-
-  }catch(error){
-
-    console.error(
-      error
-    );
-
-
-    showError(
-      "تعذر تحميل بيانات الزيارة."
-    );
-
+async function saveAsPdf() {
+  const btn = el("pdfBtn");
+  const sheet = el("visitSheet");
+  if (!sheet || !currentVisit) return;
+  if (typeof window.html2canvas !== "function" || !window.jspdf?.jsPDF) {
+    setStatus("تعذر تحميل مكتبة PDF. تأكد من الاتصال بالإنترنت.", true);
+    return;
   }
 
-}
-
-
-/* =====================================
-   RENDER VISIT
-===================================== */
-
-function renderVisit(v){
-
-  el("teacherCode")
-    .textContent =
-    v.teacherCode || "-";
-
-
-  el("teacherName")
-    .textContent =
-    v.teacherName || "-";
-
-
-  el("visitNumber")
-    .textContent =
-    v.visitNumber || "-";
-
-
-  el("headerVisitNumber")
-    .textContent =
-    v.visitNumber || "-";
-
-
-  el("grade")
-    .textContent =
-    v.grade || "-";
-
-
-  el("subject")
-    .textContent =
-    v.subject || "-";
-
-
-  el("visitDate")
-    .textContent =
-    v.visitDate || "-";
-
-
-  el("lessonTitle")
-    .textContent =
-    v.lessonTitle || "-";
-
-
-  el("supervisorName")
-    .textContent =
-    v.supervisorName || "-";
-
-
-  el("finalScore")
-    .textContent =
-    `${Number(v.finalScore || 0)} / 100`;
-
-
-  el("positives")
-    .textContent =
-    v.positives || "";
-
-
-  el("recommendations")
-    .textContent =
-    v.recommendations || "";
-
-  el("planMatchStatus").textContent =
-    v.planMatchStatus === "matched" ? "مطابقة" :
-    v.planMatchStatus === "not_matched" ? "غير مطابقة" : "غير محدد";
-  el("bookCorrectionStatus").textContent =
-    v.bookCorrectionStatus === "corrected" ? "مصحح" :
-    v.bookCorrectionStatus === "not_corrected" ? "غير مصحح" :
-    v.bookCorrectionStatus === "incomplete" ? "ناقص" : "غير محدد";
-  el("followUpRegisterStatus").textContent =
-    v.followUpRegisterStatus === "enabled" ? "مفعل" :
-    v.followUpRegisterStatus === "not_enabled" ? "غير مفعل" : "غير محدد";
-
-
-  renderRubric(
-    v.answers || []
-  );
-
-
-  renderAcknowledgement(
-    v
-  );
-
-
-  // Historical work data is preserved in Firestore but omitted from this form.
-
-
-  el("loading")
-    .style.display =
-    "none";
-
-
-  el("toolbar")
-    .style.display =
-    "flex";
-
-
-  el("page1")
-    .style.display =
-    "block";
-
-
-  // Obsolete student-work sheet is intentionally removed from printed visits.
-  el("page2").style.display="none";
-
-}
-
-
-/* =====================================
-   FIND SAVED ANSWER
-===================================== */
-
-function findSavedAnswer(
-  savedAnswers,
-  domain,
-  item,
-  index
-){
-
-  if(
-    !Array.isArray(
-      savedAnswers
-    )
-  ){
-
-    return null;
-
-  }
-
-
-  let found =
-    savedAnswers.find(
-      answer=>
-
-        String(
-          answer.itemLabel ||
-          ""
-        ).trim()
-
-        ===
-
-        String(
-          item.label
-        ).trim()
-
-    );
-
-
-  if(found)
-    return found;
-
-
-  const domainItems =
-    savedAnswers.filter(
-      answer=>
-
-        Number(
-          answer.domainNo ||
-          0
-        )
-
-        ===
-
-        Number(
-          domain.no
-        )
-
-    );
-
-
-  return domainItems[index]
-    ||
-    null;
-
-}
-
-
-/* =====================================
-   RUBRIC
-===================================== */
-
-function renderRubric(savedAnswers){
-
-  let rows =
-    "";
-
-
-  rubricDefinition.forEach(
-    domain=>{
-
-
-      domain.items.forEach(
-        (item,index)=>{
-
-
-          const saved =
-            findSavedAnswer(
-              savedAnswers,
-              domain,
-              item,
-              index
-            );
-
-
-          const selected =
-            Number(
-              saved?.selected ||
-              saved?.value ||
-              0
-            );
-
-
-          rows += `
-
-            <tr>
-
-
-              ${
-                index === 0
-                ?
-                `
-
-                  <td
-                    class="col-num"
-                    rowspan="${domain.items.length}"
-                  >
-                    ${domain.no}
-                  </td>
-
-
-                  <td
-                    class="col-domain"
-                    rowspan="${domain.items.length}"
-                  >
-                    ${esc(domain.name)}
-                  </td>
-
-                `
-                :
-                ""
-              }
-
-
-              <td class="col-item">
-
-                ${esc(item.label)}
-
-              </td>
-
-
-              <td class="rating-cell">
-
-                <div class="rating-grid">
-
-
-                  <div
-                    class="
-                      rating-option
-                      ${
-                        selected === 4
-                        ?
-                        "selected"
-                        :
-                        ""
-                      }
-                    "
-                  >
-
-                    <span class="radio-mark">
-                      ${
-                        selected === 4
-                        ?
-                        "●"
-                        :
-                        "○"
-                      }
-                    </span>
-
-                    ${esc(item.top)}
-
-                  </div>
-
-
-                  <div
-                    class="
-                      rating-option
-                      ${
-                        selected === 3
-                        ?
-                        "selected"
-                        :
-                        ""
-                      }
-                    "
-                  >
-
-                    <span class="radio-mark">
-                      ${
-                        selected === 3
-                        ?
-                        "●"
-                        :
-                        "○"
-                      }
-                    </span>
-
-                    ${esc(item.mid)}
-
-                  </div>
-
-
-                  <div
-                    class="
-                      rating-option
-                      ${
-                        selected === 1
-                        ?
-                        "selected"
-                        :
-                        ""
-                      }
-                    "
-                  >
-
-                    <span class="radio-mark">
-                      ${
-                        selected === 1
-                        ?
-                        "●"
-                        :
-                        "○"
-                      }
-                    </span>
-
-                    ${esc(item.low)}
-
-                  </div>
-
-
-                </div>
-
-              </td>
-
-
-            </tr>
-
-          `;
-
+  btn.disabled = true;
+  setStatus("جاري تجهيز ملف PDF الملوّن في صفحة واحدة...");
+
+  try {
+    await waitForAssets();
+
+    const canvas = await window.html2canvas(sheet, {
+      scale: 2.5,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: "#ffffff",
+      width: 794,
+      height: 1123,
+      windowWidth: 1000,
+      windowHeight: 1200,
+      logging: false,
+      onclone: (clonedDoc) => {
+        const clonedSheet = clonedDoc.getElementById("visitSheet");
+        if (clonedSheet) {
+          clonedSheet.style.display = "flex";
+          clonedSheet.style.width = "794px";
+          clonedSheet.style.minWidth = "794px";
+          clonedSheet.style.height = "1123px";
+          clonedSheet.style.maxHeight = "1123px";
+          clonedSheet.style.margin = "0";
+          clonedSheet.style.boxShadow = "none";
+          clonedSheet.style.borderRadius = "0";
         }
-      );
-
-    }
-  );
-
-
-  el("rubricContainer")
-    .innerHTML = `
-
-      <table class="rubric-table">
-
-        <thead>
-
-          <tr>
-
-            <th style="width:20px">
-              م
-            </th>
-
-            <th style="width:72px">
-              المجال
-            </th>
-
-            <th style="width:210px">
-              العنصر
-            </th>
-
-            <th>
-              التقييم
-            </th>
-
-          </tr>
-
-        </thead>
-
-
-        <tbody>
-
-          ${rows}
-
-        </tbody>
-
-      </table>
-
-    `;
-
-}
-
-
-/* =====================================
-   ACKNOWLEDGEMENT
-===================================== */
-
-function renderAcknowledgement(v){
-
-  const box =
-    el("teacherAck");
-
-
-  if(
-    v.teacherViewed ===
-    true
-  ){
-
-    box.className =
-      "ack viewed";
-
-
-    box.innerHTML = `
-
-      <span>
-        ✓ تم اطلاع المعلم على الزيارة
-      </span>
-
-      <span>
-        تم تسجيل الاطلاع إلكترونياً
-      </span>
-
-    `;
-
-  }else{
-
-    box.className =
-      "ack";
-
-
-    box.innerHTML = `
-
-      <span>
-        بانتظار اطلاع المعلم
-      </span>
-
-      <span>
-        لم يتم تسجيل الاطلاع بعد
-      </span>
-
-    `;
-
-  }
-
-}
-
-
-/* =====================================
-   WRITTEN WORK
-===================================== */
-
-function renderWork(v){
-
-  el("workTeacherName")
-    .textContent =
-    v.teacherName || "-";
-
-
-  el("workSubject")
-    .textContent =
-    v.subject || "-";
-
-
-  el("workGrade")
-    .textContent =
-    v.grade || "-";
-
-
-  const rows =
-    Array.isArray(
-      v.writtenWork
-    )
-    ?
-    v.writtenWork.slice(
-      0,
-      8
-    )
-    :
-    [];
-
-
-  while(
-    rows.length < 8
-  ){
-
-    rows.push({
-      name:"",
-      status:""
+        const bar = clonedDoc.getElementById("af-unified-bar");
+        if (bar) bar.style.display = "none";
+      }
     });
 
+    const imgData = canvas.toDataURL("image/jpeg", 0.96);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    pdf.save(buildPdfFilename(currentVisit));
+
+    setStatus("✓ تم حفظ ملف PDF الملوّن (صفحة واحدة)");
+  } catch (err) {
+    console.error("PDF export failed:", err);
+    setStatus("تعذر إنشاء ملف PDF. حاول مرة أخرى.", true);
+  } finally {
+    btn.disabled = false;
   }
-
-
-  let html =
-    "";
-
-
-  let correct =
-    0;
-
-
-  let partial =
-    0;
-
-
-  let notCorrect =
-    0;
-
-
-  rows.forEach(
-    (row,index)=>{
-
-
-      if(
-        row.status ===
-        "correct"
-      ){
-
-        correct++;
-
-      }
-
-
-      if(
-        row.status ===
-        "partial"
-      ){
-
-        partial++;
-
-      }
-
-
-      if(
-        row.status ===
-        "not"
-      ){
-
-        notCorrect++;
-
-      }
-
-
-      html += `
-
-        <tr>
-
-
-          <td>
-            ${index + 1}
-          </td>
-
-
-          <td class="name">
-
-            ${esc(
-              row.name || ""
-            )}
-
-          </td>
-
-
-          <td>
-
-            ${
-              row.status ===
-              "correct"
-              ?
-              `<span class="check">✓</span>`
-              :
-              ""
-            }
-
-          </td>
-
-
-          <td>
-
-            ${
-              row.status ===
-              "partial"
-              ?
-              `<span class="check">✓</span>`
-              :
-              ""
-            }
-
-          </td>
-
-
-          <td>
-
-            ${
-              row.status ===
-              "not"
-              ?
-              `<span class="check">✓</span>`
-              :
-              ""
-            }
-
-          </td>
-
-
-        </tr>
-
-      `;
-
-    }
-  );
-
-
-  el("workRows")
-    .innerHTML =
-    html;
-
-
-  el("correctCount")
-    .textContent =
-    correct;
-
-
-  el("partialCount")
-    .textContent =
-    partial;
-
-
-  el("notCount")
-    .textContent =
-    notCorrect;
-
 }
 
-
-/* =====================================
-   ERROR
-===================================== */
-
-function showError(message){
-
-  el("loading")
-    .classList
-    .add("error");
-
-
-  el("loading")
-    .textContent =
-    message;
-
+async function loadVisit() {
+  try {
+    const snap = await getDoc(doc(db, "visits", visitId));
+    if (!snap.exists()) {
+      showError("الزيارة غير موجودة.");
+      return;
+    }
+    renderVisit({ id: snap.id, ...snap.data() });
+  } catch (error) {
+    console.error(error);
+    showError("تعذر تحميل بيانات الزيارة.");
+  }
 }
 
+function showError(message) {
+  el("loading").classList.add("error");
+  el("loading").textContent = message;
+}
 
-/* =====================================
-   PRINT
-===================================== */
-
-el("printBtn")
-  .addEventListener(
-    "click",
-    ()=>{
-
-      window.print();
-
-    }
-  );
-
-
-/* =====================================
-   BACK
-===================================== */
-
-el("backBtn")
-  .addEventListener(
-    "click",
-    ()=>{
-
-      if(
-        history.length >
-        1
-      ){
-
-        history.back();
-
-      }else{
-
-        location.href =
-          "teacher-visits.html";
-
-      }
-
-    }
-  );
-
-
-/* =====================================
-   START
-===================================== */
+el("pdfBtn").addEventListener("click", saveAsPdf);
+el("printBtn").addEventListener("click", () => window.print());
+el("backBtn").addEventListener("click", () => {
+  if (history.length > 1) history.back();
+  else location.href = "teacher-visits.html";
+});
 
 loadVisit();
-
-
 </script>
 
-
-
-<!-- alfalah-designer-credit:start -->
-<style id="alfalah-designer-credit-style">
-#alfalah-designer-credit{display:none!important;position:fixed;bottom:10px;left:12px;z-index:2147482000;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,151,44,.4);background:rgba(255,255,255,.94);color:#004c3f;font:700 11px Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 2px 8px rgba(0,42,34,.08);pointer-events:none}
-@media print {
- #alfalah-designer-credit{display:block!important;position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:2147482000!important;background:white!important;color:#333!important;box-shadow:none!important;border-top:1px solid #bbb!important;border-radius:0!important;text-align:center!important;font:600 9pt Tahoma,Arial,sans-serif!important;padding:3px!important}
-}
-</style>
-<div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
-<!-- alfalah-designer-credit:end -->
 </body>
-
 </html>
-

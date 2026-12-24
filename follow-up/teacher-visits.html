@@ -2932,6 +2932,16 @@ function renderVisits(){
 
 
             <a
+              class="action-btn pdf-btn"
+              href="print-visit.html?id=${encodeURIComponent(visit.id)}&download=pdf"
+              target="_blank"
+              title="حفظ تقرير الزيارة كملف PDF ملوّن في صفحة واحدة"
+            >
+              📄 PDF
+            </a>
+
+
+            <a
               class="action-btn edit-btn"
               href="evaluation-form.html?id=${encodeURIComponent(visit.id)}&v=20261102-auto-visit-number"
             >
