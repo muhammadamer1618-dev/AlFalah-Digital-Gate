@@ -11204,7 +11204,23 @@ async function saveAdminGradeMatrix(){
     // A corrected mark invalidates the old 'last improvement' display value.
     delete data.lastImprovementMark;
     batch.set(ref,data);
-    batch.set(db.collection("auditLogs").doc(),{action:"admin_grade_override",entityType:"grade",entityId:ref.id,studentCode:String(st.code),studentName:st.name||"",testId:t.id,testName:t.name||"",subjectName:t.subjectName||"",reason,actor,previous:before?{attendance:before.attendance,mark:before.mark,originalMark:before.originalMark??null,lastImprovementMark:before.lastImprovementMark??null}:null,next:{attendance,mark},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    const prevObj=before?{attendance:before.attendance??null,mark:before.mark??null,originalMark:before.originalMark??null,lastImprovementMark:before.lastImprovementMark??null}:null;
+    const nextObj={attendance,mark};
+    batch.set(db.collection("auditLogs").doc(),{
+      action:"admin_grade_override",entityType:"grade",entityId:ref.id,
+      label:String(st.name||st.code||""),
+      studentCode:String(st.code),studentName:st.name||"",
+      grade:st.grade||"",section:st.section||"",
+      testId:t.id,testName:t.name||"",subjectId:t.subjectId||"",subjectName:t.subjectName||"",
+      fullMark:Number(t.fullMark||0),
+      teacherEmail:before?.teacherEmail||"",teacherName:before?.teacherName||"",
+      reason,details:`تعديل إداري (${t.subjectName||""} — ${t.name||""})`,
+      actorUsername:actor.username||"",actorName:actor.name||"",actorRole:actor.role||"admin",
+      actor,
+      before:prevObj,after:nextObj,
+      previous:prevObj,next:nextObj,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
    }
    await batch.commit();
   }

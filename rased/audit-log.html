@@ -2,25 +2,155 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>راصد - سجل التدقيق</title>
+<title>راصد - سجل التدقيق المركزي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
-:root{--navy:#0b2f4f;--bg:#f4f7fa;--line:#dfe7ed;--ink:#19384f;--muted:#70818e}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Tajawal",Tahoma,Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(135deg,#082942,#0d3f67 60%,#176292);color:#fff}.head{width:min(1400px,96%);margin:auto;padding:18px 4px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:12px}.brand img{width:62px;height:62px;object-fit:contain;background:#fff;border-radius:16px;padding:5px}.brand h1{margin:0;font-size:22px}.brand p{margin:3px 0 0;font-size:11px;color:#d8e5ef;font-weight:700}
-.center{text-align:center}.center small{color:#f0d68d;font-weight:900}.center h2{margin:3px 0 0;font-size:23px}.actions{display:flex;gap:8px;justify-content:flex-start}.hbtn{border:1px solid #ffffff33;background:#ffffff12;color:#fff;border-radius:10px;padding:9px 11px;font-weight:900;cursor:pointer}
-.wrap{width:min(1400px,96%);margin:18px auto 35px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #143a5a0d;margin-bottom:14px;overflow:hidden}.phead{padding:14px 16px;border-bottom:1px solid #e7edf2}.ptitle{font-size:17px;font-weight:900;color:var(--navy)}.psub{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}.pbody{padding:15px}
-.filters{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr auto;gap:9px;align-items:end}.field label{display:block;font-size:11px;font-weight:900;color:#536b7c;margin-bottom:5px}.field input,.field select{width:100%;height:42px;border:1px solid #cfdae3;border-radius:10px;padding:0 10px;font-family:inherit;background:#fff}.btn{height:42px;border:0;border-radius:10px;padding:0 15px;background:#154f78;color:#fff;font-weight:900;cursor:pointer}.danger-btn{border:1px solid #f0c5c1;background:#fff1ef;color:#a8302b;border-radius:10px;padding:9px 12px;font-weight:900;cursor:pointer}.danger-btn:hover{background:#ffe8e5}.friendly-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.friendly-list{display:flex;flex-direction:column;gap:6px}.friendly-row{display:grid;grid-template-columns:145px 1fr;gap:8px;align-items:start;border-bottom:1px dashed #dfe7ed;padding:6px 0}.friendly-row:last-child{border-bottom:0}.friendly-key{color:#597082;font-weight:900;font-size:11px}.friendly-value{color:#213e54;font-weight:700;font-size:11px;word-break:break-word}.change{background:#fff8df;border-radius:7px;padding:2px 5px}.muted-mini{color:#82919c;font-size:10px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}.stat small{display:block;color:var(--muted);font-weight:800;font-size:10px}.stat b{display:block;font-size:22px;color:var(--navy);margin-top:2px}
-.table{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:1120px}th,td{padding:9px;border-bottom:1px solid #e8edf1;text-align:center;font-size:10.5px}th{background:#153f62;color:#fff;font-weight:900;position:sticky;top:0}.actor{text-align:right}.actor b{display:block}.actor small{display:block;color:#7c8b97}.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:9.5px;font-weight:900;background:#eaf3f9;color:#17577f}.pill.delete{background:#ffedeb;color:#a5322c}.pill.update{background:#fff2ce;color:#865b00}.pill.create{background:#e9f8ef;color:#17683f}.details{border:1px solid #ccd9e2;background:#fff;border-radius:8px;padding:5px 8px;color:#244d69;font-weight:900;cursor:pointer}.empty{text-align:center;padding:35px;color:#7b8b97;font-weight:800}
-.modal{display:none;position:fixed;inset:0;background:#071c2d99;z-index:999;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.mcard{width:min(920px,97vw);max-height:88vh;overflow:auto;background:#fff;border-radius:18px}.mhead{background:#123f68;color:#fff;padding:13px 15px;display:flex;justify-content:space-between}.mhead h3{margin:0}.close{border:0;background:#ffffff1c;color:#fff;width:34px;height:34px;border-radius:9px;font-size:18px}.mbody{padding:15px}.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{border:1px solid #dbe4eb;border-radius:12px;padding:11px;background:#f9fbfc}.box h4{margin:0 0 7px;color:#174968}.box pre{white-space:pre-wrap;word-break:break-word;font-family:monospace;font-size:10px;line-height:1.55;margin:0;direction:ltr;text-align:left}
-@media(max-width:950px){.head{grid-template-columns:1fr}.center{text-align:right}.filters{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.diff{grid-template-columns:1fr}}@media(max-width:520px){.filters,.stats{grid-template-columns:1fr}}
-@media print{header,.filters,.details,.actions{display:none!important}.wrap{width:100%;margin:0}.panel,.stat{box-shadow:none}.table{overflow:visible}table{min-width:0}th{position:static}}
+:root{
+  --green:#004c3f;--green-deep:#00332b;--green-mid:#0a6d5c;--green-soft:#edf6f2;
+  --gold:#c9972c;--gold-soft:#fbf4df;--gold-ink:#7a5306;
+  --bg:#f2f6f4;--line:#d5e2dc;--ink:#13312b;--muted:#58706a;
+  --danger:#a92d27;--danger-soft:#fff0ee;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:"Cairo","Tajawal",Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(130deg,var(--green-deep) 0%,var(--green) 58%,var(--green-mid) 100%);color:#fff;border-bottom:4px solid var(--gold);box-shadow:0 8px 24px rgba(0,48,39,.18)}
+.head{width:min(1460px,96%);margin:auto;padding:15px 4px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;border:2.5px solid var(--gold)}
+.brand h1{margin:0;font-size:20px;font-weight:900;white-space:nowrap}
+.brand p{margin:2px 0 0;font-size:11.5px;color:#f3dea0;font-weight:700;white-space:nowrap}
+.center{text-align:center}
+.center small{color:#f5dc8f;font-weight:800;font-size:12px}
+.center h2{margin:2px 0 0;font-size:23px;font-weight:900;white-space:nowrap}
+.actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+.hbtn{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:7px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+.hbtn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.hbtn.danger{border-color:#ffb9b4;background:rgba(169,45,39,.55)}
+
+.wrap{width:min(1460px,96%);margin:18px auto 38px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1.5px solid var(--line);border-top:4px solid var(--green);border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,51,43,.05)}
+.stat.gold{border-top-color:var(--gold)}
+.stat.danger{border-top-color:var(--danger)}
+.stat small{display:block;color:var(--muted);font-weight:800;font-size:11.5px}
+.stat b{display:block;font-size:24px;font-weight:900;color:var(--green-deep);margin-top:2px}
+.stat.gold b{color:var(--gold-ink)}
+.stat.danger b{color:var(--danger)}
+
+.panel{background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,51,43,.06);margin-bottom:14px;overflow:hidden}
+.phead{padding:13px 16px;border-bottom:1px solid #e4ece8;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,#fbfffe,#f4f9f7)}
+.ptitle{font-size:16.5px;font-weight:900;color:var(--green-deep)}
+.psub{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:1px}
+.pbody{padding:14px 16px}
+
+.quick-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.qpill{border:1.5px solid var(--line);background:#f7fbf9;color:var(--green-deep);border-radius:999px;padding:6px 13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:.14s}
+.qpill:hover{border-color:var(--gold);background:var(--gold-soft)}
+.qpill.active{background:var(--green);border-color:var(--green);color:#fff}
+
+.filters{display:grid;grid-template-columns:1.5fr 1.1fr .9fr 1fr .95fr auto;gap:9px;align-items:end}
+.field label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;height:40px;border:1.5px solid #c7d9d1;border-radius:10px;padding:0 10px;font-family:inherit;font-size:12.5px;font-weight:700;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,151,44,.16)}
+.btn{height:40px;border:0;border-radius:10px;padding:0 15px;background:var(--green);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--green-mid)}
+.danger-btn{border:1.5px solid #efc5c1;background:var(--danger-soft);color:var(--danger);border-radius:10px;padding:9px 12px;font-family:inherit;font-weight:800;cursor:pointer}
+.danger-btn:hover{background:#ffe3e0}
+
+.table{overflow:auto;border:1.5px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:1180px}
+th,td{padding:9px 8px;border-bottom:1px solid #e3ece8;text-align:center;font-size:12px;vertical-align:middle}
+th{background:var(--green-deep);color:#fff;font-weight:800;position:sticky;top:0;z-index:2;font-size:12px}
+tbody tr:hover td{background:#f7fbf9}
+tbody tr.is-override td{background:#fffdf4}
+tbody tr.is-override:hover td{background:#fdf6df}
+.actor{text-align:right;min-width:160px}
+.actor b{display:block;color:var(--green-deep);font-size:12.5px}
+.actor small{display:block;color:var(--muted);font-size:10.5px;font-weight:700}
+.item-cell{text-align:right;min-width:210px}
+.item-cell b{display:block;color:var(--ink);font-size:12.5px}
+.item-cell small{display:block;color:var(--muted);font-size:10.8px;font-weight:700;margin-top:2px}
+.diff-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:#f3f7f5;border:1px solid #cfe0d8;font-weight:900;font-size:12px;white-space:nowrap}
+.diff-badge .old{color:#a12c27;text-decoration:line-through;text-decoration-thickness:1.5px}
+.diff-badge .arr{color:#68807a;font-size:11px}
+.diff-badge .new{color:#0b6b47}
+.diff-badge.down .new{color:#a12c27}
+.reason-cell{text-align:right;max-width:250px;font-size:11.8px;line-height:1.45;font-weight:700;color:#27443e}
+.reason-tag{display:inline-block;padding:3px 8px;border-radius:7px;background:var(--gold-soft);border:1px solid #e7cd84;color:var(--gold-ink);font-weight:800;font-size:11.2px}
+
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;white-space:nowrap;background:#eaf3f0;color:var(--green-deep)}
+.pill.delete{background:#ffecea;color:var(--danger);border:1px solid #f4c2be}
+.pill.update{background:#fff3d1;color:#7a5306;border:1px solid #ebd089}
+.pill.override{background:#7a2e0e;color:#fff;border:1px solid #5c220a}
+.pill.improve{background:#e6f0ff;color:#1849a9;border:1px solid #b8d1ff}
+.pill.create{background:#e6f7ee;color:#0b6b47;border:1px solid #b6e3cb}
+.details{border:1.5px solid #c3d6ce;background:#fff;border-radius:8px;padding:5px 11px;color:var(--green-deep);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.details:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.empty{text-align:center;padding:38px 16px;color:var(--muted);font-weight:800;font-size:13.5px}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,30,24,.62);z-index:999;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mcard{width:min(940px,97vw);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,28,22,.32);border:1.5px solid var(--gold)}
+.mhead{background:linear-gradient(125deg,var(--green-deep),var(--green));color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+.mhead h3{margin:0;font-size:18px;font-weight:900}
+.close{border:0;background:rgba(255,255,255,.16);color:#fff;width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;font-weight:900}
+.mbody{padding:16px 18px}
+.meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.meta-box{border:1px solid var(--line);background:#f7fbf9;border-radius:10px;padding:8px 11px;font-size:12px}
+.meta-box small{display:block;color:var(--muted);font-weight:800;font-size:10.5px}
+.meta-box b{display:block;color:var(--green-deep);font-weight:900;margin-top:1px;word-break:break-word}
+.grade-hero{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:linear-gradient(135deg,#fffaf0,#edf6f2);border:1.5px solid var(--gold);border-radius:14px;padding:12px 16px;margin-bottom:12px;text-align:center}
+.gh-side small{display:block;font-size:11px;font-weight:800;color:var(--muted)}
+.gh-side b{display:block;font-size:26px;font-weight:900;color:var(--ink)}
+.gh-side.before b{color:#a12c27}
+.gh-side.after b{color:#0b6b47}
+.gh-arrow{font-size:24px;color:var(--gold);font-weight:900}
+.reason-banner{background:var(--gold-soft);border:1.5px solid #e2c26e;border-right:5px solid var(--gold);border-radius:12px;padding:11px 14px;margin-bottom:12px;font-size:13px;font-weight:800;color:#5a3d02;line-height:1.6}
+.reason-banner small{display:block;font-size:11px;color:#8a610c;margin-bottom:2px}
+.friendly-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafcfb}
+.box h4{margin:0 0 8px;color:var(--green-deep);font-size:13.5px;font-weight:900;border-bottom:1px solid #e4ece8;padding-bottom:5px}
+.friendly-list{display:flex;flex-direction:column;gap:5px}
+.friendly-row{display:grid;grid-template-columns:135px 1fr;gap:8px;align-items:start;border-bottom:1px dashed #d7e4de;padding:5px 0}
+.friendly-row:last-child{border-bottom:0}
+.friendly-key{color:var(--muted);font-weight:800;font-size:11.5px}
+.friendly-value{color:var(--ink);font-weight:700;font-size:11.8px;word-break:break-word}
+.change{background:#fff2ce;border:1px solid #e8ca74;border-radius:6px;padding:1px 6px;color:#5f3f00;font-weight:900}
+.muted-mini{color:#768b85;font-size:11.5px;font-weight:700}
+
+.rased-credit{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:14px 0 22px}
+
+.print-only-header{display:none}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:850px){.head{grid-template-columns:1fr;text-align:center}.brand{justify-content:center}.actions{justify-content:center}.meta-grid{grid-template-columns:1fr 1fr}.friendly-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.grade-hero{grid-template-columns:1fr}.gh-arrow{transform:rotate(90deg)}}
+
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff!important;color:#000!important}
+  header,.quick-bar,.filters-panel,.details,.no-print,.modal,.rased-credit,#afUnifiedBar,.af-unified-bar,#afSchoolsUmbrellaFoot{display:none!important}
+  .print-only-header{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;font-size:9pt}
+  .print-only-header img{width:46px;height:46px;object-fit:contain;border-radius:50%;border:1.5px solid #000;filter:grayscale(100%) contrast(1.2)}
+  .wrap{width:100%!important;margin:0!important}
+  .stats{grid-template-columns:repeat(5,1fr)!important;gap:6px!important;margin-bottom:8px!important}
+  .stat{border:1px solid #000!important;box-shadow:none!important;padding:6px!important;border-radius:4px!important}
+  .stat b{color:#000!important;font-size:14pt!important}
+  .panel{border:0!important;box-shadow:none!important;margin:0!important}
+  .phead{background:#fff!important;border:0!important;padding:0 0 6px!important}
+  .pbody{padding:0!important}
+  .table{overflow:visible!important;border:0!important}
+  table{min-width:0!important;width:100%!important;border:1.5px solid #000!important}
+  th,td{border:1px solid #111!important;color:#000!important;background:#fff!important;padding:4px 5px!important;font-size:8pt!important;position:static!important}
+  th{background:#eaeaea!important;font-weight:800!important}
+  th:last-child,td:last-child{display:none!important}
+  .pill,.reason-tag,.diff-badge{background:#fff!important;color:#000!important;border:1px solid #333!important}
+}
 </style>
 <link rel="stylesheet" href="rased-theme.css">
-
 <!-- alfalah-unified-assets:start -->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -28,62 +158,262 @@ header{background:linear-gradient(135deg,#082942,#0d3f67 60%,#176292);color:#fff
 <link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
 <script src="/alfalah-unified.js?v=20261223" defer></script>
 <!-- alfalah-unified-assets:end -->
-</head><body>
-<header><div class="head"><div class="brand"><img src="logo.jpeg"><div><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد</p></div></div><div class="center"><small>الحوكمة والمتابعة</small><h2>سجل التدقيق المركزي</h2></div><div class="actions"><button class="hbtn" onclick="location.href='control-center.html'">🎛️ مركز التحكم</button><button class="hbtn" onclick="window.print()">🖨 طباعة</button><button class="hbtn" style="border-color:#ffb9b4;background:#9f2f2b55" onclick="openPurge()">🗑️ إدارة السجل</button></div></div></header>
-<main class="wrap">
-<section class="stats"><div class="stat"><small>إجمالي العمليات</small><b id="sTotal">0</b></div><div class="stat"><small>عمليات اليوم</small><b id="sToday">0</b></div><div class="stat"><small>عمليات الحذف</small><b id="sDelete">0</b></div><div class="stat"><small>المستخدمون النشطون</small><b id="sActors">0</b></div></section>
-<section class="panel"><div class="phead"><div class="ptitle">البحث والتصفية</div><div class="psub">يمكن البحث في السجل وعرض التفاصيل بصيغة مبسطة. تفريغ السجل متاح للإدارة من زر «إدارة السجل».</div></div><div class="pbody"><div class="filters">
-<div class="field"><label>بحث</label><input id="q" placeholder="المستخدم، الطالب، المعلم، العملية..." oninput="render()"></div>
-<div class="field"><label>نوع العملية</label><select id="actionFilter" onchange="render()"><option value="">كل العمليات</option></select></div>
-<div class="field"><label>نوع السجل</label><select id="entityFilter" onchange="render()"><option value="">كل الأنواع</option></select></div>
-<div class="field"><label>المستخدم</label><select id="actorFilter" onchange="render()"><option value="">كل المستخدمين</option></select></div>
-<div class="field"><label>التاريخ</label><input id="dateFilter" type="date" onchange="render()"></div><button class="btn" onclick="clearFilters()">مسح الفلاتر</button>
-</div></div></section>
-<section class="panel"><div class="phead"><div class="ptitle">سجل العمليات</div><div class="psub" id="countLabel">—</div></div><div class="pbody"><div class="table"><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>المستخدم</th><th>العملية</th><th>النوع</th><th>العنصر</th><th>تفاصيل</th></tr></thead><tbody id="body"></tbody></table></div></div></section>
-</main>
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mcard"><div class="mhead"><h3 id="modalTitle">تفاصيل العملية</h3><button class="close" onclick="closeModal()">×</button></div><div class="mbody"><div id="meta" style="font-size:12px;line-height:1.8;margin-bottom:10px"></div><div class="friendly-grid"><div class="box"><h4>قبل العملية</h4><div id="beforeBox" class="friendly-list">—</div></div><div class="box"><h4>بعد العملية</h4><div id="afterBox" class="friendly-list">—</div></div></div><div class="box" style="margin-top:10px"><h4>ملاحظات</h4><div id="detailsBox">—</div></div></div></div></div>
+</head>
+<body>
+<div class="print-only-header">
+  <div style="text-align:right;font-weight:700">المملكة العربية السعودية<br>وزارة التعليم<br>تعليم المنطقة الشرقية</div>
+  <div style="text-align:center"><img src="logo.jpeg" alt="شعار المدرسة"><div style="font-size:13pt;font-weight:900">مدارس الفلاح الأهلية</div><div style="font-size:9.5pt;font-weight:800">سجل التدقيق المركزي — تصميم محمد عامر أحمد</div></div>
+  <div style="text-align:left;font-weight:700">نظام راصد الإلكتروني<br>العام الدراسي: 1448هـ<br><span id="printDateStr"></span></div>
+</div>
 
-<div class="modal" id="purgeModal" onclick="if(event.target===this)closePurge()"><div class="mcard" style="width:min(620px,96vw)"><div class="mhead"><h3>إدارة سجل التدقيق</h3><button class="close" onclick="closePurge()">×</button></div><div class="mbody">
-<div style="background:#fff5f3;border:1px solid #efc8c4;border-radius:12px;padding:12px;line-height:1.8;font-size:12px;color:#85322e;font-weight:800">الحذف نهائي. سيُترك سجل واحد فقط يثبت أن الإدارة قامت بتفريغ السجل ووقت التنفيذ.</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
-<button class="danger-btn" onclick="purgeAudit('30')">حذف ما قبل 30 يومًا</button>
-<button class="danger-btn" onclick="purgeAudit('90')">حذف ما قبل 90 يومًا</button>
-<button class="danger-btn" style="grid-column:1/-1;background:#a9312c;color:#fff" onclick="purgeAudit('all')">تفريغ السجل بالكامل</button>
-</div></div></div></div>
+<header>
+  <div class="head">
+    <div class="brand">
+      <img src="logo.jpeg" alt="شعار مدارس الفلاح الأهلية">
+      <div><h1>مدارس الفلاح الأهلية</h1><p>نظام راصد — الحوكمة والمتابعة</p></div>
+    </div>
+    <div class="center">
+      <small>لوحة الإدارة العليا</small>
+      <h2>🛡️ سجل التدقيق المركزي</h2>
+    </div>
+    <div class="actions">
+      <button class="hbtn" onclick="location.href='admin.html'">🏠 الإدارة</button>
+      <button class="hbtn" onclick="location.href='control-center.html'">🎛️ مركز التحكم</button>
+      <button class="hbtn gold" onclick="exportCsv()">📊 تصدير Excel</button>
+      <button class="hbtn" onclick="prepareAndPrint()">🖨️ طباعة</button>
+      <button class="hbtn danger" onclick="openPurge()">🗑️ إدارة السجل</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><small>إجمالي العمليات</small><b id="sTotal">0</b></div>
+    <div class="stat"><small>عمليات اليوم</small><b id="sToday">0</b></div>
+    <div class="stat gold"><small>تعديلات الإدارة على الدرجات</small><b id="sOverrides">0</b></div>
+    <div class="stat danger"><small>عمليات الحذف</small><b id="sDelete">0</b></div>
+    <div class="stat"><small>المستخدمون النشطون</small><b id="sActors">0</b></div>
+  </section>
+
+  <section class="panel filters-panel">
+    <div class="phead">
+      <div>
+        <div class="ptitle">البحث والتصفية السريعة</div>
+        <div class="psub">يعرض السجل تلقائيًا جميع تعديلات الإدارة على الدرجات، الدرجة قبل وبعد، وسبب التعديل لكل عملية.</div>
+      </div>
+      <button class="hbtn" style="background:var(--green-soft);color:var(--green-deep);border-color:var(--line)" onclick="load()">🔄 تحديث السجل</button>
+    </div>
+    <div class="pbody">
+      <div class="quick-bar" id="quickBar">
+        <button type="button" class="qpill active" data-q="all">الكل</button>
+        <button type="button" class="qpill" data-q="override">🚨 تعديلات الإدارة (مع السبب)</button>
+        <button type="button" class="qpill" data-q="improvement">📈 تحسين الدرجات</button>
+        <button type="button" class="qpill" data-q="teacher_grade">📝 رصد وتعديل المعلمين</button>
+        <button type="button" class="qpill" data-q="delete">🗑️ عمليات الحذف</button>
+        <button type="button" class="qpill" data-q="today">📅 اليوم فقط</button>
+      </div>
+      <div class="filters">
+        <div class="field"><label>بحث شامل (طالب، درجة، سبب، مادة، معلم، مستخدم...)</label><input id="q" placeholder="ابحث باسم الطالب أو سبب التعديل أو المستخدم..." oninput="render()"></div>
+        <div class="field"><label>نوع العملية</label><select id="actionFilter" onchange="render()"><option value="">كل العمليات</option></select></div>
+        <div class="field"><label>نوع السجل</label><select id="entityFilter" onchange="render()"><option value="">كل الأنواع</option></select></div>
+        <div class="field"><label>المستخدم</label><select id="actorFilter" onchange="render()"><option value="">كل المستخدمين</option></select></div>
+        <div class="field"><label>التاريخ</label><input id="dateFilter" type="date" onchange="render()"></div>
+        <button class="btn" onclick="clearFilters()">مسح الفلاتر</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="phead">
+      <div>
+        <div class="ptitle">سجل العمليات الموثقة</div>
+        <div class="psub" id="countLabel">—</div>
+      </div>
+    </div>
+    <div class="pbody">
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th style="width:140px">التاريخ والوقت</th>
+              <th>المستخدم</th>
+              <th>العملية</th>
+              <th>العنصر / الطالب / الاختبار</th>
+              <th style="width:135px">قبل ← بعد</th>
+              <th>السبب / الملاحظات</th>
+              <th style="width:72px">التفاصيل</th>
+            </tr>
+          </thead>
+          <tbody id="body"><tr><td colspan="8"><div class="empty">جارٍ تحميل سجل التدقيق...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="mcard">
+    <div class="mhead"><h3 id="modalTitle">تفاصيل العملية</h3><button class="close" onclick="closeModal()">×</button></div>
+    <div class="mbody">
+      <div id="meta" class="meta-grid"></div>
+      <div id="gradeHeroWrap"></div>
+      <div id="reasonWrap"></div>
+      <div class="friendly-grid">
+        <div class="box"><h4>📋 قبل التعديل</h4><div id="beforeBox" class="friendly-list">—</div></div>
+        <div class="box"><h4>✅ بعد التعديل</h4><div id="afterBox" class="friendly-list">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="purgeModal" onclick="if(event.target===this)closePurge()">
+  <div class="mcard" style="width:min(620px,96vw)">
+    <div class="mhead"><h3>إدارة سجل التدقيق</h3><button class="close" onclick="closePurge()">×</button></div>
+    <div class="mbody">
+      <div style="background:#fff5f3;border:1.5px solid #efc8c4;border-radius:12px;padding:12px;line-height:1.8;font-size:12.5px;color:#85322e;font-weight:800">الحذف نهائي ولا يمكن التراجع عنه. سيُترك سجل واحد فقط يثبت قيام الإدارة بتفريغ السجل ووقت التنفيذ.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
+        <button class="danger-btn" onclick="purgeAudit('30')">حذف ما قبل 30 يومًا</button>
+        <button class="danger-btn" onclick="purgeAudit('90')">حذف ما قبل 90 يومًا</button>
+        <button class="danger-btn" style="grid-column:1/-1;background:var(--danger);color:#fff" onclick="purgeAudit('all')">تفريغ السجل بالكامل</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd",storageBucket:"results2026-7c0dd.firebasestorage.app",messagingSenderId:"241421115694",appId:"1:241421115694:web:96f55fd9fd1d5b18b31abf"};firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
-const el=id=>document.getElementById(id);let logs=[];
+const firebaseConfig={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd",storageBucket:"results2026-7c0dd.firebasestorage.app",messagingSenderId:"241421115694",appId:"1:241421115694:web:96f55fd9fd1d5b18b31abf"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+const el=id=>document.getElementById(id);
+let logs=[];
+let quickMode="all";
+
 const ACTION_LABELS={
-student_create:"إضافة طالب",student_update:"تعديل طالب",student_delete:"حذف طالب",
-teacher_create:"إضافة معلم",teacher_update:"تعديل معلم",teacher_delete:"حذف معلم",
-supervisor_create:"إضافة حساب إشراف",supervisor_update:"تعديل حساب إشراف",supervisor_delete:"حذف حساب إشراف",
-grading_window_create:"إنشاء فترة رصد",grading_window_update:"تعديل فترة رصد",grading_window_delete:"حذف فترة رصد",
-grading_lock_create:"إيقاف الرصد",grading_lock_release:"إعادة فتح الرصد",
-test_create:"إنشاء اختبار",test_update:"تعديل اختبار",test_delete:"حذف اختبار",
-grade_create:"رصد درجة",grade_save:"رصد درجة",grade_update:"تعديل درجة",grade_delete:"حذف درجة",
-grades_save:"حفظ درجات",attendance_update:"تعديل حالة حضور",
-audit_log_purge:"تفريغ سجل التدقيق"
+  student_create:"إضافة طالب",student_update:"تعديل طالب",student_delete:"حذف طالب",
+  teacher_create:"إضافة معلم",teacher_update:"تعديل معلم",teacher_delete:"حذف معلم",
+  supervisor_create:"إضافة حساب إشراف",supervisor_update:"تعديل حساب إشراف",supervisor_delete:"حذف حساب إشراف",
+  grading_window_create:"إنشاء فترة رصد",grading_window_update:"تعديل فترة رصد",grading_window_delete:"حذف فترة رصد",
+  grading_lock_create:"إيقاف الرصد",grading_lock_release:"إعادة فتح الرصد",
+  test_create:"إنشاء اختبار",test_update:"تعديل اختبار",test_delete:"حذف اختبار",
+  grade_create:"رصد درجة",grade_save:"رصد درجة",grade_update:"تعديل درجة",grade_delete:"حذف درجة",
+  grades_save:"حفظ درجات",grades_bulk_delete:"حذف درجات فصل كامل",
+  admin_grade_override:"تعديل درجة إداريًا",admin_grade_correction:"تصحيح درجة إداريًا",
+  grade_improvement:"تحسين درجة",grade_initial_record:"رصد أول مرة (تحسين)",
+  attendance_update:"تعديل حالة حضور",
+  audit_log_purge:"تفريغ سجل التدقيق"
 };
 const ENTITY_LABELS={student:"طالب",teacher:"معلم",supervisor:"حساب إشراف",gradingWindow:"فترة رصد",gradingLock:"إيقاف رصد",test:"اختبار",grade:"درجة",grades:"درجات",auditLog:"سجل التدقيق"};
+const ROLE_LABELS={admin:"مدير النظام",superadmin:"المدير الأعلى",manager:"مدير",supervisor:"مشرف تربوي",teacher:"معلم",student_counselor:"موجه طلابي",activity_leader:"رائد نشاط"};
 const FIELD_LABELS={
-name:"الاسم",studentName:"اسم الطالب",studentCode:"كود الطالب",code:"الكود",
-grade:"الصف",section:"الفصل",guardianPhone:"جوال ولي الأمر",phone:"الجوال",
-email:"البريد / اسم المستخدم",username:"اسم المستخدم",role:"الدور",
-subjectName:"المادة",subjectId:"رمز المادة",testName:"اسم الاختبار",testId:"الاختبار",
-examCategory:"نوع الاختبار",category:"نوع الاختبار",mark:"الدرجة",fullMark:"الدرجة الكلية",
-attendance:"الحضور",status:"الحالة",reason:"السبب",note:"ملاحظة",active:"مفعل",
-scopeType:"نطاق التطبيق",startAt:"بداية الفترة",endAt:"نهاية الفترة",unlockAt:"إعادة الفتح التلقائي",
-teacherName:"اسم المعلم",teacherEmail:"حساب المعلم",supervisorType:"نوع الإشراف",
-assignedTeacherEmails:"المعلمون المسندون",teacherScopeMode:"نطاق المعلمين",permissions:"الصلاحيات",
-visibleToParent:"ظاهر لولي الأمر",classes:"الفصول",updatedBy:"آخر تعديل بواسطة",createdBy:"أنشأ بواسطة"
+  name:"الاسم",studentName:"اسم الطالب",studentCode:"كود الطالب",code:"الكود",
+  grade:"الصف",section:"الفصل",guardianPhone:"جوال ولي الأمر",phone:"الجوال",
+  email:"البريد / اسم المستخدم",username:"اسم المستخدم",role:"الدور",
+  subjectName:"المادة",subjectId:"رمز المادة",testName:"اسم الاختبار",testId:"الاختبار",
+  examCategory:"نوع الاختبار",category:"نوع الاختبار",testCategory:"تصنيف الاختبار",
+  mark:"الدرجة",originalMark:"الدرجة الأصلية",firstRecordedMark:"أول درجة مرصودة",
+  correctedOriginalMark:"الأصل بعد التصحيح",lastImprovementMark:"آخر درجة تحسين",
+  attemptMark:"درجة المحاولة",fullMark:"الدرجة الكلية",
+  attendance:"الحضور",status:"الحالة",reason:"سبب التعديل",note:"ملاحظة",active:"مفعل",
+  scopeType:"نطاق التطبيق",startAt:"بداية الفترة",endAt:"نهاية الفترة",unlockAt:"إعادة الفتح التلقائي",
+  teacherName:"اسم المعلم",teacherEmail:"حساب المعلم",supervisorType:"نوع الإشراف",
+  assignedTeacherEmails:"المعلمون المسندون",teacherScopeMode:"نطاق المعلمين",permissions:"الصلاحيات",
+  visibleToParent:"ظاهر لولي الأمر",classes:"الفصول",updatedBy:"آخر تعديل بواسطة",createdBy:"أنشأ بواسطة",
+  count:"العدد",deletedCount:"عدد المحذوف",range:"النطاق",remaining:"المتبقي",students:"الطلاب"
 };
-const VALUE_LABELS={present:"حاضر",absent:"غائب",all:"الكل",category:"نوع اختبار",test:"اختبار محدد",assigned:"المعلمون المسندون",true:"نعم",false:"لا"};
-function authGet(k){const s=sessionStorage.getItem(k);return s!==null?s:localStorage.getItem(k)}function protect(){const r=String(authGet("currentUserRole")||"").toLowerCase();if(!["admin","superadmin"].includes(r)){alert("سجل التدقيق متاح للإدارة فقط.");location.href="index.html";return false}return true}
-function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}function toDate(v){try{if(!v)return null;const d=typeof v.toDate==="function"?v.toDate():new Date(v);return isNaN(d.getTime())?null:d}catch{return null}}function fmt(v){const d=toDate(v);return d?new Intl.DateTimeFormat("ar-SA",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(d):"—"}function isoDate(v){const d=toDate(v);if(!d)return "";const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}function actionClass(a){return String(a).includes("delete")?"delete":String(a).includes("update")?"update":"create"}
+const VALUE_LABELS={
+  present:"حاضر",absent:"غائب",not_recorded:"لم يُرصد",all:"الكل",category:"نوع اختبار",test:"اختبار محدد",
+  assigned:"المعلمون المسندون",true:"نعم",false:"لا",
+  period1_mid:"منتصف الفترة الأولى",period1_end:"نهاية الفترة الأولى",period1:"اختبار الفترة الأولى",
+  period2_mid:"منتصف الفترة الثانية",period2_end:"نهاية الفترة الثانية",period2:"اختبار الفترة الثانية",
+  unit:"اختبار وحدة",diagnostic:"اختبار تشخيصي",periodic:"اختبار دوري",short:"اختبار قصير",final:"اختبار نهائي"
+};
 
-function niceKey(key){
-  return FIELD_LABELS[key]||String(key||"").replace(/_/g," ");
+function authGet(k){const s=sessionStorage.getItem(k);return s!==null?s:localStorage.getItem(k)}
+function protect(){
+  const r=String(authGet("currentUserRole")||"").trim().toLowerCase();
+  if(!["admin","superadmin"].includes(r)){alert("سجل التدقيق متاح للإدارة فقط.");location.href="index.html";return false}
+  return true;
 }
+function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function toDate(v){try{if(!v)return null;const d=typeof v.toDate==="function"?v.toDate():new Date(v);return isNaN(d.getTime())?null:d}catch{return null}}
+function fmt(v){const d=toDate(v);return d?new Intl.DateTimeFormat("ar-SA",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(d):"—"}
+function isoDate(v){const d=toDate(v);if(!d)return "";const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
+
+function isAdminOverride(x){
+  return ["admin_grade_override","admin_grade_correction"].includes(String(x?.action||""));
+}
+function isImprovement(x){
+  return ["grade_improvement","grade_initial_record"].includes(String(x?.action||""));
+}
+function isTeacherGrade(x){
+  return ["grade_create","grade_save","grade_update","grades_save","attendance_update"].includes(String(x?.action||""));
+}
+function actionClass(a){
+  const s=String(a||"");
+  if(s==="admin_grade_override"||s==="admin_grade_correction")return "override";
+  if(s.includes("improvement")||s==="grade_initial_record")return "improve";
+  if(s.includes("delete")||s.includes("purge"))return "delete";
+  if(s.includes("update")||s.includes("lock"))return "update";
+  return "create";
+}
+
+function normalizeAudit(raw){
+  // Unify all historical writer schemas (admin matrix override, grade-improvement, teacher, monitoring, admin CRUD)
+  const actorObj=(raw.actor&&typeof raw.actor==="object")?raw.actor:{};
+  const actorName=String(raw.actorName||actorObj.name||raw.updatedByName||raw.teacherName||actorObj.username||raw.actorUsername||"—").trim()||"—";
+  const actorUsername=String(raw.actorUsername||actorObj.username||actorObj.email||raw.teacherEmail||"").trim();
+  const actorRole=String(raw.actorRole||actorObj.role||"").trim().toLowerCase();
+  const before=(raw.before!==undefined&&raw.before!==null)?raw.before:(raw.previous!==undefined?raw.previous:null);
+  const after=(raw.after!==undefined&&raw.after!==null)?raw.after:(raw.next!==undefined?raw.next:null);
+  const reason=String(raw.reason||raw.adminOverrideReason||"").trim();
+  const details=String(raw.details||raw.note||"").trim();
+  const combinedReason=reason&&details&&reason!==details?`${reason} — ${details}`:(reason||details||"");
+  const studentLabel=raw.studentName||(raw.studentCode?`كود ${raw.studentCode}`:"");
+  const label=String(raw.label||studentLabel||raw.testName||raw.entityId||"—").trim()||"—";
+  const subParts=[raw.subjectName,raw.grade?(raw.grade+(raw.section?" / "+raw.section:"")):"",raw.testName].filter(Boolean);
+  const subLabel=subParts.join(" — ");
+  const dateObj=toDate(raw.createdAt||raw.timestamp||raw.updatedAt);
+
+  // Extract concise grade diff for table column + modal hero
+  let gradeDiff=null;
+  const isGradeEntity=raw.entityType==="grade"||isAdminOverride(raw)||isImprovement(raw)||isTeacherGrade(raw);
+  if(isGradeEntity&&(before||after)){
+    const fmtGrade=obj=>{
+      if(!obj||typeof obj!=="object")return null;
+      if(obj.attendance==="absent")return "غائب";
+      if(obj.mark!==null&&obj.mark!==undefined&&obj.mark!=="")return String(obj.mark);
+      if(obj.originalMark!==null&&obj.originalMark!==undefined&&obj.originalMark!=="")return String(obj.originalMark);
+      return null;
+    };
+    const bVal=fmtGrade(before);
+    const aVal=fmtGrade(after);
+    if(bVal!==null||aVal!==null){
+      const bNum=Number(bVal),aNum=Number(aVal);
+      const isDown=Number.isFinite(bNum)&&Number.isFinite(aNum)&&aNum<bNum;
+      gradeDiff={before:bVal??"غير مرصود",after:aVal??"غير مرصود",isDown};
+    }
+  }
+
+  return {
+    ...raw,
+    _actorName:actorName,
+    _actorUsername:actorUsername,
+    _actorRole:actorRole,
+    _actorRoleLabel:ROLE_LABELS[actorRole]||actorRole||"",
+    _before:before,
+    _after:after,
+    _reason:reason,
+    _details:details,
+    _combinedReason:combinedReason,
+    _label:label,
+    _subLabel:subLabel,
+    _date:dateObj,
+    _gradeDiff:gradeDiff
+  };
+}
+
+function niceKey(key){return FIELD_LABELS[key]||String(key||"").replace(/_/g," ")}
 function niceScalar(value){
   if(value===null||value===undefined||value==="")return "—";
   if(typeof value==="boolean")return value?"نعم":"لا";
@@ -92,7 +422,7 @@ function niceScalar(value){
     const mapped=VALUE_LABELS[value.toLowerCase()];
     if(mapped)return mapped;
     const d=toDate(value);
-    if(d && /^\d{4}-\d{2}-\d{2}T/.test(value))return fmt(value);
+    if(d&&/^\d{4}-\d{2}-\d{2}T/.test(value))return fmt(value);
     return value;
   }
   return String(value);
@@ -103,8 +433,8 @@ function friendlyValue(value,depth=0){
   if(Array.isArray(value)){
     if(!value.length)return "—";
     return value.map(v=>{
-      if(v && typeof v==="object"){
-        const summary=[v.name,v.subjectName,v.grade,v.section].filter(Boolean).join(" - ");
+      if(v&&typeof v==="object"){
+        const summary=[v.studentName||v.name,v.mark!==undefined?`الدرجة: ${v.mark}`:"",v.subjectName,v.grade,v.section].filter(Boolean).join(" - ");
         return summary||Object.entries(v).slice(0,4).map(([k,val])=>niceKey(k)+": "+niceScalar(val)).join("، ");
       }
       return niceScalar(v);
@@ -120,83 +450,193 @@ function friendlyValue(value,depth=0){
   return niceScalar(value);
 }
 function objectRows(obj,other){
-  if(obj===null||obj===undefined)return '<div class="muted-mini">لا توجد بيانات.</div>';
+  if(obj===null||obj===undefined)return '<div class="muted-mini">لا توجد بيانات سابقة مسجلة.</div>';
   if(typeof obj!=="object")return `<div class="friendly-row"><div class="friendly-key">القيمة</div><div class="friendly-value">${esc(niceScalar(obj))}</div></div>`;
-  const entries=Object.entries(obj).filter(([key])=>![
-    "createdAt","updatedAt","lockedAt","unlockedAt","createdBy","updatedBy"
-  ].includes(key));
+  const entries=Object.entries(obj).filter(([key])=>!["createdAt","updatedAt","lockedAt","unlockedAt","createdBy","updatedBy"].includes(key));
   if(!entries.length)return '<div class="muted-mini">لا توجد بيانات ظاهرة.</div>';
   return entries.map(([key,value])=>{
     const changed=other&&typeof other==="object"&&JSON.stringify(other[key])!==JSON.stringify(value);
-    return `<div class="friendly-row"><div class="friendly-key">${esc(niceKey(key))}</div><div class="friendly-value ${changed?"change":""}">${esc(friendlyValue(value))}</div></div>`;
+    return `<div class="friendly-row"><div class="friendly-key">${esc(niceKey(key))}</div><div class="friendly-value"><span class="${changed?"change":""}">${esc(friendlyValue(value))}</span></div></div>`;
   }).join("");
 }
-function openPurge(){purgeModal.classList.add("open")}
-function closePurge(){purgeModal.classList.remove("open")}
-async function purgeAudit(mode){
-  let message="";
-  if(mode==="all")message="سيتم حذف جميع سجلات التدقيق الحالية. هل أنت متأكد؟";
-  else message=`سيتم حذف السجلات الأقدم من ${mode} يومًا. هل أنت متأكد؟`;
-  if(!confirm(message))return;
 
+function openPurge(){el("purgeModal").classList.add("open")}
+function closePurge(){el("purgeModal").classList.remove("open")}
+async function purgeAudit(mode){
+  const message=mode==="all"?"سيتم حذف جميع سجلات التدقيق الحالية. هل أنت متأكد؟":`سيتم حذف السجلات الأقدم من ${mode} يومًا. هل أنت متأكد؟`;
+  if(!confirm(message))return;
   const confirmWord=prompt('للتأكيد اكتب: مسح السجل');
   if(String(confirmWord||"").trim()!=="مسح السجل"){alert("لم يتم الحذف.");return}
-
   const cutoff=mode==="all"?null:(Date.now()-Number(mode)*86400000);
-  const targets=logs.filter(x=>mode==="all"||((toDate(x.createdAt)?.getTime()||0)<cutoff));
-
+  const targets=logs.filter(x=>mode==="all"||((x._date?.getTime()||0)<cutoff));
   if(!targets.length){alert("لا توجد سجلات مطابقة للحذف.");return}
-
   try{
     for(let i=0;i<targets.length;i+=400){
       const batch=db.batch();
       targets.slice(i,i+400).forEach(x=>batch.delete(db.collection("auditLogs").doc(x.id)));
       await batch.commit();
     }
-
     const actorName=authGet("currentUserName")||authGet("currentUser")||"الإدارة";
     const actorUsername=authGet("currentUserEmail")||authGet("currentUser")||"";
     await db.collection("auditLogs").add({
-      action:"audit_log_purge",
-      entityType:"auditLog",
-      entityId:"auditLogs",
-      label:"سجل التدقيق",
-      actorName:String(actorName),
-      actorUsername:String(actorUsername),
-      actorRole:String(authGet("currentUserRole")||"admin"),
+      action:"audit_log_purge",entityType:"auditLog",entityId:"auditLogs",label:"سجل التدقيق",
+      actorName:String(actorName),actorUsername:String(actorUsername),actorRole:String(authGet("currentUserRole")||"admin"),
       details:mode==="all"?`تم تفريغ السجل بالكامل (${targets.length} سجل)`:`تم حذف السجلات الأقدم من ${mode} يومًا (${targets.length} سجل)`,
-      before:{deletedCount:targets.length,range:mode},
-      after:{remaining:"سجل عملية التفريغ"},
+      before:{deletedCount:targets.length,range:mode},after:{remaining:"سجل عملية التفريغ"},
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-
     closePurge();
     await load();
     alert("تم تنظيف سجل التدقيق بنجاح ✅");
-  }catch(error){
-    console.error(error);
-    alert("تعذر تنظيف السجل. تحقق من صلاحيات Firestore.");
-  }
+  }catch(error){console.error(error);alert("تعذر تنظيف السجل. تحقق من صلاحيات Firestore.")}
 }
 
-async function load(){const snap=await db.collection("auditLogs").get();logs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(toDate(b.createdAt)?.getTime()||0)-(toDate(a.createdAt)?.getTime()||0));fillFilters();render()}
-function fillFilters(){const actions=[...new Set(logs.map(x=>x.action).filter(Boolean))].sort();actionFilter.innerHTML='<option value="">كل العمليات</option>'+actions.map(x=>`<option value="${esc(x)}">${esc(ACTION_LABELS[x]||x)}</option>`).join("");const entities=[...new Set(logs.map(x=>x.entityType).filter(Boolean))].sort();entityFilter.innerHTML='<option value="">كل الأنواع</option>'+entities.map(x=>`<option value="${esc(x)}">${esc(ENTITY_LABELS[x]||x)}</option>`).join("");const actors=[...new Map(logs.filter(x=>x.actorUsername||x.actorName).map(x=>[x.actorUsername||x.actorName,{id:x.actorUsername||x.actorName,name:x.actorName||x.actorUsername}])).values()].sort((a,b)=>a.name.localeCompare(b.name,"ar"));actorFilter.innerHTML='<option value="">كل المستخدمين</option>'+actors.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}
-function clearFilters(){q.value="";actionFilter.value="";entityFilter.value="";actorFilter.value="";dateFilter.value="";render()}
-function render(){const query=q.value.trim().toLowerCase(),a=actionFilter.value,e=entityFilter.value,actor=actorFilter.value,date=dateFilter.value;const rows=logs.filter(x=>{const hay=[x.actorName,x.actorUsername,x.label,x.entityId,ACTION_LABELS[x.action]||x.action,ENTITY_LABELS[x.entityType]||x.entityType,x.details].join(" ").toLowerCase();return(!query||hay.includes(query))&&(!a||x.action===a)&&(!e||x.entityType===e)&&(!actor||(x.actorUsername||x.actorName)===actor)&&(!date||isoDate(x.createdAt)===date)});const today=isoDate(new Date());sTotal.textContent=logs.length;sToday.textContent=logs.filter(x=>isoDate(x.createdAt)===today).length;sDelete.textContent=logs.filter(x=>String(x.action).includes("delete")).length;sActors.textContent=new Set(logs.map(x=>x.actorUsername||x.actorName).filter(Boolean)).size;countLabel.textContent=`عرض ${rows.length} من ${logs.length} عملية`;body.innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(fmt(x.createdAt))}</td><td class="actor"><b>${esc(x.actorName||"—")}</b><small>${esc(x.actorUsername||"")} • ${esc(x.actorRole||"")}</small></td><td><span class="pill ${actionClass(x.action)}">${esc(ACTION_LABELS[x.action]||x.action||"—")}</span></td><td>${esc(ENTITY_LABELS[x.entityType]||x.entityType||"—")}</td><td>${esc(x.label||x.entityId||"—")}</td><td><button class="details" onclick="openDetails('${x.id}')">عرض</button></td></tr>`).join(""):'<tr><td colspan="7"><div class="empty">لا توجد عمليات مطابقة.</div></td></tr>'}
+async function load(){
+  el("body").innerHTML='<tr><td colspan="8"><div class="empty">جارٍ تحديث سجل التدقيق...</div></td></tr>';
+  const snap=await db.collection("auditLogs").get();
+  logs=snap.docs.map(d=>normalizeAudit({id:d.id,...d.data()})).sort((a,b)=>(b._date?.getTime()||0)-(a._date?.getTime()||0));
+  fillFilters();
+  render();
+}
+
+function fillFilters(){
+  const actions=[...new Set(logs.map(x=>x.action).filter(Boolean))].sort();
+  el("actionFilter").innerHTML='<option value="">كل العمليات</option>'+actions.map(x=>`<option value="${esc(x)}">${esc(ACTION_LABELS[x]||x)}</option>`).join("");
+  const entities=[...new Set(logs.map(x=>x.entityType).filter(Boolean))].sort();
+  el("entityFilter").innerHTML='<option value="">كل الأنواع</option>'+entities.map(x=>`<option value="${esc(x)}">${esc(ENTITY_LABELS[x]||x)}</option>`).join("");
+  const actors=[...new Map(logs.filter(x=>x._actorUsername||x._actorName!=="—").map(x=>[x._actorUsername||x._actorName,{id:x._actorUsername||x._actorName,name:x._actorName!=="—"?x._actorName:x._actorUsername}])).values()].sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  el("actorFilter").innerHTML='<option value="">كل المستخدمين</option>'+actors.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+}
+
+function getFilteredRows(){
+  const query=el("q").value.trim().toLowerCase();
+  const a=el("actionFilter").value;
+  const e=el("entityFilter").value;
+  const actor=el("actorFilter").value;
+  const date=el("dateFilter").value;
+  const today=isoDate(new Date());
+  return logs.filter(x=>{
+    if(quickMode==="override"&&!isAdminOverride(x))return false;
+    if(quickMode==="improvement"&&!isImprovement(x))return false;
+    if(quickMode==="teacher_grade"&&!isTeacherGrade(x))return false;
+    if(quickMode==="delete"&&!String(x.action||"").includes("delete")&&!String(x.action||"").includes("purge"))return false;
+    if(quickMode==="today"&&isoDate(x._date)!==today)return false;
+    const hay=[
+      x._actorName,x._actorUsername,x._actorRoleLabel,x._label,x._subLabel,x.entityId,
+      x.studentName,x.studentCode,x.subjectName,x.testName,x.teacherName,
+      ACTION_LABELS[x.action]||x.action,ENTITY_LABELS[x.entityType]||x.entityType,
+      x._reason,x._details,x._gradeDiff?.before,x._gradeDiff?.after
+    ].filter(Boolean).join(" ").toLowerCase();
+    return(!query||hay.includes(query))&&(!a||x.action===a)&&(!e||x.entityType===e)&&(!actor||(x._actorUsername||x._actorName)===actor)&&(!date||isoDate(x._date)===date);
+  });
+}
+
+function clearFilters(){
+  el("q").value="";el("actionFilter").value="";el("entityFilter").value="";el("actorFilter").value="";el("dateFilter").value="";
+  quickMode="all";
+  document.querySelectorAll(".qpill").forEach(b=>b.classList.toggle("active",b.dataset.q==="all"));
+  render();
+}
+
+function render(){
+  const rows=getFilteredRows();
+  const today=isoDate(new Date());
+  el("sTotal").textContent=logs.length;
+  el("sToday").textContent=logs.filter(x=>isoDate(x._date)===today).length;
+  el("sOverrides").textContent=logs.filter(isAdminOverride).length;
+  el("sDelete").textContent=logs.filter(x=>String(x.action||"").includes("delete")||String(x.action||"").includes("purge")).length;
+  el("sActors").textContent=new Set(logs.map(x=>x._actorUsername||x._actorName).filter(v=>v&&v!=="—")).size;
+  el("countLabel").textContent=`عرض ${rows.length} من أصل ${logs.length} عملية`;
+
+  el("body").innerHTML=rows.length?rows.map((x,i)=>{
+    const diffHtml=x._gradeDiff
+      ? `<span class="diff-badge ${x._gradeDiff.isDown?"down":""}"><span class="old">${esc(x._gradeDiff.before)}</span><span class="arr">←</span><span class="new">${esc(x._gradeDiff.after)}</span></span>`
+      : `<span class="muted-mini">—</span>`;
+    const reasonHtml=x._reason
+      ? `<span class="reason-tag">📝 ${esc(x._reason)}</span>`+(x._details&&x._details!==x._reason?`<div class="muted-mini" style="margin-top:2px">${esc(x._details)}</div>`:"")
+      : (x._details?esc(x._details):`<span class="muted-mini">—</span>`);
+    return `<tr class="${isAdminOverride(x)?"is-override":""}">
+      <td><b>${i+1}</b></td>
+      <td style="font-size:11px;white-space:nowrap">${esc(fmt(x._date))}</td>
+      <td class="actor"><b>${esc(x._actorName)}</b><small>${esc([x._actorUsername,x._actorRoleLabel].filter(Boolean).join(" • ")||"—")}</small></td>
+      <td><span class="pill ${actionClass(x.action)}">${esc(ACTION_LABELS[x.action]||x.action||"—")}</span></td>
+      <td class="item-cell"><b>${esc(x._label)}${x.studentCode?` <span class="muted-mini">(${esc(x.studentCode)})</span>`:""}</b><small>${esc(x._subLabel||ENTITY_LABELS[x.entityType]||x.entityType||"—")}</small></td>
+      <td>${diffHtml}</td>
+      <td class="reason-cell">${reasonHtml}</td>
+      <td><button class="details" onclick="openDetails('${esc(x.id)}')">عرض</button></td>
+    </tr>`;
+  }).join(""):'<tr><td colspan="8"><div class="empty">لا توجد عمليات مطابقة للبحث أو التصفية.</div></td></tr>';
+}
+
 function openDetails(id){
   const x=logs.find(v=>v.id===id);if(!x)return;
-  modalTitle.textContent=ACTION_LABELS[x.action]||x.action||"تفاصيل العملية";
-  meta.innerHTML=`<b>المستخدم:</b> ${esc(x.actorName||"—")} &nbsp; | &nbsp; <b>الحساب:</b> ${esc(x.actorUsername||"—")} &nbsp; | &nbsp; <b>التاريخ:</b> ${esc(fmt(x.createdAt))}<br><b>العنصر:</b> ${esc(x.label||x.entityId||"—")} &nbsp; | &nbsp; <b>النوع:</b> ${esc(ENTITY_LABELS[x.entityType]||x.entityType||"—")}`;
-  beforeBox.innerHTML=objectRows(x.before,x.after);
-  afterBox.innerHTML=objectRows(x.after,x.before);
-  detailsBox.textContent=x.details||"لا توجد ملاحظات إضافية.";
-  modal.classList.add("open")
+  el("modalTitle").textContent=(isAdminOverride(x)?"🚨 ":"")+(ACTION_LABELS[x.action]||x.action||"تفاصيل العملية");
+  el("meta").innerHTML=`
+    <div class="meta-box"><small>المنفّذ / المستخدم</small><b>${esc(x._actorName)}</b></div>
+    <div class="meta-box"><small>الحساب / الدور</small><b>${esc([x._actorUsername,x._actorRoleLabel].filter(Boolean).join(" • ")||"—")}</b></div>
+    <div class="meta-box"><small>التاريخ والوقت</small><b>${esc(fmt(x._date))}</b></div>
+    <div class="meta-box"><small>الطالب / العنصر</small><b>${esc(x._label)}${x.studentCode?` (${esc(x.studentCode)})`:""}</b></div>
+    <div class="meta-box"><small>المادة / الاختبار</small><b>${esc(x._subLabel||"—")}</b></div>
+    <div class="meta-box"><small>نوع السجل</small><b>${esc(ENTITY_LABELS[x.entityType]||x.entityType||"—")}</b></div>
+  `;
+  el("gradeHeroWrap").innerHTML=x._gradeDiff?`
+    <div class="grade-hero">
+      <div class="gh-side before"><small>الدرجة قبل التعديل</small><b>${esc(x._gradeDiff.before)}</b></div>
+      <div class="gh-arrow">⬅️</div>
+      <div class="gh-side after"><small>الدرجة بعد التعديل</small><b>${esc(x._gradeDiff.after)}</b></div>
+    </div>
+  `:"";
+  el("reasonWrap").innerHTML=x._reason
+    ? `<div class="reason-banner"><small>سبب التعديل الإداري المسجل</small>${esc(x._reason)}${x._details&&x._details!==x._reason?`<div style="font-size:11.5px;margin-top:4px;color:#6c520d">ملاحظة: ${esc(x._details)}</div>`:""}</div>`
+    : (x._details?`<div class="reason-banner" style="background:#f3f8f6;border-color:#c6dbd2;border-right-color:var(--green);color:var(--ink)"><small style="color:var(--green)">ملاحظات العملية</small>${esc(x._details)}</div>`:"");
+  el("beforeBox").innerHTML=objectRows(x._before,x._after);
+  el("afterBox").innerHTML=objectRows(x._after,x._before);
+  el("modal").classList.add("open");
 }
-function closeModal(){modal.classList.remove("open")}document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});(async()=>{if(!protect())return;try{await load()}catch(e){console.error(e);body.innerHTML='<tr><td colspan="7"><div class="empty">تعذر تحميل سجل التدقيق.</div></td></tr>'}})();
+
+function closeModal(){el("modal").classList.remove("open")}
+
+function prepareAndPrint(){
+  el("printDateStr").textContent="تاريخ الطباعة: "+new Date().toLocaleDateString("en-GB");
+  window.print();
+}
+
+function exportCsv(){
+  const rows=getFilteredRows();
+  if(!rows.length){alert("لا توجد سجلات للتصدير.");return}
+  const csvCell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const header=["#","التاريخ والوقت","المستخدم","الحساب","الدور","العملية","نوع السجل","العنصر/الطالب","كود الطالب","المادة والاختبار","الدرجة قبل","الدرجة بعد","سبب التعديل","ملاحظات"];
+  const lines=[header.map(csvCell).join(",")];
+  rows.forEach((x,i)=>{
+    lines.push([
+      i+1,fmt(x._date),x._actorName,x._actorUsername,x._actorRoleLabel,
+      ACTION_LABELS[x.action]||x.action,ENTITY_LABELS[x.entityType]||x.entityType,
+      x._label,x.studentCode||"",x._subLabel,
+      x._gradeDiff?.before||"",x._gradeDiff?.after||"",x._reason,x._details
+    ].map(csvCell).join(","));
+  });
+  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=`سجل-التدقيق-راصد-${isoDate(new Date())}.csv`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+document.querySelectorAll(".qpill").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    quickMode=btn.dataset.q;
+    document.querySelectorAll(".qpill").forEach(b=>b.classList.toggle("active",b===btn));
+    render();
+  });
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closePurge()}});
+(async()=>{
+  if(!protect())return;
+  try{await load()}
+  catch(e){console.error(e);el("body").innerHTML='<tr><td colspan="8"><div class="empty">تعذر تحميل سجل التدقيق. تحقق من الاتصال أو الصلاحيات.</div></td></tr>'}
+})();
 </script>
-<footer class="rased-credit" lang="ar" dir="rtl">تصميم محمد عامر أحمد</footer>
-
-
+<footer class="rased-credit" lang="ar" dir="rtl">تصميم محمد عامر أحمد — نظام راصد — مدارس الفلاح الأهلية</footer>
 
 <!-- alfalah-designer-credit:start -->
 <style id="alfalah-designer-credit-style">

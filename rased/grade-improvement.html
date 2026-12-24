@@ -196,13 +196,18 @@ async function saveAllImprovements(){
     teacherName,actorEmail:account,actorName,actorRole:role,
     type:adminCorrection?"admin_correction":firstEntry?"initial_record":"improvement",...(adminCorrection?{reason:correctionReason}:{})};
    const auditRef=db.collection("auditLogs").doc();
+   const subjName=subjects.find(a=>a.id===String(test.subjectId))?.name||"";
+   const prevObj=old?{mark:before,attendance:old.attendance,originalMark:old.originalMark??null}:null;
+   const nextObj={mark:approved,attendance:"present",attemptMark:x.mark};
    auditRows.push({ref:auditRef,data:{action:adminCorrection?"admin_grade_correction":firstEntry?"grade_initial_record":"grade_improvement",
-    entityType:"grade",entityId:refs[i].id,studentCode:String(x.student.code),
-    studentName:x.student.name||"",testId:test.id,testName:test.name||"",
-    subjectName:subjects.find(a=>a.id===String(test.subjectId))?.name||"",
+    entityType:"grade",entityId:refs[i].id,label:x.student.name||String(x.student.code),
+    studentCode:String(x.student.code),studentName:x.student.name||"",
+    grade:el("grade").value,section:el("section").value,
+    testId:test.id,testName:test.name||"",subjectName:subjName,fullMark:Number(test.fullMark||0),
     teacherEmail:selectedTeacher,teacherName,actorUsername:account,actorName,actorRole:role,
-    previous:old?{mark:before,attendance:old.attendance,originalMark:old.originalMark??null}:null,
-    next:{mark:approved,attemptMark:x.mark},originalMark:original,...(adminCorrection?{reason:correctionReason}:{}),
+    before:prevObj,after:nextObj,previous:prevObj,next:{mark:approved,attemptMark:x.mark},
+    originalMark:original,...(adminCorrection?{reason:correctionReason}:{}),
+    details:(adminCorrection?"تصحيح إداري":"تحسين درجة")+` (${subjName} — ${test.name||""})`,
     createdAt:firebase.firestore.FieldValue.serverTimestamp()}});
    const fields={teacherEmail:selectedTeacher,teacherName,
     originalMark:correctedBaseline,correctedOriginalMark:adminCorrection?x.mark:(old?.correctedOriginalMark!==undefined?old.correctedOriginalMark:old?.adminOverride===true?before:correctedBaseline),originalAttendance:adminCorrection?"present":(old?.originalAttendance||(old?old.attendance:"not_recorded")),
