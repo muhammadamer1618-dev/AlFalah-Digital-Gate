@@ -8,6 +8,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="final-exam-schedules-data.js?v=20261224-2"></script>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 
 <style>
@@ -2366,6 +2367,42 @@ onclick="clearCurrentTeacherAssignments()">
 <div class="box-title">🗓️ جدول الاختبارات</div>
 <div class="box-body">
 
+<!-- Smart Visibility Control Panel -->
+<div id="examScheduleControlPanel" style="background:linear-gradient(135deg,#f3faf7 0%,#fbf7ea 100%);border:2px solid #c9972c;border-radius:16px;padding:16px 18px;margin-bottom:18px;box-shadow:0 8px 22px rgba(0,76,63,.08)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div>
+      <h3 style="margin:0;color:#00332b;font-size:16px;font-weight:900">🎛️ التحكم الذكي في الجدول المعروض لولي الأمر والطالب</h3>
+      <small style="color:#4b635c;font-weight:700">يتحكم مباشرةً فيما يظهر في صفحة «جدول الاختبارات» وداخل صفحة «بيانات الطالب / ولي الأمر»</small>
+    </div>
+    <span id="examScheduleActiveBadge" style="padding:4px 12px;border-radius:999px;background:#004c3f;color:#fff;font-size:12px;font-weight:800">النشط: النهائي الرسمي (12 صفًا)</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px">
+    <label style="display:flex;align-items:flex-start;gap:10px;background:#fff;border:1.5px solid #cfe0d9;border-radius:12px;padding:11px 12px;cursor:pointer">
+      <input type="checkbox" id="esShowOfficialFinal" checked style="width:18px;height:18px;margin-top:2px;accent-color:#004c3f">
+      <span>
+        <strong style="display:block;color:#00332b;font-size:13.5px">عرض الجداول النهائية الرسمية (12 صفًا)</strong>
+        <small style="color:#5a7069;font-size:11.5px;line-height:1.5">اختبارات نهاية الفصل الأول 1448 هـ بالتواريخ والفترات والتعليمات وصور البوستر الرسمية.</small>
+      </span>
+    </label>
+    <label style="display:flex;align-items:flex-start;gap:10px;background:#fff;border:1.5px solid #cfe0d9;border-radius:12px;padding:11px 12px;cursor:pointer">
+      <input type="checkbox" id="esShowLegacyCustom" style="width:18px;height:18px;margin-top:2px;accent-color:#c9972c">
+      <span>
+        <strong style="display:block;color:#00332b;font-size:13.5px">عرض الجداول المرنة أدناه (مثل الفترة الأولى)</strong>
+        <small style="color:#5a7069;font-size:11.5px;line-height:1.5">أغلق هذا الخيار لإخفاء الجداول القديمة فورًا عن ولي الأمر دون حذفها.</small>
+      </span>
+    </label>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="btn-primary" type="button" onclick="saveExamScheduleDisplaySettings()" style="background:#004c3f;border-color:#00332b">💾 حفظ إعدادات الظهور</button>
+    <button class="btn-warning" type="button" onclick="hideAllLegacyExamSchedules()" style="background:#b47b12;color:#fff">🙈 إخفاء كل الجداول القديمة</button>
+    <button class="btn-success" type="button" onclick="importOfficialFinalSchedulesToFirestore()">📥 استيراد الـ 12 جدول نهائي للقائمة</button>
+    <a class="btn-light" href="exam-schedule.html?v=20261224-2" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:9px;border:1.5px solid #004c3f;color:#004c3f;font-weight:800">🔗 معاينة صفحة ولي الأمر</a>
+  </div>
+  <div id="examScheduleDisplayStatus" class="status" style="margin-top:10px"></div>
+</div>
+
 <div class="note">
 هذا الجدول مستقل تمامًا عن <strong>الاختبارات الإلكترونية</strong> و<strong>النتائج والدرجات</strong>.
 لن يتم إنشاء أو تعديل أي سجل داخل <strong>tests</strong> أو <strong>grades</strong>.
@@ -2392,10 +2429,11 @@ onclick="clearCurrentTeacherAssignments()">
 <div id="examScheduleStatus" class="status"></div>
 
 <div class="table-wrap exam-schedule-list">
-<table style="min-width:850px">
+<table style="min-width:960px">
 <thead>
 <tr>
 <th>اسم الجدول</th>
+<th>الظهور لولي الأمر</th>
 <th>عدد الأيام</th>
 <th>الأيام والاختبارات</th>
 <th>آخر تحديث</th>
@@ -10879,26 +10917,169 @@ document.addEventListener("keydown",function(event){
  if(event.key==="Escape")closeExamScheduleCopy();
 });
 
+function setExamScheduleDisplayStatus(msg,type="info"){
+ const el=document.getElementById("examScheduleDisplayStatus");
+ if(!el)return;
+ el.textContent=msg||"";
+ el.className=msg?"status show "+type:"status";
+}
+
+function updateExamScheduleActiveBadge(cfg){
+ const badge=document.getElementById("examScheduleActiveBadge");
+ if(!badge)return;
+ const off=cfg.showOfficialFinal!==false;
+ const leg=cfg.showLegacyCustom===true;
+ if(off && !leg){badge.textContent="النشط: النهائي الرسمي فقط (12 صفًا)";badge.style.background="#004c3f";}
+ else if(off && leg){badge.textContent="النشط: النهائي الرسمي + الجداول المرنة";badge.style.background="#0b56b8";}
+ else if(!off && leg){badge.textContent="النشط: الجداول المرنة فقط";badge.style.background="#a17516";}
+ else{badge.textContent="النشط: مخفي حاليًا عن ولي الأمر";badge.style.background="#9b1c1c";}
+}
+
+async function loadExamScheduleDisplaySettings(){
+ try{
+   const doc=await db.collection("systemSettings").doc("examScheduleDisplay").get();
+   const d=doc.exists?(doc.data()||{}):{};
+   const cfg={
+     showOfficialFinal:d.showOfficialFinal!==false,
+     showLegacyCustom:d.showLegacyCustom===true
+   };
+   const offEl=document.getElementById("esShowOfficialFinal");
+   const legEl=document.getElementById("esShowLegacyCustom");
+   if(offEl)offEl.checked=cfg.showOfficialFinal;
+   if(legEl)legEl.checked=cfg.showLegacyCustom;
+   updateExamScheduleActiveBadge(cfg);
+ }catch(e){
+   console.warn("EXAM SCHEDULE DISPLAY LOAD:",e);
+ }
+}
+
+async function saveExamScheduleDisplaySettings(){
+ const cfg={
+   showOfficialFinal:!!document.getElementById("esShowOfficialFinal")?.checked,
+   showLegacyCustom:!!document.getElementById("esShowLegacyCustom")?.checked,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ };
+ try{
+   await db.collection("systemSettings").doc("examScheduleDisplay").set(cfg,{merge:true});
+   updateExamScheduleActiveBadge(cfg);
+   setExamScheduleDisplayStatus("تم حفظ إعدادات الظهور وتطبيقها فورًا على صفحة الطالب وولي الأمر ✅","success");
+ }catch(e){
+   console.error("EXAM SCHEDULE DISPLAY SAVE ERROR:",e);
+   setExamScheduleDisplayStatus("تعذر حفظ الإعدادات: "+e.message,"error");
+ }
+}
+
+async function toggleExamScheduleVisibility(id){
+ const schedule=examSchedules.find(x=>x.id===id);
+ if(!schedule)return;
+ const nextVisible=schedule.visibleToParent===false;
+ try{
+   await db.collection("examSchedules").doc(id).set({
+     visibleToParent:nextVisible,
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   },{merge:true});
+   schedule.visibleToParent=nextVisible;
+   renderExamSchedules();
+   setExamScheduleStatus(nextVisible?"تم إظهار الجدول لولي الأمر ✅":"تم إخفاء الجدول عن ولي الأمر ✅","success");
+ }catch(e){
+   console.error("TOGGLE VISIBILITY ERROR:",e);
+   setExamScheduleStatus("تعذر تغيير حالة الظهور: "+e.message,"error");
+ }
+}
+
+async function hideAllLegacyExamSchedules(){
+ if(!examSchedules.length){
+   setExamScheduleDisplayStatus("لا توجد جداول في القائمة لإخفائها.","info");
+   return;
+ }
+ if(!confirm("هل تريد إخفاء جميع الجداول القديمة في القائمة عن ولي الأمر؟\n(لن يتم حذفها — فقط إخفاؤها وإغلاق خيار الجداول المرنة)"))return;
+ try{
+   const batch=db.batch();
+   examSchedules.forEach(sc=>{
+     if(sc.visibleToParent!==false){
+       batch.set(db.collection("examSchedules").doc(sc.id),{visibleToParent:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+     }
+   });
+   batch.set(db.collection("systemSettings").doc("examScheduleDisplay"),{showLegacyCustom:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await batch.commit();
+   const legEl=document.getElementById("esShowLegacyCustom");
+   if(legEl)legEl.checked=false;
+   await loadExamSchedules();
+   updateExamScheduleActiveBadge({showOfficialFinal:!!document.getElementById("esShowOfficialFinal")?.checked,showLegacyCustom:false});
+   setExamScheduleDisplayStatus("تم إخفاء جميع الجداول القديمة عن ولي الأمر بنجاح ✅","success");
+ }catch(e){
+   console.error("HIDE ALL LEGACY ERROR:",e);
+   setExamScheduleDisplayStatus("تعذر الإخفاء الجماعي: "+e.message,"error");
+ }
+}
+
+async function importOfficialFinalSchedulesToFirestore(){
+ const list=Array.isArray(window.FINAL_EXAM_SCHEDULES)?window.FINAL_EXAM_SCHEDULES:[];
+ if(!list.length){
+   setExamScheduleDisplayStatus("ملف الجداول النهائية غير محمّل.","error");
+   return;
+ }
+ if(!confirm("هل تريد استيراد جداول الاختبارات النهائية الرسمية (الـ 12 صفًا) إلى القائمة أدناه لتتمكن من تعديلها يدويًا؟\n(لن يتم تكرار أي جدول موجود بنفس الاسم)"))return;
+ try{
+   setExamScheduleDisplayStatus("جاري استيراد الجداول...","info");
+   const existingNames=new Set(examSchedules.map(s=>String(s.name||"").trim()));
+   let added=0;
+   const batch=db.batch();
+   const now=firebase.firestore.FieldValue.serverTimestamp();
+   list.forEach(sc=>{
+     const name=`اختبار نهاية الفصل الأول 1448 - ${sc.gradeLabel}`;
+     if(existingNames.has(name))return;
+     const days=(sc.exams||[]).map(ex=>({
+       day:ex.day||"",
+       date:ex.date||"",
+       hijriDate:ex.hijriDate||"",
+       period:ex.period||"",
+       from:ex.from||"",
+       to:ex.to||"",
+       duration:ex.duration||"",
+       subjectName:ex.subject||"",
+       grade:sc.gradeLabel||"",
+       section:""
+     }));
+     const ref=db.collection("examSchedules").doc("final-1448-t1-"+sc.id);
+     batch.set(ref,{name,days,visibleToParent:true,isOfficialFinal:true,createdAt:now,updatedAt:now},{merge:true});
+     added++;
+   });
+   if(added>0)await batch.commit();
+   await loadExamSchedules();
+   setExamScheduleDisplayStatus(added>0?`تم استيراد ${added} جدول نهائي إلى القائمة بنجاح ✅`:"جميع الجداول الـ 12 مستوردة مسبقًا ✅","success");
+ }catch(e){
+   console.error("IMPORT OFFICIAL SCHEDULES ERROR:",e);
+   setExamScheduleDisplayStatus("تعذر الاستيراد: "+e.message,"error");
+ }
+}
+
 function renderExamSchedules(){
  const body=document.getElementById("examSchedulesBody");
  if(!body)return;
  body.innerHTML="";
  if(!examSchedules.length){
-   body.innerHTML="<tr><td colspan='5'>لا توجد جداول اختبارات محفوظة.</td></tr>";
+   body.innerHTML="<tr><td colspan='6'>لا توجد جداول اختبارات محفوظة في القائمة المرنة. (الجداول النهائية الـ 12 مفعّلة من لوحة التحكم أعلاه).</td></tr>";
    return;
  }
  examSchedules.forEach(schedule=>{
    const days=Array.isArray(schedule.days)?schedule.days:[];
+   const visible=schedule.visibleToParent!==false;
+   const visBadge=visible
+     ? `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#e3f5ec;color:#0f5132;font-weight:800;font-size:11.5px;border:1px solid #b5dec8">ظاهر</span>`
+     : `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#f1f3f5;color:#495057;font-weight:800;font-size:11.5px;border:1px solid #d5dbe0">مخفي</span>`;
    const dayHtml=days.map((d,i)=>
-     `<div><strong>${i+1}. ${escapeHtml(d.day||"")}</strong> — ${escapeHtml(d.date||"")} — ${escapeHtml(d.subjectName||"")} — ${escapeHtml(d.grade||"")} / ${escapeHtml(d.section||"")}</div>`
+     `<div><strong>${i+1}. ${escapeHtml(d.day||"")}</strong> — ${escapeHtml(d.date||"")} — ${escapeHtml(d.subjectName||"")} — ${escapeHtml(d.grade||"")}${d.section?(" / "+escapeHtml(d.section)):""}</div>`
    ).join("");
    const tr=document.createElement("tr");
    tr.innerHTML=`
      <td><strong>${escapeHtml(schedule.name||"بدون اسم")}</strong></td>
+     <td style="text-align:center">${visBadge}</td>
      <td>${days.length}</td>
      <td class="exam-schedule-days">${dayHtml||"—"}</td>
      <td>${formatTimestamp(schedule.updatedAt||schedule.createdAt)}</td>
-     <td>
+     <td style="white-space:nowrap">
+       <button class="small-btn ${visible?"btn-light":"btn-success"}" type="button" onclick='toggleExamScheduleVisibility(${JSON.stringify(schedule.id)})'>${visible?"🙈 إخفاء":"👁️ إظهار"}</button>
        <button class="small-btn btn-warning" type="button" onclick='editExamSchedule(${JSON.stringify(schedule.id)})'>تعديل</button>
        <button class="small-btn btn-danger" type="button" onclick='deleteExamSchedule(${JSON.stringify(schedule.id)})'>حذف</button>
      </td>`;
@@ -11330,6 +11511,7 @@ clearGradingWindowForm();
 
 await loadMessageLogs();
 await loadExamSchedules();
+await loadExamScheduleDisplaySettings();
 
 clearExamScheduleForm();
 
