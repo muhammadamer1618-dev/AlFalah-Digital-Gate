@@ -1001,7 +1001,7 @@ tbody tr:nth-child(even){
 }
 
 @media print{
-  @page{size:A4 portrait;margin:4mm}
+  /* normalized: grade sheets print A4 landscape cleanly */
   html,body{width:100%!important;min-height:0!important;overflow:visible!important}
   body{zoom:.9!important}
   .post-grading-panel,.footer-note,.workflow-step-head,#summaryArea,.grading-hint,.danger-zone-teacher,.print-footer{display:none!important}
@@ -1219,6 +1219,9 @@ body{
 <link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
 <script src="/alfalah-unified.js?v=20261223" defer></script>
 <!-- alfalah-unified-assets:end -->
+
+<link rel="stylesheet" href="teacher-polish.css?v=20261224-1">
+<script src="teacher-polish.js?v=20261224-1" defer></script>
 </head>
 
 <body data-rased-workspace="teacher">
