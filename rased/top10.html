@@ -973,13 +973,18 @@ tbody tr:hover{background:#f8fbfd}
           <label>نوع الاختبار</label>
           <select id="categoryFilter" onchange="filtersChanged()">
             <option value="">-- اختر نوع الاختبار --</option>
-            <option value="period1">اختبارات الفترة الأولى</option>
-            <option value="period2">اختبارات الفترة الثانية</option>
-            <option value="diagnostic">اختبار تشخيصي</option>
-            <option value="unit">اختبار وحدة</option>
-            <option value="short">اختبار قصير / عادي</option>
-            <option value="final">اختبار نهائي</option>
-            <option value="other">أخرى / غير مصنف</option>
+            <option value="period1_mid">منتصف الفترة الأولى</option>
+<option value="period1_end">نهاية الفترة الأولى</option>
+<option value="period1">اختبار الفترة الأولى</option>
+<option value="period2_mid">منتصف الفترة الثانية</option>
+<option value="period2_end">نهاية الفترة الثانية</option>
+<option value="period2">اختبار الفترة الثانية</option>
+<option value="unit">اختبار وحدة</option>
+<option value="diagnostic">اختبار تشخيصي</option>
+<option value="periodic">اختبار دوري</option>
+<option value="short">اختبار قصير / عادي</option>
+<option value="final">اختبار نهائي</option>
+<option value="other">أخرى / غير مصنف</option>
           </select>
         </div>
 
@@ -1165,13 +1170,18 @@ firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 
 const TEST_CATEGORY_LABELS={
-  period1:"اختبارات الفترة الأولى",
-  period2:"اختبارات الفترة الثانية",
-  diagnostic:"اختبار تشخيصي",
-  unit:"اختبار وحدة",
-  short:"اختبار قصير / عادي",
-  final:"اختبار نهائي",
-  other:"أخرى / غير مصنف"
+period1_mid:"منتصف الفترة الأولى",
+period1_end:"نهاية الفترة الأولى",
+period1:"اختبار الفترة الأولى",
+period2_mid:"منتصف الفترة الثانية",
+period2_end:"نهاية الفترة الثانية",
+period2:"اختبار الفترة الثانية",
+unit:"اختبار وحدة",
+diagnostic:"اختبار تشخيصي",
+periodic:"اختبار دوري",
+short:"اختبار قصير / عادي",
+final:"اختبار نهائي",
+other:"أخرى / غير مصنف"
 };
 
 let students=[];

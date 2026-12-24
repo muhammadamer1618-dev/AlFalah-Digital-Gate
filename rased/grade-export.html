@@ -89,7 +89,7 @@ function teacherAllowed(t){return !allowedTeachers||allowedTeachers.has(teacherI
 function testOwner(t){return norm(t.teacherEmail||t.teacherUsername||t.createdByEmail)}
 function testApplies(t,s){return Array.isArray(t.classes)&&t.classes.some(c=>txt(c.grade)===txt(s.grade)&&txt(c.section)===txt(s.section))}
 function assignmentApplies(a,s){return txt(a.grade)===txt(s.grade)&&txt(a.section)===txt(s.section)&&txt(a.subjectId)}
-function rawCategory(t){return ["period1","period2","final","diagnostic","unit","short","other"].includes(t.examCategory)?t.examCategory:"other"}
+function rawCategory(t){return ["period1_mid","period1_end","period1","period2_mid","period2_end","period2","unit","diagnostic","periodic","final","short","other"].includes(t.examCategory)?t.examCategory:"other"}
 function category(t){return ["period1","period2","final"].includes(rawCategory(t))?rawCategory(t):"other"}
 function selectedTest(t,scope){return scope==="all"||(scope==="periods"?["period1","period2"].includes(rawCategory(t)):scope==="official"?category(t)!=="other":rawCategory(t)===scope)}
 async function protect(){

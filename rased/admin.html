@@ -2293,10 +2293,15 @@ onclick="clearCurrentTeacherAssignments()">
 <label>نوع الاختبار</label>
 <select id="gradingWindowCategory">
 <option value="">-- اختر النوع --</option>
-<option value="period1">اختبارات الفترة الأولى</option>
-<option value="period2">اختبارات الفترة الثانية</option>
-<option value="diagnostic">اختبار تشخيصي</option>
+<option value="period1_mid">منتصف الفترة الأولى</option>
+<option value="period1_end">نهاية الفترة الأولى</option>
+<option value="period1">اختبار الفترة الأولى</option>
+<option value="period2_mid">منتصف الفترة الثانية</option>
+<option value="period2_end">نهاية الفترة الثانية</option>
+<option value="period2">اختبار الفترة الثانية</option>
 <option value="unit">اختبار وحدة</option>
+<option value="diagnostic">اختبار تشخيصي</option>
+<option value="periodic">اختبار دوري</option>
 <option value="short">اختبار قصير / عادي</option>
 <option value="final">اختبار نهائي</option>
 <option value="other">أخرى / غير مصنف</option>
@@ -2493,13 +2498,18 @@ onclick="clearCurrentTeacherAssignments()">
 <div class="col"><label>تصنيف الاختبار</label>
 <select id="testCategory" onchange="updateTestCreationSummary()">
 <option value="">-- اختر التصنيف --</option>
-<option value="period1">اختبارات الفترة الأولى</option>
-<option value="period2">اختبارات الفترة الثانية</option>
-<option value="diagnostic">اختبار تشخيصي</option>
+<option value="period1_mid">منتصف الفترة الأولى</option>
+<option value="period1_end">نهاية الفترة الأولى</option>
+<option value="period1">اختبار الفترة الأولى</option>
+<option value="period2_mid">منتصف الفترة الثانية</option>
+<option value="period2_end">نهاية الفترة الثانية</option>
+<option value="period2">اختبار الفترة الثانية</option>
 <option value="unit">اختبار وحدة</option>
+<option value="diagnostic">اختبار تشخيصي</option>
+<option value="periodic">اختبار دوري</option>
 <option value="short">اختبار قصير / عادي</option>
 <option value="final">اختبار نهائي</option>
-<option value="other">أخرى</option>
+<option value="other">أخرى / غير مصنف</option>
 </select>
 </div>
 <div class="col"><label>الدرجة النهائية</label><input id="testFullMark" type="number" min="1" step="0.01" oninput="updateTestCreationSummary()"></div>
@@ -2655,13 +2665,18 @@ onclick="clearCurrentTeacherAssignments()">
 <button class="btn-dark" type="button" onclick="setSelectedTestsVisibility(false)">🔒 إخفاء المحدد عن ولي الأمر</button>
 <select id="testBulkCategory" class="test-category-select" title="تعيين تصنيف للاختبارات المحددة">
 <option value="">-- تصنيف المحدد --</option>
-<option value="period1">اختبارات الفترة الأولى</option>
-<option value="period2">اختبارات الفترة الثانية</option>
-<option value="diagnostic">اختبار تشخيصي</option>
+<option value="period1_mid">منتصف الفترة الأولى</option>
+<option value="period1_end">نهاية الفترة الأولى</option>
+<option value="period1">اختبار الفترة الأولى</option>
+<option value="period2_mid">منتصف الفترة الثانية</option>
+<option value="period2_end">نهاية الفترة الثانية</option>
+<option value="period2">اختبار الفترة الثانية</option>
 <option value="unit">اختبار وحدة</option>
+<option value="diagnostic">اختبار تشخيصي</option>
+<option value="periodic">اختبار دوري</option>
 <option value="short">اختبار قصير / عادي</option>
 <option value="final">اختبار نهائي</option>
-<option value="other">أخرى</option>
+<option value="other">أخرى / غير مصنف</option>
 </select>
 <button class="btn-primary" type="button" onclick="setSelectedTestsCategory()">🏷️ تطبيق التصنيف</button>
 <div id="selectedTestsCount" class="test-bulk-count">تم تحديد: 0 اختبار</div>
@@ -7601,13 +7616,18 @@ sectionSelect.value=oldSection;
 
 
 const TEST_CATEGORY_LABELS={
-period1:"اختبارات الفترة الأولى",
-period2:"اختبارات الفترة الثانية",
-diagnostic:"اختبار تشخيصي",
+period1_mid:"منتصف الفترة الأولى",
+period1_end:"نهاية الفترة الأولى",
+period1:"اختبار الفترة الأولى",
+period2_mid:"منتصف الفترة الثانية",
+period2_end:"نهاية الفترة الثانية",
+period2:"اختبار الفترة الثانية",
 unit:"اختبار وحدة",
+diagnostic:"اختبار تشخيصي",
+periodic:"اختبار دوري",
 short:"اختبار قصير / عادي",
 final:"اختبار نهائي",
-other:"أخرى"
+other:"أخرى / غير مصنف"
 };
 
 function normalizeTestCategory(value){

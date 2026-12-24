@@ -1213,8 +1213,6 @@ body{
 
 
 
-<link rel="stylesheet" href="teacher-polish.css?v=20261224-1">
-<script src="teacher-polish.js?v=20261224-1" defer></script>
 
 
 <link rel="stylesheet" href="teacher-polish.css?v=20261224-2">
@@ -2341,10 +2339,15 @@ return p;
 ====================================================== */
 
 const GRADING_CATEGORY_LABELS={
-period1:"اختبارات الفترة الأولى",
-period2:"اختبارات الفترة الثانية",
-diagnostic:"اختبار تشخيصي",
+period1_mid:"منتصف الفترة الأولى",
+period1_end:"نهاية الفترة الأولى",
+period1:"اختبار الفترة الأولى",
+period2_mid:"منتصف الفترة الثانية",
+period2_end:"نهاية الفترة الثانية",
+period2:"اختبار الفترة الثانية",
 unit:"اختبار وحدة",
+diagnostic:"اختبار تشخيصي",
+periodic:"اختبار دوري",
 short:"اختبار قصير / عادي",
 final:"اختبار نهائي",
 other:"أخرى / غير مصنف"
@@ -4867,9 +4870,10 @@ renderMessageLogs();
 }
 
 const messageTestTypeLabels={
- period1:"الفترة الأولى",period2:"الفترة الثانية",diagnostic:"تشخيصي",
- unit:"اختبار وحدة",short:"اختبار قصير / عادي",final:"اختبار نهائي",
- other:"اختبار غير مصنف",general:"رسالة عامة"
+ period1_mid:"منتصف الفترة الأولى",period1_end:"نهاية الفترة الأولى",period1:"اختبار الفترة الأولى",
+ period2_mid:"منتصف الفترة الثانية",period2_end:"نهاية الفترة الثانية",period2:"اختبار الفترة الثانية",
+ unit:"اختبار وحدة",diagnostic:"اختبار تشخيصي",periodic:"اختبار دوري",
+ short:"اختبار قصير / عادي",final:"اختبار نهائي",other:"اختبار غير مصنف",general:"رسالة عامة"
 };
 function messageTestTypes(log,testsById){
  if(log.messageType==="custom")return ["general"];

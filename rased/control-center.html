@@ -526,13 +526,18 @@ const db=firebase.firestore();
 const el=id=>document.getElementById(id);
 
 const CATEGORY_LABELS={
-  period1:"اختبارات الفترة الأولى",
-  period2:"اختبارات الفترة الثانية",
-  diagnostic:"اختبار تشخيصي",
-  unit:"اختبار وحدة",
-  short:"اختبار قصير / عادي",
-  final:"اختبار نهائي",
-  other:"أخرى / غير مصنف"
+period1_mid:"منتصف الفترة الأولى",
+period1_end:"نهاية الفترة الأولى",
+period1:"اختبار الفترة الأولى",
+period2_mid:"منتصف الفترة الثانية",
+period2_end:"نهاية الفترة الثانية",
+period2:"اختبار الفترة الثانية",
+unit:"اختبار وحدة",
+diagnostic:"اختبار تشخيصي",
+periodic:"اختبار دوري",
+short:"اختبار قصير / عادي",
+final:"اختبار نهائي",
+other:"أخرى / غير مصنف"
 };
 
 let students=[],teachers=[],tests=[],grades=[],activities=[],gradingWindows=[],gradingLocks=[];

@@ -532,13 +532,18 @@ tr:nth-child(even){background:#f8fafc}
           <label>نوع الاختبار</label>
           <select id="overviewCategory" onchange="generateComprehensiveReport()">
             <option value="">-- اختر نوع الاختبار --</option>
-            <option value="period1">اختبارات الفترة الأولى</option>
-            <option value="period2">اختبارات الفترة الثانية</option>
-            <option value="diagnostic">اختبار تشخيصي</option>
-            <option value="unit">اختبار وحدة</option>
-            <option value="short">اختبار قصير / عادي</option>
-            <option value="final">اختبار نهائي</option>
-            <option value="other">أخرى / غير مصنف</option>
+            <option value="period1_mid">منتصف الفترة الأولى</option>
+<option value="period1_end">نهاية الفترة الأولى</option>
+<option value="period1">اختبار الفترة الأولى</option>
+<option value="period2_mid">منتصف الفترة الثانية</option>
+<option value="period2_end">نهاية الفترة الثانية</option>
+<option value="period2">اختبار الفترة الثانية</option>
+<option value="unit">اختبار وحدة</option>
+<option value="diagnostic">اختبار تشخيصي</option>
+<option value="periodic">اختبار دوري</option>
+<option value="short">اختبار قصير / عادي</option>
+<option value="final">اختبار نهائي</option>
+<option value="other">أخرى / غير مصنف</option>
           </select>
         </div>
         <div>
@@ -627,13 +632,18 @@ tr:nth-child(even){background:#f8fafc}
           <label>نوع الاختبار</label>
           <select id="detailCategoryFilter" onchange="detailCategoryChanged()" disabled>
             <option value="">-- اختر النوع --</option>
-            <option value="period1">اختبارات الفترة الأولى</option>
-            <option value="period2">اختبارات الفترة الثانية</option>
-            <option value="diagnostic">اختبار تشخيصي</option>
-            <option value="unit">اختبار وحدة</option>
-            <option value="short">اختبار قصير / عادي</option>
-            <option value="final">اختبار نهائي</option>
-            <option value="other">أخرى / غير مصنف</option>
+            <option value="period1_mid">منتصف الفترة الأولى</option>
+<option value="period1_end">نهاية الفترة الأولى</option>
+<option value="period1">اختبار الفترة الأولى</option>
+<option value="period2_mid">منتصف الفترة الثانية</option>
+<option value="period2_end">نهاية الفترة الثانية</option>
+<option value="period2">اختبار الفترة الثانية</option>
+<option value="unit">اختبار وحدة</option>
+<option value="diagnostic">اختبار تشخيصي</option>
+<option value="periodic">اختبار دوري</option>
+<option value="short">اختبار قصير / عادي</option>
+<option value="final">اختبار نهائي</option>
+<option value="other">أخرى / غير مصنف</option>
           </select>
         </div>
 
@@ -877,13 +887,18 @@ const GRADE_ORDER=[
 const SECTION_ORDER=["أ","ب","ج","د"];
 
 const TEST_CATEGORY_LABELS={
-  period1:"اختبارات الفترة الأولى",
-  period2:"اختبارات الفترة الثانية",
-  diagnostic:"اختبار تشخيصي",
-  unit:"اختبار وحدة",
-  short:"اختبار قصير / عادي",
-  final:"اختبار نهائي",
-  other:"أخرى / غير مصنف"
+period1_mid:"منتصف الفترة الأولى",
+period1_end:"نهاية الفترة الأولى",
+period1:"اختبار الفترة الأولى",
+period2_mid:"منتصف الفترة الثانية",
+period2_end:"نهاية الفترة الثانية",
+period2:"اختبار الفترة الثانية",
+unit:"اختبار وحدة",
+diagnostic:"اختبار تشخيصي",
+periodic:"اختبار دوري",
+short:"اختبار قصير / عادي",
+final:"اختبار نهائي",
+other:"أخرى / غير مصنف"
 };
 
 function normalizeTestCategory(value){
