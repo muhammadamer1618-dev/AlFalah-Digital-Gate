@@ -417,7 +417,7 @@ button:disabled{opacity:.65;cursor:not-allowed;transform:none}
 <section class="card"><h2>بيانات الخطة الأسبوعية</h2><div class="fields"><label><span id="reportOwnerLabel">اسم المشرف</span><input id="supervisorName" placeholder="اسم المشرف"></label><label>التخصص<input id="specialty" placeholder="التخصص"></label><label>رقم الأسبوع<input id="weekNumber" placeholder="مثال: 10"></label><label>الفترة من<input id="weekFrom" type="date"></label><label>الفترة إلى<input id="weekTo" type="date"></label><label id="generalSupervisorField">اسم المشرف على المدارس<input id="generalSupervisor" value="أحمد سمير"></label><label>اسم المديرة العامة للمجمعات<input id="generalDirector" value="جوهرة الزهراني"></label></div>
 <div class="note">أدخل رقم الأسبوع والفترة وتواريخ الأيام يدويًا. بعد الحفظ سيظهر الأسبوع في قائمة الأسابيع المحفوظة، ويمكنك الرجوع إليه وتعديله أو حذفه في أي وقت.</div><input type="hidden" id="editWeekDocId">
 <div class="week-days" id="dayInputs"></div><div class="actions"><button onclick="saveWeekSettings()">💾 حفظ بيانات الأسبوع</button><button class="secondary" onclick="newWeekForm()">＋ إنشاء أسبوع جديد</button></div><p id="weekMsg" class="status"></p></section>
-<section class="card"><h2>الأسابيع المحفوظة</h2><p class="note">من هنا يمكنك فتح أي أسبوع محفوظ لتعديل بياناته وتواريخه، أو حذف الأسبوع بالكامل. علامات الأعمال والشواهد تُسحب من صفحة متابعة أعمال الإشراف الأصلية، وتعديلها أو حذفها يتم من هناك.</p><div class="scroll"><table class="listing"><thead><tr><th>رقم الأسبوع</th><th>الفترة</th><th id="savedWeekOwnerLabel">اسم المشرف</th><th>الإجراءات</th></tr></thead><tbody id="weeksBody"><tr><td colspan="4">جارٍ تحميل الأسابيع...</td></tr></tbody></table></div><p id="weeksMsg" class="status"></p></section>
+<section class="card"><h2>الأسابيع المحفوظة</h2><p class="note">من هنا يمكنك فتح أي أسبوع محفوظ لتعديل بياناته وتواريخه، أو تنزيل أي أسبوع PDF مباشرة، أو حفظ جميع الأسابيع المحفوظة دفعة واحدة في ملف PDF ملوّن واحد مرتب تصاعديًا. علامات الأعمال والشواهد تُسحب من صفحة متابعة أعمال الإشراف الأصلية، وتعديلها أو حذفها يتم من هناك.</p><div class="export-toolbar"><div class="export-toolbar-actions"><button type="button" class="gold-btn" id="batchWeeksPdfBtn" onclick="saveAllSavedWeeksPdf()" disabled>📚 حفظ جميع الأسابيع PDF (0)</button><button type="button" id="batchWeeksPrintBtn" onclick="printAllSavedWeeks()" disabled>🖨️ طباعة جميع الأسابيع (0)</button></div><div id="weeksExportStatus" class="export-status" role="status"></div></div><div class="scroll"><table class="listing"><thead><tr><th>رقم الأسبوع</th><th>الفترة</th><th id="savedWeekOwnerLabel">اسم المشرف</th><th>الإجراءات</th></tr></thead><tbody id="weeksBody"><tr><td colspan="4">جارٍ تحميل الأسابيع...</td></tr></tbody></table></div><p id="weeksMsg" class="status"></p></section>
 <section class="card"><h2>📄 معاينة وتصدير التقرير الأسبوعي (A4 أفقي)</h2><div class="export-toolbar"><div class="export-toolbar-actions"><button type="button" class="gold-btn" id="saveWeeklyPdfBtn" onclick="saveWeeklyPdf()">📄 حفظ PDF ملوّن (A4 أفقي)</button><button type="button" class="secondary" id="saveWeeklyPngBtn" onclick="saveWeeklyPng()">🖼️ حفظ صورة ملوّنة</button><button type="button" onclick="printWeekly()">🖨️ طباعة (أبيض وأسود) – A4 أفقي</button><button type="button" class="secondary" onclick="renderWeekly()">🔄 تحديث التقرير</button></div><div id="weeklyExportStatus" class="export-status" role="status"></div></div><div class="scroll screen-report" id="weeklyPreview"></div></section>
 </main>
 <script>
@@ -743,10 +743,151 @@ async function deleteSavedWeek(id){
  el("weeksMsg").textContent="تم حذف الأسبوع من التقارير المحفوظة.";
  await loadSavedWeeks();
 }
+function setWeeksExportStatus(msg,isError=false){
+ const box=el("weeksExportStatus");if(!box)return;
+ if(!msg){box.className="export-status";box.textContent="";return}
+ box.className="export-status show"+(isError?" error":"");
+ box.textContent=msg;
+}
+function updateBatchWeeksButtons(){
+ const total=savedWeeks.length;
+ const pdfBtn=el("batchWeeksPdfBtn"),printBtn=el("batchWeeksPrintBtn");
+ if(pdfBtn){pdfBtn.textContent="📚 حفظ جميع الأسابيع PDF ("+total+")";pdfBtn.disabled=total===0;}
+ if(printBtn){printBtn.textContent="🖨️ طباعة جميع الأسابيع ("+total+")";printBtn.disabled=total===0;}
+}
+function snapshotWeekForm(){
+ const fields=["supervisorName","specialty","weekNumber","weekFrom","weekTo","generalSupervisor","generalDirector"];
+ const values={};
+ fields.forEach(id=>{if(el(id))values[id]=el(id).value;});
+ const dayStates=days.map((_,i)=>({
+  date:el("day"+i)?.value||"",
+  enabled:!!el("dayNoteEnabled"+i)?.checked,
+  text:el("dayNoteText"+i)?.value||""
+ }));
+ return {values,dayStates};
+}
+function restoreWeekForm(snap){
+ if(!snap)return;
+ Object.entries(snap.values).forEach(([id,val])=>{if(el(id))el(id).value=val;});
+ snap.dayStates.forEach((d,i)=>{
+  if(el("day"+i))el("day"+i).value=d.date;
+  if(el("dayNoteEnabled"+i))el("dayNoteEnabled"+i).checked=!!d.enabled;
+  if(el("dayNoteText"+i))el("dayNoteText"+i).value=d.text;
+ });
+}
+function applySavedWeekData(x){
+ const map={supervisorName:x.supervisorName,specialty:x.specialty,weekNumber:x.weekNumber,weekFrom:x.from,weekTo:x.to,generalSupervisor:x.generalSupervisor,generalDirector:x.generalDirector};
+ Object.entries(map).forEach(([id,val])=>{if(el(id))el(id).value=val||"";});
+ days.forEach((_,i)=>{
+  if(el("day"+i))el("day"+i).value=x.dates?.[i]||"";
+  if(el("dayNoteEnabled"+i))el("dayNoteEnabled"+i).checked=!!x.dayNotes?.[i]?.enabled;
+  if(el("dayNoteText"+i))el("dayNoteText"+i).value=x.dayNotes?.[i]?.text||"";
+ });
+}
+function renderSavedWeekHtml(x){
+ const snap=snapshotWeekForm();
+ try{
+  applySavedWeekData(x);
+  return renderWeekly(true);
+ }finally{
+  restoreWeekForm(snap);
+ }
+}
+function sortedSavedWeeksChronological(){
+ return savedWeeks.slice()
+  .filter(x=>norm(x.supervisorEmail)===user)
+  .sort((a,b)=>String(a.from||"").localeCompare(String(b.from||""))||Number(a.weekNumber||0)-Number(b.weekNumber||0)||String(a.weekNumber||"").localeCompare(String(b.weekNumber||"")));
+}
+async function exportWeeklyHtmlListToPdf(weekItems,filename,statusFn){
+ if(typeof window.html2canvas!=="function"||!window.jspdf||!window.jspdf.jsPDF){
+  throw new Error("تعذر تحميل مكتبات تصدير PDF. تحقق من الاتصال وأعد المحاولة.");
+ }
+ const host=document.createElement("div");
+ host.setAttribute("dir","rtl");
+ host.className="screen-report";
+ host.style.cssText="position:fixed;left:-14000px;top:0;width:1150px;padding:0;margin:0;border:0;background:#fff;z-index:-1;pointer-events:none;overflow:visible;";
+ document.body.appendChild(host);
+ try{
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true});
+  const pw=297,ph=210,mg=4,uw=pw-mg*2,uh=ph-mg*2;
+  let totalPages=0;
+  for(let i=0;i<weekItems.length;i++){
+   const item=weekItems[i];
+   if(statusFn)statusFn("جاري تجهيز الأسبوع "+(item.label||i+1)+" ("+(i+1)+" من "+weekItems.length+")...");
+   host.innerHTML=item.html;
+   const imgs=[...host.querySelectorAll("img")];
+   await Promise.all(imgs.map(im=>im.complete?null:new Promise(r=>{im.onload=im.onerror=r;})));
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   const pages=[...host.querySelectorAll(".report-page")];
+   for(let p=0;p<pages.length;p++){
+    pages[p].style.margin="0";
+    pages[p].style.boxShadow="none";
+    const canvas=await window.html2canvas(pages[p],{scale:2.0,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0});
+    if(totalPages>0)pdf.addPage();
+    totalPages++;
+    const imgRatio=canvas.width/canvas.height;
+    let dw=uw,dh=uw/imgRatio;
+    if(dh>uh){dh=uh;dw=uh*imgRatio;}
+    const dx=mg+(uw-dw)/2,dy=mg+(uh-dh)/2;
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.93),"JPEG",dx,dy,dw,dh,undefined,"FAST");
+   }
+  }
+  if(!totalPages)throw new Error("لا توجد صفحات للتصدير.");
+  pdf.save(filename.replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g,"-").slice(0,90)+".pdf");
+  return totalPages;
+ }finally{
+  host.remove();
+ }
+}
+async function saveSingleSavedWeekPdf(id){
+ if(!authorized)return;
+ const x=savedWeeks.find(w=>w.id===id);
+ if(!x||norm(x.supervisorEmail)!==user)return alert("لا يمكنك تنزيل أسبوع مشرف آخر.");
+ const sup=String(x.supervisorName||el("supervisorName")?.value||"المشرف").trim();
+ const fname="خطة-الإشراف-الأسبوعية-أسبوع-"+(x.weekNumber||"—")+"-"+sup;
+ setWeeksExportStatus("جاري تجهيز PDF للأسبوع "+(x.weekNumber||"—")+"...");
+ try{
+  const html=renderSavedWeekHtml(x);
+  const pages=await exportWeeklyHtmlListToPdf([{label:x.weekNumber||"—",html}],fname,m=>setWeeksExportStatus(m));
+  setWeeksExportStatus("✓ تم حفظ الأسبوع "+(x.weekNumber||"—")+" PDF ملوّن ("+pages+(pages===1?" صفحة":" صفحات")+") بنجاح");
+ }catch(err){
+  console.error("Single saved week PDF failed:",err);
+  setWeeksExportStatus("تعذر حفظ ملف PDF: "+(err.message||err),true);
+ }
+}
+async function saveAllSavedWeeksPdf(){
+ if(!authorized)return;
+ const list=sortedSavedWeeksChronological();
+ if(!list.length){alert("لا توجد أسابيع محفوظة للتنزيل.");return}
+ const pdfBtn=el("batchWeeksPdfBtn"),printBtn=el("batchWeeksPrintBtn");
+ if(pdfBtn)pdfBtn.disabled=true;if(printBtn)printBtn.disabled=true;
+ const sup=String(list[0].supervisorName||el("supervisorName")?.value||"المشرف").trim();
+ const fname="جميع-تقارير-الإشراف-الأسبوعية-"+sup+"-"+list.length+"-أسابيع";
+ try{
+  const items=list.map(w=>({label:w.weekNumber||"—",html:renderSavedWeekHtml(w)}));
+  const pages=await exportWeeklyHtmlListToPdf(items,fname,m=>setWeeksExportStatus(m));
+  setWeeksExportStatus("✓ تم حفظ جميع التقارير المحفوظة ("+list.length+" أسبوع / "+pages+" صفحة) في ملف PDF واحد ملوّن");
+ }catch(err){
+  console.error("Batch saved weeks PDF failed:",err);
+  setWeeksExportStatus("تعذر تجهيز ملف التقارير المجمّع: "+(err.message||err),true);
+ }finally{
+  updateBatchWeeksButtons();
+ }
+}
+function printAllSavedWeeks(){
+ if(!authorized)return;
+ const list=sortedSavedWeeksChronological();
+ if(!list.length){alert("لا توجد أسابيع محفوظة للطباعة.");return}
+ const content=list.map(w=>renderSavedWeekHtml(w)).join("\n");
+ openWeeklyPrintWindow(content,"جميع تقارير الإشراف الأسبوعية ("+list.length+")");
+}
 async function loadSavedWeeks(){
  const snap=await db.collection("supervisionWeeklyPlans").get();
  savedWeeks=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>norm(x.supervisorEmail)===user).sort((a,b)=>String(b.from||"").localeCompare(String(a.from||""))||String(b.weekNumber||"").localeCompare(String(a.weekNumber||"")));
- el("weeksBody").innerHTML=savedWeeks.map(x=>'<tr><td>'+esc(x.weekNumber||"—")+'</td><td>'+esc(x.from||"—")+' — '+esc(x.to||"—")+'</td><td>'+esc(x.supervisorName||"—")+'</td><td><button class="secondary" onclick="loadSavedWeek(\''+esc(x.id)+'\')">تعديل / فتح</button> <button class="red" onclick="deleteSavedWeek(\''+esc(x.id)+'\')">حذف الأسبوع</button></td></tr>').join("")||'<tr><td colspan="4">لا توجد أسابيع محفوظة حتى الآن.</td></tr>';
+ el("weeksBody").innerHTML=savedWeeks.map(x=>'<tr><td>'+esc(x.weekNumber||"—")+'</td><td>'+esc(x.from||"—")+' — '+esc(x.to||"—")+'</td><td>'+esc(x.supervisorName||"—")+'</td><td><button class="gold-btn" onclick="saveSingleSavedWeekPdf(\''+esc(x.id)+'\')">📄 PDF</button> <button class="secondary" onclick="loadSavedWeek(\''+esc(x.id)+'\')">تعديل / فتح</button> <button class="red" onclick="deleteSavedWeek(\''+esc(x.id)+'\')">حذف الأسبوع</button></td></tr>').join("")||'<tr><td colspan="4">لا توجد أسابيع محفوظة حتى الآن.</td></tr>';
+ updateBatchWeeksButtons();
 }
 function setWeeklyExportStatus(msg,isError=false){
  const box=el("weeklyExportStatus");if(!box)return;
@@ -826,9 +967,7 @@ async function saveWeeklyPng(){
   if(b1)b1.disabled=false;if(b2)b2.disabled=false;
  }
 }
-function printWeekly(){
- if(!authorized)return;
- const content=renderWeekly(true);
+function openWeeklyPrintWindow(content,title="خطة متابعة أعمال الإشراف الأسبوعية"){
  const css=document.querySelector("style").textContent;
  const bwPrintStyles=`
 @page{size:A4 landscape;margin:4mm}
@@ -878,9 +1017,13 @@ main,.screen-report{max-width:none!important;width:100%!important;margin:0!impor
 #alfalah-designer-credit{display:none!important}
 `;
  const w=window.open("","_blank");if(!w)return alert("اسمح بالنوافذ المنبثقة للطباعة.");
- w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>خطة متابعة أعمال الإشراف الأسبوعية</title><base href="'+esc(location.href)+'"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><style>'+css+bwPrintStyles+'</style></head><body><main><div class="screen-report">'+content+'</div></main></body></html>');
+ w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><base href="'+esc(location.href)+'"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><style>'+css+bwPrintStyles+'</style></head><body><main><div class="screen-report">'+content+'</div></main></body></html>');
  w.document.close();
  w.onload=async()=>{try{if(w.document.fonts)await w.document.fonts.ready;}catch{}w.focus();w.print();};
+}
+function printWeekly(){
+ if(!authorized)return;
+ openWeeklyPrintWindow(renderWeekly(true),"خطة متابعة أعمال الإشراف الأسبوعية");
 }
 async function init(){
  role=norm(sessionStorage.getItem("currentUserRole")||localStorage.getItem("currentUserRole"));
