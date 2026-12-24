@@ -325,16 +325,16 @@ body{
 }
 
 .hero-visit-pill{
-  margin-top:3px;
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
+  margin-top:4px;
+  display:inline-block;
   background:var(--gold);
   color:#1f1602;
-  padding:1px 8px;
+  padding:2px 10px;
   border-radius:999px;
-  font-size:9.5px;
+  font-size:9.8px;
   font-weight:900;
+  line-height:1.45;
+  white-space:nowrap;
 }
 
 /* ===========================
@@ -988,7 +988,7 @@ body{
         <div class="hero-meta">
           <div>العام الدراسي: <strong id="academicYearText">1448هـ</strong></div>
           <div id="termLabelText">الفصل الدراسي الأول</div>
-          <div class="hero-visit-pill">رقم الزيارة: <span id="headerVisitNumber">-</span></div>
+          <div id="headerVisitNumber" class="hero-visit-pill">رقم الزيارة: -</div>
         </div>
       </div>
 
@@ -1288,7 +1288,7 @@ function fillSheet(sheet, v) {
 
   q("academicYearText").textContent = v.academicYear || "1448هـ";
   q("termLabelText").textContent = v.termLabel || "الفصل الدراسي الأول";
-  q("headerVisitNumber").textContent = v.visitNumber || "-";
+  q("headerVisitNumber").textContent = `رقم الزيارة: ${v.visitNumber ?? "-"}`;
   q("teacherCode").textContent = v.teacherCode || "-";
   q("teacherName").textContent = v.teacherName || "-";
   q("grade").textContent = v.grade || "-";
