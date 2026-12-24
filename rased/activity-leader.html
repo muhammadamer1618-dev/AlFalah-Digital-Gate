@@ -728,7 +728,12 @@ renderList();
 
 function renderList(){
 
-el("list").innerHTML=activities.map(a=>`
+const batchBar=activities.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:10px">
+  <a class="btn" style="background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;text-decoration:none" href="activity-report.html?ids=${encodeURIComponent(activities.map(x=>x.id).join(','))}&download=pdf&v=20261224-actpdf" target="_blank">${activities.length>1?`📚 حفظ جميع التقارير PDF (${activities.length})`:'📄 حفظ التقرير PDF'}</a>
+  <a class="btn" style="background:#0b5d4e;color:#fff;text-decoration:none" href="activity-report.html?ids=${encodeURIComponent(activities.map(x=>x.id).join(','))}&v=20261224-actpdf" target="_blank">${activities.length>1?`🖨️ طباعة الكل (${activities.length})`:'🖨️ طباعة'}</a>
+</div>`:'';
+
+el("list").innerHTML=batchBar+(activities.map(a=>`
 <div class="activity">
 <div>
 <strong>${esc(a.title||"نشاط بدون عنوان")}</strong>
@@ -748,13 +753,14 @@ ${(a.classes||[]).map(c=>esc(c.grade+" / "+c.section)).join("، ")}
 ${a.videoUrl?'<div class="muted" style="margin-top:5px">🎥 يوجد فيديو مرفق</div>':""}
 
 <div class="actions">
-<button class="btn primary" onclick="location.href='activity-report.html?id=${a.id}'">📄 عرض التقرير</button>
+<button class="btn primary" onclick="location.href='activity-report.html?id=${a.id}&v=20261224-actpdf'">📄 عرض التقرير</button>
+<a class="btn" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;text-decoration:none;display:inline-block" href="activity-report.html?id=${a.id}&download=pdf&v=20261224-actpdf" target="_blank">📄 حفظ PDF</a>
 ${a.videoUrl?`<button class="btn light" onclick="window.open('${esc(a.videoUrl)}','_blank','noopener')">🎥 فتح الفيديو</button>`:""}
 ${["draft","revision_requested"].includes(a.status)?`<button class="btn gold" onclick="editActivity('${a.id}')">✏️ تعديل</button>`:""}
 ${["draft","revision_requested"].includes(a.status)?`<button class="btn danger" onclick="deleteActivity('${a.id}')">🗑️ حذف التقرير</button>`:""}
 </div>
 </div>
-`).join("") || "لا توجد تقارير حتى الآن.";
+`).join("") || "لا توجد تقارير حتى الآن.");
 
 }
 

@@ -259,11 +259,18 @@ function render(){
   const groups=[...grouped.values()]
     .sort((a,b)=>a.label.localeCompare(b.label,"ar"));
 
-  el('list').innerHTML=groups.map(group=>`
+  el('list').innerHTML=groups.map(group=>{
+    const batchIds=encodeURIComponent(group.items.map(x=>x.id).join(','));
+    const count=group.items.length;
+    return `
     <section class="teacher-group">
       <div class="teacher-group-head">
         <div class="teacher-group-name">${group.key==="__activity_leader__"?"🎯":"👨‍🏫"} ${esc(group.label)}</div>
-        <div class="teacher-group-count">${group.items.length} تقرير</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <a class="btn" style="background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;text-decoration:none;margin:0;padding:7px 11px;font-size:12px" href="activity-report.html?ids=${batchIds}&download=pdf&v=20261224-actpdf" target="_blank" title="تحميل جميع تقارير أنشطة هذا المعلم في ملف PDF واحد ملوّن">${count>1?`📚 حفظ الكل PDF (${count})`:'📄 حفظ التقرير PDF'}</a>
+          <a class="btn" style="background:#0b5d4e;color:#fff;text-decoration:none;margin:0;padding:7px 11px;font-size:12px" href="activity-report.html?ids=${batchIds}&v=20261224-actpdf" target="_blank" title="طباعة جميع تقارير هذا المعلم أبيض وأسود">${count>1?`🖨️ طباعة الكل (${count})`:'🖨️ طباعة'}</a>
+          <div class="teacher-group-count">${count} تقرير</div>
+        </div>
       </div>
       <div class="teacher-group-body">
         ${group.items.map(a=>`
@@ -278,14 +285,16 @@ function render(){
             ${a.videoUrl?'<div class="muted" style="margin-top:5px">🎥 يوجد فيديو مرفق</div>':''}
             <div style="margin-top:7px">
               <button class="btn primary" onclick="openReview('${a.id}')">${hasPerm('activitiesReview')?'👁️ مراجعة التقرير':'👁️ عرض التفاصيل'}</button>
-              <button class="btn light" onclick="location.href='activity-report.html?id=${a.id}'">📄 التقرير</button>
+              <button class="btn light" onclick="location.href='activity-report.html?id=${a.id}&v=20261224-actpdf'">📄 التقرير</button>
+              <a class="btn" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;text-decoration:none;display:inline-block" href="activity-report.html?id=${a.id}&download=pdf&v=20261224-actpdf" target="_blank" title="حفظ هذا التقرير PDF ملوّن">📄 حفظ PDF</a>
               ${hasPerm('activitiesDelete')?`<button class="btn red" onclick="deleteActivityBySupervisor('${a.id}')">🗑️ حذف التقرير</button>`:''}
             </div>
           </div>
         `).join('')}
       </div>
     </section>
-  `).join('');
+  `;
+  }).join('');
 }
 function clearFilters(){
   el('q').value='';
