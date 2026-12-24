@@ -39,6 +39,9 @@
 <link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
 <script src="/alfalah-unified.js?v=20261223" defer></script>
 <!-- alfalah-unified-assets:end -->
+
+<link rel="stylesheet" href="admin-polish.css?v=20261224-1">
+<script src="admin-polish.js?v=20261224-1" defer></script>
 </head><body><header><a href="admin.html">← العودة إلى لوحة الإدارة</a><h1>🧪 المطابقة المركزية لحسابات المعمل الافتراضي</h1>مدارس الفلاح الأهلية • راصد</header><main id="app" hidden>
 <section class="panel"><h2>١. استيراد الحسابات</h2><p class="muted">ارفع ملف Excel الأصلي كاملاً. المطابقة تعتمد على الاسم فقط وليس الفصل السابق. الحسابات تبقى في ذاكرة هذه الصفحة ولا تُحفظ على الخادم. لا تستخدم جهازًا مشتركًا.</p><div class="row"><label>ملف الحسابات <input id="file" type="file" accept=".xlsx,.xls,.csv"></label><button id="reload" type="button">تحديث كشف راصد</button><button id="clear" type="button">مسح البيانات من الصفحة</button></div><p id="status" role="status" aria-live="polite"></p></section>
 <section class="panel metrics"><div class="metric">طلاب راصد<b id="nStudents">0</b></div><div class="metric">حسابات الملف<b id="nAccounts">0</b></div><div class="metric">مطابق ومؤكد<b id="nLinked">0</b></div><div class="metric">بحاجة إلى مراجعة<b id="nReview">0</b></div><div class="metric">طلاب بلا ربط<b id="nMissing">0</b></div></section>
