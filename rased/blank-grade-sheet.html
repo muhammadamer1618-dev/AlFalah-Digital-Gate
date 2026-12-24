@@ -33,6 +33,10 @@
 
 
 
+
+<link rel="stylesheet" href="teacher-polish.css?v=20261224-1">
+<script src="teacher-polish.js?v=20261224-1" defer></script>
+
 <!-- alfalah-unified-assets:start -->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -40,9 +44,6 @@
 <link rel="stylesheet" href="/alfalah-unified.css?v=20261223">
 <script src="/alfalah-unified.js?v=20261223" defer></script>
 <!-- alfalah-unified-assets:end -->
-
-<link rel="stylesheet" href="teacher-polish.css?v=20261224-1">
-<script src="teacher-polish.js?v=20261224-1" defer></script>
 </head><body><header><img src="logo.jpeg" alt="شعار المدرسة"><h1 id="headerTitle">كشف متابعة الدرجات</h1></header><main><div class="card no-print"><a class="btn" href="teacher.html">العودة إلى المعلم</a><h2>إعداد الكشف</h2><div class="grid"><label id="teacherPickerBox" class="hidden">المعلم<select id="teacherPicker"><option value="">اختر المعلم</option></select></label><label>المادة<select id="subject"><option value="">اختر المادة</option></select></label><label>الصف<select id="grade"><option value="">اختر الصف</option></select></label><label>الفصل<select id="section"><option value="">اختر الفصل</option></select></label><label>عنوان الكشف<input id="sheetTitle" value="كشف متابعة الدرجات"></label><label>عدد الأعمدة أمام الطلاب (1–20)<input id="columns" type="number" min="1" max="20" value="5"></label><label>مقاس الطباعة<select id="orientation"><option value="landscape">A4 بالعرض</option><option value="portrait">A4 طولي</option></select></label></div><button id="make">إنشاء الكشف</button><button id="print" disabled>طباعة الكشف</button><div class="msg" id="msg">جارٍ التحقق من حساب المعلم...</div><div id="headerControls" class="hidden"><h3>أسماء الأعمدة (يمكن تغييرها)</h3><div id="columnNames" class="headers"></div><button id="updateHeadings">تحديث عناوين الأعمدة</button></div></div><section id="sheet" class="card hidden"><div id="meta" class="meta"></div><div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section><div class="foot">تصميم محمد عامر أحمد</div></main><script>
 firebase.initializeApp({apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd"});const db=firebase.firestore(),el=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),norm=v=>String(v??"").trim().toLowerCase();let assignments=[],subjects=[],teacherName="",roster=[],teacherAccount="",supervisorTeachers=[];const setMsg=v=>el("msg").textContent=v;
 function options(id,values,label){let v=el(id).value;el(id).replaceChildren(new Option(label,""));values.forEach(x=>el(id).add(new Option(x.text,x.value)));if(values.some(x=>x.value===v))el(id).value=v}
