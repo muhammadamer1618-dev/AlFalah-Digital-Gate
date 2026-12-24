@@ -18,7 +18,7 @@
 }
 
 :root{
-    --navy:#073b68;
+    --navy:#004c3f;
     --navy2:#0d558c;
     --blue:#1671bd;
     --gold:#d6a821;
@@ -419,7 +419,7 @@ tbody tr:nth-child(even){
 .message-log-table{min-width:950px}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:9999;align-items:center;justify-content:center;padding:15px}
 .modal-overlay.show{display:flex}.modal-box{width:min(620px,96%);background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
-.modal-head{background:#073b68;color:#fff;padding:15px 18px;font-weight:bold;font-size:16px}.modal-body{padding:18px}
+.modal-head{background:#004c3f;color:#fff;padding:15px 18px;font-weight:bold;font-size:16px}.modal-body{padding:18px}
 .modal-student{background:#f3f7fa;border:1px solid #d9e2ea;border-radius:7px;padding:10px;margin-bottom:12px;font-size:13px;line-height:1.7}
 .modal-body textarea{width:100%;min-height:160px;resize:vertical;border:1px solid #bdc8d2;border-radius:7px;padding:12px;font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8;direction:rtl}
 .modal-actions{display:flex;gap:10px;justify-content:flex-start;margin-top:12px}.modal-actions button{border:0;border-radius:7px;padding:10px 18px;font-weight:bold;cursor:pointer}.send-custom-btn{background:#198754;color:#fff}.cancel-modal-btn{background:#e8edf2;color:#21364a}
@@ -446,7 +446,7 @@ tbody tr:nth-child(even){
     background:#e8f3ff;
     border:1px solid #bdd9f5;
     border-radius:7px;
-    color:#174f7c;
+    color:#004c3f;
     text-align:center;
     padding:12px;
     font-size:11px;
@@ -704,10 +704,10 @@ tbody tr:nth-child(even){
 
 .file-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:15px}
 .file-modal{background:#fff;width:min(560px,100%);border-radius:16px;box-shadow:0 15px 45px rgba(0,0,0,.25);overflow:hidden}
-.file-modal-head{background:#174f7c;color:#fff;padding:14px 18px;font-weight:bold;font-size:18px}
+.file-modal-head{background:#004c3f;color:#fff;padding:14px 18px;font-weight:bold;font-size:18px}
 .file-modal-body{padding:18px}
 .file-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:15px}
-.file-progress{display:none;margin-top:12px;padding:10px;border-radius:8px;background:#eef4fa;color:#174f7c;font-weight:bold}
+.file-progress{display:none;margin-top:12px;padding:10px;border-radius:8px;background:#edf6f2;color:#004c3f;font-weight:bold}
 .file-link{display:inline-block;padding:5px 8px;border-radius:6px;background:#e7f1ff;color:#084298;text-decoration:none;font-weight:bold}
 
 /* ===== تطور مستوى الطالب ===== */
@@ -715,13 +715,13 @@ tbody tr:nth-child(even){
 .progress-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
 .progress-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .progress-stat{background:#f6f9fc;border:1px solid #e1e8ef;border-radius:10px;padding:12px;text-align:center}
-.progress-stat b{display:block;font-size:20px;color:#174f7c;margin-top:4px}
+.progress-stat b{display:block;font-size:20px;color:#004c3f;margin-top:4px}
 .progress-chart{width:100%;height:280px;border:1px solid #e1e8ef;border-radius:12px;background:#fff;overflow:hidden}
 .progress-chart svg{width:100%;height:100%;display:block}
-.progress-trend{font-weight:bold;font-size:15px;text-align:center;padding:10px;border-radius:9px;background:#eef4fa;color:#174f7c;margin:10px 0}
+.progress-trend{font-weight:bold;font-size:15px;text-align:center;padding:10px;border-radius:9px;background:#edf6f2;color:#004c3f;margin:10px 0}
 .progress-table{width:100%;border-collapse:collapse;min-width:620px}
 .progress-table th,.progress-table td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:center}
-.progress-table th{background:#174f7c;color:#fff}
+.progress-table th{background:#004c3f;color:#fff}
 @media(max-width:700px){.progress-stats{grid-template-columns:repeat(2,1fr)}.progress-chart{height:230px}}
 
 
@@ -1994,8 +1994,8 @@ function rasedProgressSvg(items){
  let grid="";
  [0,25,50,75,100].forEach(v=>{grid+=`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#e5e7eb"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#64748b">${v}%</text>`});
  const poly=pts.map((p,i)=>`${x(i)},${y(p.v)}`).join(" ");
- const dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="#174f7c"/><text x="${x(i)}" y="${y(p.v)-10}" text-anchor="middle" font-size="11" font-weight="bold" fill="#174f7c">${p.v.toFixed(0)}%</text><text x="${x(i)}" y="${H-17}" text-anchor="middle" font-size="10" fill="#475569">${String(p.label).slice(0,15)}</text>`).join("");
- return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#94a3b8"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#94a3b8"/>${pts.length>1?`<polyline points="${poly}" fill="none" stroke="#174f7c" stroke-width="3"/>`:""}${dots}</svg>`;
+ const dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="#004c3f"/><text x="${x(i)}" y="${y(p.v)-10}" text-anchor="middle" font-size="11" font-weight="bold" fill="#004c3f">${p.v.toFixed(0)}%</text><text x="${x(i)}" y="${H-17}" text-anchor="middle" font-size="10" fill="#475569">${String(p.label).slice(0,15)}</text>`).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#94a3b8"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#94a3b8"/>${pts.length>1?`<polyline points="${poly}" fill="none" stroke="#004c3f" stroke-width="3"/>`:""}${dots}</svg>`;
 }
 function rasedProgressHtml(items,escFn){
  const sorted=rasedProgressSort(items), vals=sorted.map(rasedProgressPercent).filter(v=>v!==null);
@@ -3684,7 +3684,7 @@ onclick='openCustomMessage(${JSON.stringify(String(student.code))})'
 
 el("studentsArea").innerHTML=`
 
-<div style="margin-bottom:10px;padding:10px 12px;background:#e8f3ff;border:1px solid #bdd9f5;border-radius:7px;color:#174f7c;font-size:12px;line-height:1.7">
+<div style="margin-bottom:10px;padding:10px 12px;background:#e8f3ff;border:1px solid #bdd9f5;border-radius:7px;color:#004c3f;font-size:12px;line-height:1.7">
 👨‍🎓 تم عرض طلاب الفصل. يمكنك إرسال رسالة لولي الأمر الآن، أو اختيار اختبار لإظهار الحضور والدرجات.
 </div>
 
