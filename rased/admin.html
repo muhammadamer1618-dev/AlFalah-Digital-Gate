@@ -8,7 +8,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="final-exam-schedules-data.js?v=20261224-2"></script>
+<script src="final-exam-schedules-data.js?v=20261224-3"></script>
+<link rel="stylesheet" href="exam-schedule-studio.css?v=20261224-3">
+<script src="exam-schedule-studio.js?v=20261224-3" defer></script>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 
 <style>
@@ -1415,7 +1417,7 @@ id="statClasses">
   <div class="admin-dashboard-group"><div class="admin-dashboard-group-title">الاختبارات والرصد</div><div class="admin-dashboard-grid">
 <button class="admin-dashboard-tool" type="button" onclick="location.href='admin-final-attendance.html'"><span>✅</span><strong>الحضور والغياب النهائي</strong><small>تجميع حضور الطلاب من جميع حصص المعلمين حسب اليوم مع الطباعة</small></button>
 <button class="admin-dashboard-tool" type="button" onclick="location.href='admin-general-blank-sheet.html'"><span>🗒️</span><strong>إصدار كشف مفرغ عام</strong><small>كشف للصف والفصل بدون معلم أو مادة، مع أعمدة مرنة وطباعة</small></button>
-    <button class="admin-dashboard-tool" data-admin-target="examScheduleSection" onclick="showAdminFeature('examScheduleSection',this,'جدول الاختبارات')"><span>🗓️</span><strong>جدول الاختبارات</strong><small>إنشاء ونسخ جداول الاختبارات</small></button>
+    <button class="admin-dashboard-tool" data-admin-target="examScheduleSection" onclick="showAdminFeature('examScheduleSection',this,'جداول الاختبارات')"><span>🗓️</span><strong>جداول الاختبارات</strong><small>رفع الصور وإظهار/إخفاء الجداول</small></button>
     <button class="admin-dashboard-tool" type="button" onclick="location.href='grade-improvement.html'"><span>📈</span><strong>متابعة تحسين الدرجات</strong><small>عرض جميع التحسينات والطباعة وسجل التدقيق</small></button> <button class="admin-dashboard-tool" type="button" onclick="location.href='retest-notices.html'"><span>🔁</span><strong>حصر مستحقي إعادة الاختبار</strong><small>اختيار حد الدرجة وعرض الطلاب الحاصلين عليه أو أقل</small></button>
     <button class="admin-dashboard-tool" data-admin-target="gradingWindowsSection" onclick="showAdminFeature('gradingWindowsSection',this,'فترات رصد الدرجات')"><span>⏱️</span><strong>فترات رصد الدرجات</strong><small>فتح وإغلاق فترات الرصد</small></button>
     <button class="admin-dashboard-tool" onclick="openMonitoring()"><span>📋</span><strong>حالة الرصد</strong><small>متابعة تقدم رصد الدرجات</small></button>
@@ -2365,86 +2367,97 @@ onclick="clearCurrentTeacherAssignments()">
      جدول الاختبارات المرن
 ========================================= -->
 <div class="box" id="examScheduleSection">
-<div class="box-title">🗓️ جدول الاختبارات</div>
+<div class="box-title">🗓️ استوديو جداول الاختبارات (رفع الصور وإدارة الظهور)</div>
 <div class="box-body">
-
-<!-- Smart Visibility Control Panel -->
-<div id="examScheduleControlPanel" style="background:linear-gradient(135deg,#f3faf7 0%,#fbf7ea 100%);border:2px solid #c9972c;border-radius:16px;padding:16px 18px;margin-bottom:18px;box-shadow:0 8px 22px rgba(0,76,63,.08)">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-    <div>
-      <h3 style="margin:0;color:#00332b;font-size:16px;font-weight:900">🎛️ التحكم الذكي في الجدول المعروض لولي الأمر والطالب</h3>
-      <small style="color:#4b635c;font-weight:700">يتحكم مباشرةً فيما يظهر في صفحة «جدول الاختبارات» وداخل صفحة «بيانات الطالب / ولي الأمر»</small>
+  <div class="es-studio-wrap">
+    <!-- Active Banner -->
+    <div class="es-active-banner">
+      <div>
+        <div class="es-active-kicker">الجدول المعروض الآن في بوابة ولي الأمر والطالب</div>
+        <h3 class="es-active-title" id="esActiveBannerTitle">جاري التحميل...</h3>
+        <p class="es-active-sub" id="esActiveBannerSub">يمكنك إنشاء جدول جديد برفع الصور في أي وقت، وإظهاره أو إخفاؤه بضغطة زر.</p>
+      </div>
+      <div class="es-banner-actions">
+        <button type="button" class="es-btn es-btn-gold" onclick="ExamStudio.openNewSet()">➕ إنشاء جدول جديد برفع الصور</button>
+        <button type="button" id="esBannerHideBtn" class="es-btn es-btn-glass" onclick="ExamStudio.hideActive()">🙈 إخفاء عن ولي الأمر</button>
+        <a class="es-btn es-btn-glass" href="exam-schedule.html?v=20261224-3" target="_blank" rel="noopener">🔗 معاينة صفحة ولي الأمر</a>
+      </div>
     </div>
-    <span id="examScheduleActiveBadge" style="padding:4px 12px;border-radius:999px;background:#004c3f;color:#fff;font-size:12px;font-weight:800">النشط: النهائي الرسمي (12 صفًا)</span>
+
+    <div id="esMainStatus" class="es-status"></div>
+
+    <!-- One-click Legacy Cleanup Bar (shown only if old non-v2 docs exist) -->
+    <div id="esLegacyBar" class="es-legacy-bar" style="display:none">
+      <span>⚠️ تم العثور على <strong id="esLegacyCount">0</strong> جدول من النظام القديم في قاعدة البيانات (لن تظهر أبدًا لولي الأمر).</span>
+      <button type="button" class="es-btn es-btn-sm es-btn-danger" onclick="ExamStudio.deleteLegacyDocs()">🗑️ حذف الجداول القديمة نهائيًا</button>
+    </div>
+
+    <!-- Saved Schedule Sets Grid -->
+    <div class="es-section-head">
+      <h3>مكتبة جداول الاختبارات</h3>
+      <button type="button" class="es-btn es-btn-sm es-btn-outline" onclick="ExamStudio.load()">🔄 تحديث القائمة</button>
+    </div>
+    <div id="esSetsGrid" class="es-sets-grid"></div>
+
+    <!-- Interactive Upload & Edit Studio -->
+    <div id="esEditor" class="es-editor">
+      <div class="es-editor-head">
+        <strong id="esEditorHeading">✨ إنشاء جدول اختبارات جديد برفع الصور</strong>
+        <button type="button" class="es-btn es-btn-sm es-btn-glass" onclick="ExamStudio.closeEditor()">✕ إغلاق</button>
+      </div>
+      <div class="es-editor-body">
+        <div class="es-meta-grid">
+          <div class="es-field">
+            <label>مسمى جدول الاختبارات *</label>
+            <input id="esEditTitle" placeholder="مثال: اختبارات نهاية الفصل الدراسي الثاني">
+          </div>
+          <div class="es-field">
+            <label>الفصل الدراسي</label>
+            <select id="esEditTerm">
+              <option value="الفصل الدراسي الأول">الفصل الدراسي الأول</option>
+              <option value="الفصل الدراسي الثاني">الفصل الدراسي الثاني</option>
+              <option value="الفترة الأولى">الفترة الأولى</option>
+              <option value="الفترة الثانية">الفترة الثانية</option>
+              <option value="اختبارات الدور الثاني">اختبارات الدور الثاني</option>
+            </select>
+          </div>
+          <div class="es-field">
+            <label>العام الدراسي</label>
+            <input id="esEditYear" placeholder="1448 هـ" value="1448 هـ">
+          </div>
+          <div class="es-field">
+            <label>اسم مدير المدرسة</label>
+            <input id="esEditPrincipal" value="الأستاذ عبد العزيز بن إبراهيم القحطاني">
+          </div>
+        </div>
+
+        <!-- Bulk Drag & Drop Multi-Image Upload -->
+        <div id="esDropzone" class="es-dropzone" onclick="document.getElementById('esBulkFileInput').click()">
+          <input id="esBulkFileInput" type="file" accept="image/*" multiple style="display:none" onchange="ExamStudio.handleBulkImages(this.files);this.value=''">
+          <strong>📤 اسحب صور الجداول هنا أو اضغط لاختيار صورة واحدة أو الـ 12 صورة دفعة واحدة</strong>
+          <small>
+            يتعرف النظام تلقائيًا على الصف من اسم الصورة (مثل: أول_ابتدائي، ثالث_متوسط، ثاني_ثانوي) ويضغطها تلقائيًا بجودة عالية للحفظ الفوري بدون تكاليف تخزين!
+          </small>
+        </div>
+
+        <div id="esProgressBar" class="es-progress"><div id="esProgressFill"></div></div>
+        <div id="esEditorStatus" class="es-status"></div>
+
+        <!-- 12 Grade Pills -->
+        <div id="esGradeTabs" class="es-grade-tabs-wrap"></div>
+
+        <!-- Side-by-Side Poster + Editable Table Workspace -->
+        <div id="esGradeWorkspace" class="es-grade-workspace"></div>
+      </div>
+      <div class="es-editor-foot">
+        <button type="button" class="es-btn es-btn-outline" onclick="ExamStudio.closeEditor()">إلغاء</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="es-btn es-btn-outline" onclick="ExamStudio.saveSet(false)">💾 حفظ كمسودة (مخفي)</button>
+          <button type="button" class="es-btn es-btn-gold" onclick="ExamStudio.saveSet(true)">🚀 حفظ وعرض فورًا لولي الأمر</button>
+        </div>
+      </div>
+    </div>
   </div>
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px">
-    <label style="display:flex;align-items:flex-start;gap:10px;background:#fff;border:1.5px solid #cfe0d9;border-radius:12px;padding:11px 12px;cursor:pointer">
-      <input type="checkbox" id="esShowOfficialFinal" checked style="width:18px;height:18px;margin-top:2px;accent-color:#004c3f">
-      <span>
-        <strong style="display:block;color:#00332b;font-size:13.5px">عرض الجداول النهائية الرسمية (12 صفًا)</strong>
-        <small style="color:#5a7069;font-size:11.5px;line-height:1.5">اختبارات نهاية الفصل الأول 1448 هـ بالتواريخ والفترات والتعليمات وصور البوستر الرسمية.</small>
-      </span>
-    </label>
-    <label style="display:flex;align-items:flex-start;gap:10px;background:#fff;border:1.5px solid #cfe0d9;border-radius:12px;padding:11px 12px;cursor:pointer">
-      <input type="checkbox" id="esShowLegacyCustom" style="width:18px;height:18px;margin-top:2px;accent-color:#c9972c">
-      <span>
-        <strong style="display:block;color:#00332b;font-size:13.5px">عرض الجداول المرنة أدناه (مثل الفترة الأولى)</strong>
-        <small style="color:#5a7069;font-size:11.5px;line-height:1.5">أغلق هذا الخيار لإخفاء الجداول القديمة فورًا عن ولي الأمر دون حذفها.</small>
-      </span>
-    </label>
-  </div>
-
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <button class="btn-primary" type="button" onclick="saveExamScheduleDisplaySettings()" style="background:#004c3f;border-color:#00332b">💾 حفظ إعدادات الظهور</button>
-    <button class="btn-warning" type="button" onclick="hideAllLegacyExamSchedules()" style="background:#b47b12;color:#fff">🙈 إخفاء كل الجداول القديمة</button>
-    <button class="btn-success" type="button" onclick="importOfficialFinalSchedulesToFirestore()">📥 استيراد الـ 12 جدول نهائي للقائمة</button>
-    <a class="btn-light" href="exam-schedule.html?v=20261224-2" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:9px;border:1.5px solid #004c3f;color:#004c3f;font-weight:800">🔗 معاينة صفحة ولي الأمر</a>
-  </div>
-  <div id="examScheduleDisplayStatus" class="status" style="margin-top:10px"></div>
-</div>
-
-<div class="note">
-هذا الجدول مستقل تمامًا عن <strong>الاختبارات الإلكترونية</strong> و<strong>النتائج والدرجات</strong>.
-لن يتم إنشاء أو تعديل أي سجل داخل <strong>tests</strong> أو <strong>grades</strong>.
-</div>
-
-<input type="hidden" id="examScheduleEditId">
-
-<div class="row">
-<div class="col" style="flex:1 1 100%">
-<label>اسم جدول الاختبارات</label>
-<input id="examScheduleName" placeholder="مثال: اختبارات الفترة الأولى أو الاختبارات النهائية">
-</div>
-</div>
-
-<div id="examScheduleDays"></div>
-
-<div class="exam-schedule-toolbar">
-<button class="btn-success" type="button" onclick="addExamScheduleDay()">➕ إضافة يوم اختبار</button>
-<button class="btn-primary" type="button" onclick="openExamScheduleCopy()">📋 نسخ جدول</button>
-<button class="btn-primary" type="button" onclick="saveExamSchedule()">💾 حفظ الجدول بالكامل</button>
-<button class="btn-light" type="button" onclick="clearExamScheduleForm()">جدول جديد</button>
-</div>
-
-<div id="examScheduleStatus" class="status"></div>
-
-<div class="table-wrap exam-schedule-list">
-<table style="min-width:960px">
-<thead>
-<tr>
-<th>اسم الجدول</th>
-<th>الظهور لولي الأمر</th>
-<th>عدد الأيام</th>
-<th>الأيام والاختبارات</th>
-<th>آخر تحديث</th>
-<th>الإجراءات</th>
-</tr>
-</thead>
-<tbody id="examSchedulesBody"></tbody>
-</table>
-</div>
-
 </div>
 </div>
 
@@ -10575,558 +10588,7 @@ await loadStudents();
 
 
 
-/* =========================================
-   جدول الاختبارات المرن - مستقل عن tests/grades
-========================================= */
-
-let examSchedules=[];
-
-const examScheduleWeekDays=[
-"الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"
-];
-
-function setExamScheduleStatus(text,type=""){
- const el=document.getElementById("examScheduleStatus");
- if(!el)return;
- el.className="status "+type;
- el.textContent=text||"";
-}
-
-function examScheduleSubjectOptions(selected=""){
- return '<option value="">-- اختر المادة --</option>'+
- subjects.map(s=>`<option value="${escapeHtml(s.id)}" ${String(s.id)===String(selected)?"selected":""}>${escapeHtml(s.name||"")}</option>`).join("");
-}
-
-function examScheduleGradeOptions(selected=""){
- return '<option value="">-- اختر الصف --</option>'+
- grades.map(g=>`<option value="${escapeHtml(g)}" ${g===selected?"selected":""}>${escapeHtml(g)}</option>`).join("");
-}
-
-function examScheduleSectionOptions(selected=""){
- return '<option value="">-- اختر الشعبة --</option>'+
- sections.map(sec=>`<option value="${escapeHtml(sec)}" ${sec===selected?"selected":""}>${escapeHtml(sec)}</option>`).join("");
-}
-
-function addExamScheduleDay(data={}){
- const wrap=document.getElementById("examScheduleDays");
- if(!wrap)return;
- const index=wrap.children.length;
- const row=document.createElement("div");
- row.className="exam-schedule-row";
- row.dataset.index=index;
- row.innerHTML=`
- <div>
-   <div class="exam-schedule-number">اليوم ${index+1}</div>
-   <label>اليوم</label>
-   <select class="exam-day">
-     <option value="">-- اختر اليوم --</option>
-     ${examScheduleWeekDays.map(d=>`<option value="${d}" ${d===data.day?"selected":""}>${d}</option>`).join("")}
-   </select>
- </div>
- <div>
-   <label>التاريخ</label>
-   <input class="exam-date" type="date" value="${escapeHtml(data.date||"")}">
- </div>
- <div>
-   <label>المادة</label>
-   <select class="exam-subject">${examScheduleSubjectOptions(data.subjectId||"")}</select>
- </div>
- <div>
-   <label>الصف</label>
-   <select class="exam-grade">${examScheduleGradeOptions(data.grade||"")}</select>
- </div>
- <div>
-   <label>الشعبة</label>
-   <select class="exam-section">${examScheduleSectionOptions(data.section||"")}</select>
- </div>
- <div>
-   <button type="button" class="btn-danger remove-day" onclick="removeExamScheduleDay(this)">🗑️ حذف اليوم</button>
- </div>`;
- wrap.appendChild(row);
- renumberExamScheduleDays();
-}
-
-function removeExamScheduleDay(button){
- const row=button.closest(".exam-schedule-row");
- if(row)row.remove();
- renumberExamScheduleDays();
-}
-
-function renumberExamScheduleDays(){
- document.querySelectorAll("#examScheduleDays .exam-schedule-row").forEach((row,i)=>{
-   const n=row.querySelector(".exam-schedule-number");
-   if(n)n.textContent="اليوم "+(i+1);
- });
-}
-
-function collectExamScheduleDays(){
- const rows=[...document.querySelectorAll("#examScheduleDays .exam-schedule-row")];
- return rows.map((row,i)=>{
-   const subjectId=row.querySelector(".exam-subject")?.value||"";
-   const subject=subjects.find(s=>String(s.id)===String(subjectId));
-   return {
-     order:i+1,
-     day:row.querySelector(".exam-day")?.value||"",
-     date:row.querySelector(".exam-date")?.value||"",
-     subjectId,
-     subjectName:subject?.name||"",
-     grade:row.querySelector(".exam-grade")?.value||"",
-     section:row.querySelector(".exam-section")?.value||""
-   };
- });
-}
-
-function validateExamScheduleDays(days){
- if(!days.length)return "أضف يوم اختبار واحدًا على الأقل.";
- for(let i=0;i<days.length;i++){
-   const d=days[i];
-   if(!d.day||!d.date||!d.subjectId||!d.grade||!d.section){
-     return "أكمل بيانات اليوم رقم "+(i+1)+" بالكامل.";
-   }
- }
- return "";
-}
-
-async function saveExamSchedule(){
- const name=document.getElementById("examScheduleName")?.value.trim()||"";
- const editId=document.getElementById("examScheduleEditId")?.value||"";
- if(!name){alert("اكتب اسم جدول الاختبارات أولًا.");return;}
- const days=collectExamScheduleDays();
- const error=validateExamScheduleDays(days);
- if(error){alert(error);return;}
-
- const duplicate=new Set();
- for(const d of days){
-   const key=[d.date,d.subjectId,d.grade,d.section].join("|||");
-   if(duplicate.has(key)){
-     alert("يوجد تكرار لنفس المادة والتاريخ والصف والشعبة داخل الجدول.");
-     return;
-   }
-   duplicate.add(key);
- }
-
- try{
-   const ref=editId?db.collection("examSchedules").doc(editId):db.collection("examSchedules").doc();
-   const old=editId?await ref.get():null;
-   const payload={
-     name,
-     days,
-     visibleToParent:true,
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   };
-   if(!old || !old.exists)payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-   await ref.set(payload,{merge:true});
-   setExamScheduleStatus("تم حفظ جدول الاختبارات بنجاح ✅","success");
-   clearExamScheduleForm();
-   await loadExamSchedules();
- }catch(error){
-   console.error("EXAM SCHEDULE SAVE ERROR:",error);
-   setExamScheduleStatus("تعذر حفظ جدول الاختبارات: "+error.message,"error");
- }
-}
-
-async function loadExamSchedules(){
- try{
-   const snap=await db.collection("examSchedules").get();
-   examSchedules=[];
-   snap.forEach(doc=>{
-     const data=doc.data()||{};
-     examSchedules.push({id:doc.id,...data});
-   });
-   examSchedules.sort((a,b)=>{
-     const at=a.updatedAt?.toMillis?a.updatedAt.toMillis():0;
-     const bt=b.updatedAt?.toMillis?b.updatedAt.toMillis():0;
-     return bt-at;
-   });
-   renderExamSchedules();
- }catch(error){
-   console.error("EXAM SCHEDULE LOAD ERROR:",error);
-   const body=document.getElementById("examSchedulesBody");
-   if(body)body.innerHTML="<tr><td colspan='5'>تعذر تحميل جداول الاختبارات: "+escapeHtml(error.message)+"</td></tr>";
- }
-}
-
-
-function examCopyNorm(value){
- return String(value||"")
-   .trim()
-   .replace(/[أإآ]/g,"ا")
-   .replace(/ة/g,"ه")
-   .replace(/ى/g,"ي")
-   .replace(/[()\-_\/]/g," ")
-   .replace(/\s+/g," ")
-   .toLowerCase();
-}
-
-function fillExamScheduleCopySelects(){
- const sg=document.getElementById("examScheduleCopySourceGrade");
- const ss=document.getElementById("examScheduleCopySourceSection");
- const tg=document.getElementById("examScheduleCopyTargetGrid");
- if(!sg||!ss||!tg)return;
- const gradeOptions=grades.map(g=>`<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
- const sectionOptions=sections.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
- sg.innerHTML=gradeOptions; ss.innerHTML=sectionOptions;
- sg.value=grades[0]||""; ss.value=sections[0]||"";
- sg.onchange=refreshExamScheduleCopySources;
- ss.onchange=refreshExamScheduleCopySources;
- renderExamScheduleCopyTargetGrid();
- refreshExamScheduleCopySources();
-}
-
-function renderExamScheduleCopyTargetGrid(){
- const grid=document.getElementById("examScheduleCopyTargetGrid");
- if(!grid)return;
- const header=sections.map(section=>`<th>${escapeHtml(section)}</th>`).join("");
- const rows=grades.map(grade=>{
-   const cells=sections.map(section=>{
-     const key=encodeURIComponent(`${grade}|||${section}`);
-     return `<td><label class="exam-copy-target-item"><input type="checkbox" class="exam-copy-target-check" data-key="${key}" onchange="updateExamScheduleCopyTargetSummary()"><span>${escapeHtml(section)}</span></label></td>`;
-   }).join("");
-   return `<tr><th class="exam-copy-grade-cell">${escapeHtml(grade)}</th>${cells}</tr>`;
- }).join("");
- grid.innerHTML=`<table class="exam-copy-target-table"><thead><tr><th>الصف</th>${header}</tr></thead><tbody>${rows}</tbody></table>`;
- updateExamScheduleCopyTargetSummary();
-}
-
-function getSelectedExamScheduleCopyTargets(){
- return Array.from(document.querySelectorAll(".exam-copy-target-check:checked")).map(input=>{
-   const parts=decodeURIComponent(input.dataset.key||"").split("|||");
-   return {grade:parts[0]||"",section:parts[1]||""};
- }).filter(x=>x.grade&&x.section);
-}
-
-function setAllExamScheduleCopyTargets(checked){
- document.querySelectorAll(".exam-copy-target-check").forEach(input=>input.checked=checked);
- updateExamScheduleCopyTargetSummary();
-}
-
-function updateExamScheduleCopyTargetSummary(){
- const box=document.getElementById("examScheduleCopyTargetSummary");
- if(!box)return;
- const count=getSelectedExamScheduleCopyTargets().length;
- box.textContent=count?`تم تحديد ${count} فصلًا للنسخ.`:"لم يتم تحديد أي فصل بعد.";
-}
-
-function examScheduleCopyMatches(day,grade,section){
- return gradesMatchForScheduleCopy(day?.grade,grade) && sectionsMatchForScheduleCopy(day?.section,section);
-}
-function gradesMatchForScheduleCopy(a,b){
- const na=examCopyNorm(String(a||"")), nb=examCopyNorm(String(b||""));
- if(na===nb)return true;
- const ma=na.match(/\d+/), mb=nb.match(/\d+/);
- if(!ma||!mb||ma[0]!==mb[0])return false;
- const sa=na.includes("ابتد")?"primary":na.includes("متوسط")?"middle":na.includes("ثانوي")?"secondary":"";
- const sb=nb.includes("ابتد")?"primary":nb.includes("متوسط")?"middle":nb.includes("ثانوي")?"secondary":"";
- return !sa||!sb||sa===sb;
-}
-function sectionsMatchForScheduleCopy(a,b){
- return examCopyNorm(String(a||"")).replace(/^الشعبه\s*/,"").replace(/^فصل\s*/,"")===examCopyNorm(String(b||"")).replace(/^الشعبه\s*/,"").replace(/^فصل\s*/,"");
-}
-
-function getExamScheduleCopySourceOptions(){
- const sg=document.getElementById("examScheduleCopySourceGrade")?.value||"";
- const ss=document.getElementById("examScheduleCopySourceSection")?.value||"";
- const select=document.getElementById("examScheduleCopySourceSchedule");
- if(!select)return [];
- const matches=[];
- examSchedules.forEach(schedule=>{
-   const days=Array.isArray(schedule.days)?schedule.days:[];
-   const matchedDays=days.filter(day=>examScheduleCopyMatches(day,sg,ss));
-   if(matchedDays.length)matches.push({schedule,days:matchedDays});
- });
- return matches;
-}
-function refreshExamScheduleCopySources(){
- const select=document.getElementById("examScheduleCopySourceSchedule");
- if(!select)return;
- const matches=getExamScheduleCopySourceOptions();
- if(!matches.length){
-   select.innerHTML='<option value="">لا توجد جداول محفوظة لهذه الجهة</option>';
-   updateExamScheduleCopySummary();
-   return;
- }
- select.innerHTML=matches.map(item=>`<option value="${escapeHtml(item.schedule.id)}">${escapeHtml(item.schedule.name||"بدون اسم")} — ${item.days.length} يوم</option>`).join("");
- select.value=matches[0].schedule.id;
- select.onchange=()=>{updateExamScheduleCopySummary();updateExamScheduleCopyName();};
- updateExamScheduleCopySummary(); updateExamScheduleCopyName();
-}
-function getSelectedExamScheduleCopySource(){
- const id=document.getElementById("examScheduleCopySourceSchedule")?.value||"";
- const sg=document.getElementById("examScheduleCopySourceGrade")?.value||"";
- const ss=document.getElementById("examScheduleCopySourceSection")?.value||"";
- const schedule=examSchedules.find(x=>x.id===id);
- if(!schedule)return null;
- const days=(Array.isArray(schedule.days)?schedule.days:[]).filter(day=>examScheduleCopyMatches(day,sg,ss));
- return {schedule,days};
-}
-function updateExamScheduleCopySummary(){
- const box=document.getElementById("examScheduleCopySummary"); if(!box)return;
- const source=getSelectedExamScheduleCopySource();
- if(!source){box.textContent="لا يوجد جدول مصدر متاح لهذه الجهة.";return;}
- box.innerHTML=`سيتم نسخ <strong>${source.days.length}</strong> يوم/اختبار من جدول <strong>${escapeHtml(source.schedule.name||"بدون اسم")}</strong> إلى الفصول المحددة.`;
-}
-function updateExamScheduleCopyName(){
- const input=document.getElementById("examScheduleCopyName"); if(!input)return;
- const source=getSelectedExamScheduleCopySource();
- if(source&&!input.dataset.edited)input.value=source.schedule.name||"جدول الاختبارات";
-}
-function openExamScheduleCopy(){
- const modal=document.getElementById("examScheduleCopyModal"); if(!modal)return;
- fillExamScheduleCopySelects();
- const input=document.getElementById("examScheduleCopyName");
- if(input){input.dataset.edited="";input.oninput=()=>{input.dataset.edited="1"};}
- modal.classList.add("open");
-}
-function closeExamScheduleCopy(){const modal=document.getElementById("examScheduleCopyModal");if(modal)modal.classList.remove("open");}
-
-async function copyExamScheduleNow(){
- const source=getSelectedExamScheduleCopySource();
- const targets=getSelectedExamScheduleCopyTargets();
- const nameInput=document.getElementById("examScheduleCopyName");
- const name=(nameInput?.value||"").trim();
- if(!source){alert("اختر الصف والشعبة والجدول المصدر أولًا.");return;}
- if(!targets.length){alert("حدد فصلًا واحدًا على الأقل لنسخ جدول الاختبارات إليه.");return;}
- if(!name){alert("اكتب اسم جدول الاختبارات.");nameInput?.focus();return;}
- const sourceGrade=document.getElementById("examScheduleCopySourceGrade")?.value||"";
- const sourceSection=document.getElementById("examScheduleCopySourceSection")?.value||"";
- const filteredTargets=targets.filter(target=>!(gradesMatchForScheduleCopy(target.grade,sourceGrade)&&sectionsMatchForScheduleCopy(target.section,sourceSection)));
- if(!filteredTargets.length){alert("لا يمكن نسخ الجدول إلى الجهة المصدر نفسها.");return;}
- const count=filteredTargets.length;
- if(!confirm(`سيتم نسخ جدول الاختبارات إلى ${count} فصلًا.\n\nهل تريد المتابعة؟`))return;
- const now=firebase.firestore.FieldValue.serverTimestamp();
- const copiedTargets=[], skippedTargets=[];
- try{
-   for(const target of filteredTargets){
-     const duplicate=examSchedules.some(schedule=>{
-       if(String(schedule.name||"").trim()!==name)return false;
-       const days=Array.isArray(schedule.days)?schedule.days:[];
-       return days.some(day=>gradesMatchForScheduleCopy(day.grade,target.grade)&&sectionsMatchForScheduleCopy(day.section,target.section));
-     });
-     if(duplicate){skippedTargets.push(`${target.grade} / ${target.section}`);continue;}
-     const copiedDays=source.days.map((day,index)=>({order:index+1,day:day.day||"",date:day.date||"",subjectId:day.subjectId||"",subjectName:day.subjectName||"",grade:target.grade,section:target.section}));
-     await db.collection("examSchedules").add({name,days:copiedDays,visibleToParent:true,createdAt:now,updatedAt:now});
-     copiedTargets.push(`${target.grade} / ${target.section}`);
-   }
-   await loadExamSchedules(); closeExamScheduleCopy();
-   let message=`تم نسخ جدول الاختبارات إلى ${copiedTargets.length} فصلًا بنجاح ✅`;
-   if(skippedTargets.length)message+=`\n\nتم تجاوز ${skippedTargets.length} فصلًا لوجود جدول بنفس الاسم مسبقًا:\n- ${skippedTargets.join("\n- ")}`;
-   alert(message);
- }catch(error){console.error("EXAM SCHEDULE BULK COPY ERROR:",error);alert("تعذر إكمال نسخ جدول الاختبارات:\n"+error.message);}
-}
-
-document.addEventListener("keydown",function(event){
- if(event.key==="Escape")closeExamScheduleCopy();
-});
-
-function setExamScheduleDisplayStatus(msg,type="info"){
- const el=document.getElementById("examScheduleDisplayStatus");
- if(!el)return;
- el.textContent=msg||"";
- el.className=msg?"status show "+type:"status";
-}
-
-function updateExamScheduleActiveBadge(cfg){
- const badge=document.getElementById("examScheduleActiveBadge");
- if(!badge)return;
- const off=cfg.showOfficialFinal!==false;
- const leg=cfg.showLegacyCustom===true;
- if(off && !leg){badge.textContent="النشط: النهائي الرسمي فقط (12 صفًا)";badge.style.background="#004c3f";}
- else if(off && leg){badge.textContent="النشط: النهائي الرسمي + الجداول المرنة";badge.style.background="#0b56b8";}
- else if(!off && leg){badge.textContent="النشط: الجداول المرنة فقط";badge.style.background="#a17516";}
- else{badge.textContent="النشط: مخفي حاليًا عن ولي الأمر";badge.style.background="#9b1c1c";}
-}
-
-async function loadExamScheduleDisplaySettings(){
- try{
-   const doc=await db.collection("systemSettings").doc("examScheduleDisplay").get();
-   const d=doc.exists?(doc.data()||{}):{};
-   const cfg={
-     showOfficialFinal:d.showOfficialFinal!==false,
-     showLegacyCustom:d.showLegacyCustom===true
-   };
-   const offEl=document.getElementById("esShowOfficialFinal");
-   const legEl=document.getElementById("esShowLegacyCustom");
-   if(offEl)offEl.checked=cfg.showOfficialFinal;
-   if(legEl)legEl.checked=cfg.showLegacyCustom;
-   updateExamScheduleActiveBadge(cfg);
- }catch(e){
-   console.warn("EXAM SCHEDULE DISPLAY LOAD:",e);
- }
-}
-
-async function saveExamScheduleDisplaySettings(){
- const cfg={
-   showOfficialFinal:!!document.getElementById("esShowOfficialFinal")?.checked,
-   showLegacyCustom:!!document.getElementById("esShowLegacyCustom")?.checked,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
- };
- try{
-   await db.collection("systemSettings").doc("examScheduleDisplay").set(cfg,{merge:true});
-   updateExamScheduleActiveBadge(cfg);
-   setExamScheduleDisplayStatus("تم حفظ إعدادات الظهور وتطبيقها فورًا على صفحة الطالب وولي الأمر ✅","success");
- }catch(e){
-   console.error("EXAM SCHEDULE DISPLAY SAVE ERROR:",e);
-   setExamScheduleDisplayStatus("تعذر حفظ الإعدادات: "+e.message,"error");
- }
-}
-
-async function toggleExamScheduleVisibility(id){
- const schedule=examSchedules.find(x=>x.id===id);
- if(!schedule)return;
- const nextVisible=schedule.visibleToParent===false;
- try{
-   await db.collection("examSchedules").doc(id).set({
-     visibleToParent:nextVisible,
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   },{merge:true});
-   schedule.visibleToParent=nextVisible;
-   renderExamSchedules();
-   setExamScheduleStatus(nextVisible?"تم إظهار الجدول لولي الأمر ✅":"تم إخفاء الجدول عن ولي الأمر ✅","success");
- }catch(e){
-   console.error("TOGGLE VISIBILITY ERROR:",e);
-   setExamScheduleStatus("تعذر تغيير حالة الظهور: "+e.message,"error");
- }
-}
-
-async function hideAllLegacyExamSchedules(){
- if(!examSchedules.length){
-   setExamScheduleDisplayStatus("لا توجد جداول في القائمة لإخفائها.","info");
-   return;
- }
- if(!confirm("هل تريد إخفاء جميع الجداول القديمة في القائمة عن ولي الأمر؟\n(لن يتم حذفها — فقط إخفاؤها وإغلاق خيار الجداول المرنة)"))return;
- try{
-   const batch=db.batch();
-   examSchedules.forEach(sc=>{
-     if(sc.visibleToParent!==false){
-       batch.set(db.collection("examSchedules").doc(sc.id),{visibleToParent:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-     }
-   });
-   batch.set(db.collection("systemSettings").doc("examScheduleDisplay"),{showLegacyCustom:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-   await batch.commit();
-   const legEl=document.getElementById("esShowLegacyCustom");
-   if(legEl)legEl.checked=false;
-   await loadExamSchedules();
-   updateExamScheduleActiveBadge({showOfficialFinal:!!document.getElementById("esShowOfficialFinal")?.checked,showLegacyCustom:false});
-   setExamScheduleDisplayStatus("تم إخفاء جميع الجداول القديمة عن ولي الأمر بنجاح ✅","success");
- }catch(e){
-   console.error("HIDE ALL LEGACY ERROR:",e);
-   setExamScheduleDisplayStatus("تعذر الإخفاء الجماعي: "+e.message,"error");
- }
-}
-
-async function importOfficialFinalSchedulesToFirestore(){
- const list=Array.isArray(window.FINAL_EXAM_SCHEDULES)?window.FINAL_EXAM_SCHEDULES:[];
- if(!list.length){
-   setExamScheduleDisplayStatus("ملف الجداول النهائية غير محمّل.","error");
-   return;
- }
- if(!confirm("هل تريد استيراد جداول الاختبارات النهائية الرسمية (الـ 12 صفًا) إلى القائمة أدناه لتتمكن من تعديلها يدويًا؟\n(لن يتم تكرار أي جدول موجود بنفس الاسم)"))return;
- try{
-   setExamScheduleDisplayStatus("جاري استيراد الجداول...","info");
-   const existingNames=new Set(examSchedules.map(s=>String(s.name||"").trim()));
-   let added=0;
-   const batch=db.batch();
-   const now=firebase.firestore.FieldValue.serverTimestamp();
-   list.forEach(sc=>{
-     const name=`اختبار نهاية الفصل الأول 1448 - ${sc.gradeLabel}`;
-     if(existingNames.has(name))return;
-     const days=(sc.exams||[]).map(ex=>({
-       day:ex.day||"",
-       date:ex.date||"",
-       hijriDate:ex.hijriDate||"",
-       period:ex.period||"",
-       from:ex.from||"",
-       to:ex.to||"",
-       duration:ex.duration||"",
-       subjectName:ex.subject||"",
-       grade:sc.gradeLabel||"",
-       section:""
-     }));
-     const ref=db.collection("examSchedules").doc("final-1448-t1-"+sc.id);
-     batch.set(ref,{name,days,visibleToParent:true,isOfficialFinal:true,createdAt:now,updatedAt:now},{merge:true});
-     added++;
-   });
-   if(added>0)await batch.commit();
-   await loadExamSchedules();
-   setExamScheduleDisplayStatus(added>0?`تم استيراد ${added} جدول نهائي إلى القائمة بنجاح ✅`:"جميع الجداول الـ 12 مستوردة مسبقًا ✅","success");
- }catch(e){
-   console.error("IMPORT OFFICIAL SCHEDULES ERROR:",e);
-   setExamScheduleDisplayStatus("تعذر الاستيراد: "+e.message,"error");
- }
-}
-
-function renderExamSchedules(){
- const body=document.getElementById("examSchedulesBody");
- if(!body)return;
- body.innerHTML="";
- if(!examSchedules.length){
-   body.innerHTML="<tr><td colspan='6'>لا توجد جداول اختبارات محفوظة في القائمة المرنة. (الجداول النهائية الـ 12 مفعّلة من لوحة التحكم أعلاه).</td></tr>";
-   return;
- }
- examSchedules.forEach(schedule=>{
-   const days=Array.isArray(schedule.days)?schedule.days:[];
-   const visible=schedule.visibleToParent!==false;
-   const visBadge=visible
-     ? `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#e3f5ec;color:#0f5132;font-weight:800;font-size:11.5px;border:1px solid #b5dec8">ظاهر</span>`
-     : `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#f1f3f5;color:#495057;font-weight:800;font-size:11.5px;border:1px solid #d5dbe0">مخفي</span>`;
-   const dayHtml=days.map((d,i)=>
-     `<div><strong>${i+1}. ${escapeHtml(d.day||"")}</strong> — ${escapeHtml(d.date||"")} — ${escapeHtml(d.subjectName||"")} — ${escapeHtml(d.grade||"")}${d.section?(" / "+escapeHtml(d.section)):""}</div>`
-   ).join("");
-   const tr=document.createElement("tr");
-   tr.innerHTML=`
-     <td><strong>${escapeHtml(schedule.name||"بدون اسم")}</strong></td>
-     <td style="text-align:center">${visBadge}</td>
-     <td>${days.length}</td>
-     <td class="exam-schedule-days">${dayHtml||"—"}</td>
-     <td>${formatTimestamp(schedule.updatedAt||schedule.createdAt)}</td>
-     <td style="white-space:nowrap">
-       <button class="small-btn ${visible?"btn-light":"btn-success"}" type="button" onclick='toggleExamScheduleVisibility(${JSON.stringify(schedule.id)})'>${visible?"🙈 إخفاء":"👁️ إظهار"}</button>
-       <button class="small-btn btn-warning" type="button" onclick='editExamSchedule(${JSON.stringify(schedule.id)})'>تعديل</button>
-       <button class="small-btn btn-danger" type="button" onclick='deleteExamSchedule(${JSON.stringify(schedule.id)})'>حذف</button>
-     </td>`;
-   body.appendChild(tr);
- });
-}
-
-function editExamSchedule(id){
- const schedule=examSchedules.find(x=>x.id===id);
- if(!schedule)return;
- document.getElementById("examScheduleEditId").value=schedule.id;
- document.getElementById("examScheduleName").value=schedule.name||"";
- const wrap=document.getElementById("examScheduleDays");
- wrap.innerHTML="";
- (Array.isArray(schedule.days)?schedule.days:[]).forEach(day=>addExamScheduleDay(day));
- if(!schedule.days?.length)addExamScheduleDay();
- setExamScheduleStatus("أنت الآن تعدل جدول: "+(schedule.name||""),"info");
- scrollToSection("examScheduleSection");
-}
-
-function clearExamScheduleForm(){
- const id=document.getElementById("examScheduleEditId");
- const name=document.getElementById("examScheduleName");
- const wrap=document.getElementById("examScheduleDays");
- if(id)id.value="";
- if(name)name.value="";
- if(wrap)wrap.innerHTML="";
- addExamScheduleDay();
- setExamScheduleStatus("");
-}
-
-async function deleteExamSchedule(id){
- const schedule=examSchedules.find(x=>x.id===id);
- if(!schedule)return;
- if(!confirm("هل تريد حذف جدول الاختبارات:\n"+(schedule.name||"بدون اسم")+" ؟"))return;
- try{
-   await db.collection("examSchedules").doc(id).delete();
-   if(document.getElementById("examScheduleEditId")?.value===id)clearExamScheduleForm();
-   await loadExamSchedules();
-   setExamScheduleStatus("تم حذف جدول الاختبارات ✅","success");
- }catch(error){
-   console.error("EXAM SCHEDULE DELETE ERROR:",error);
-   alert("تعذر حذف الجدول:\n"+error.message);
- }
-}
-
+/* استوديو جداول الاختبارات بالصور يعمل عبر exam-schedule-studio.js */
 
 /* =========================================
    حذف جميع الطلاب
@@ -11511,10 +10973,7 @@ await loadGradingWindows();
 clearGradingWindowForm();
 
 await loadMessageLogs();
-await loadExamSchedules();
-await loadExamScheduleDisplaySettings();
-
-clearExamScheduleForm();
+if(window.ExamStudio)await window.ExamStudio.init();
 
 }
 
@@ -11540,45 +10999,6 @@ error.message
 start();
 
 </script>
-
-<div id="examScheduleCopyModal" class="exam-schedule-copy-modal" role="dialog" aria-modal="true" aria-labelledby="examScheduleCopyTitle">
-  <div class="exam-schedule-copy-card">
-    <div class="exam-schedule-copy-head" id="examScheduleCopyTitle">📋 نسخ جدول الاختبارات</div>
-    <div class="exam-schedule-copy-body">
-      <div class="exam-schedule-copy-help">
-        اختر <strong>الجهة المصدر</strong> ثم حدد أي صف وأي فصل تريد نسخ الجدول إليه.
-        سيتم نسخ جدول الاختبارات فقط، دون الطلاب أو الدرجات أو النتائج.
-      </div>
-      <div class="exam-schedule-copy-box source">
-        <div class="exam-schedule-copy-box-title">📤 الجهة المصدر</div>
-        <div class="exam-schedule-copy-grid">
-          <div><label for="examScheduleCopySourceGrade">الصف المصدر</label><select id="examScheduleCopySourceGrade"></select></div>
-          <div><label for="examScheduleCopySourceSection">الشعبة المصدر</label><select id="examScheduleCopySourceSection"></select></div>
-        </div>
-        <div style="margin-top:10px"><label for="examScheduleCopySourceSchedule">جدول الاختبارات المصدر</label><select id="examScheduleCopySourceSchedule"></select></div>
-      </div>
-      <div class="exam-schedule-copy-box target">
-        <div class="exam-schedule-copy-box-title">📥 الفصول المنسوخ لها</div>
-        <div class="exam-copy-target-tools">
-          <button class="btn-success" type="button" onclick="setAllExamScheduleCopyTargets(true)">✓ تحديد الكل</button>
-          <button class="btn-light" type="button" onclick="setAllExamScheduleCopyTargets(false)">إلغاء التحديد</button>
-        </div>
-        <div id="examScheduleCopyTargetGrid" class="exam-copy-target-grid"></div>
-        <div id="examScheduleCopyTargetSummary" class="exam-copy-target-summary">لم يتم تحديد أي فصل بعد.</div>
-      </div>
-      <div style="margin-top:12px">
-        <label for="examScheduleCopyName">اسم جدول الاختبارات</label>
-        <input id="examScheduleCopyName" placeholder="مثال: اختبارات الفترة الأولى">
-      </div>
-      <div id="examScheduleCopySummary" class="exam-schedule-copy-summary">اختر الجهة المصدر لعرض عدد الأيام التي سيتم نسخها.</div>
-      <div class="exam-schedule-copy-actions">
-        <button class="btn-primary" type="button" onclick="copyExamScheduleNow()">📋 نسخ الجدول إلى المحدد</button>
-        <button class="btn-light" type="button" onclick="closeExamScheduleCopy()">إلغاء</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 
 <script id="adminCardDashboardBehavior">
 (function(){
