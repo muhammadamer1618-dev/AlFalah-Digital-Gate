@@ -126,6 +126,12 @@ body{
   box-shadow:0 4px 12px rgba(185,28,28,.22);
 }
 
+.btn-png{
+  background:linear-gradient(135deg,#9a6700,#c8962e);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(200,150,46,.22);
+}
+
 .btn-print{
   background:linear-gradient(135deg,var(--em-deep),var(--em-main));
   color:#fff;
@@ -953,6 +959,7 @@ body{
   </div>
   <div class="toolbar-group">
     <button id="pdfBtn" type="button" class="btn-pdf">📄 حفظ PDF (ملوّن)</button>
+    <button id="pngBtn" type="button" class="btn-png">🖼️ حفظ صورة (ملوّن)</button>
     <button id="printBtn" type="button" class="btn-print">🖨️ طباعة (أبيض وأسود)</button>
   </div>
 </div>
@@ -1341,14 +1348,45 @@ async function waitForAssets() {
   }
 }
 
-function buildPdfFilename(v) {
+function buildBaseFilename(v) {
   const safeTeacher = String(v?.teacherName || "معلم").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "_");
   const safeNum = String(v?.visitNumber || v?.id || "1").trim().replace(/[^\w\u0600-\u06FF-]+/g, "");
-  return `الزيارة_الفنية_${safeTeacher}_رقم_${safeNum}.pdf`;
+  return `الزيارة_الفنية_${safeTeacher}_رقم_${safeNum}`;
+}
+
+async function renderSheetCanvas(sheet) {
+  await waitForAssets();
+  return window.html2canvas(sheet, {
+    scale: 2.5,
+    useCORS: true,
+    allowTaint: false,
+    backgroundColor: "#ffffff",
+    width: 794,
+    height: 1123,
+    windowWidth: 1000,
+    windowHeight: 1200,
+    logging: false,
+    onclone: (clonedDoc) => {
+      const clonedSheet = clonedDoc.getElementById("visitSheet");
+      if (clonedSheet) {
+        clonedSheet.style.display = "flex";
+        clonedSheet.style.width = "794px";
+        clonedSheet.style.minWidth = "794px";
+        clonedSheet.style.height = "1123px";
+        clonedSheet.style.maxHeight = "1123px";
+        clonedSheet.style.margin = "0";
+        clonedSheet.style.boxShadow = "none";
+        clonedSheet.style.borderRadius = "0";
+      }
+      const bar = clonedDoc.getElementById("af-unified-bar");
+      if (bar) bar.style.display = "none";
+    }
+  });
 }
 
 async function saveAsPdf() {
   const btn = el("pdfBtn");
+  const pngBtn = el("pngBtn");
   const sheet = el("visitSheet");
   if (!sheet || !currentVisit) return;
   if (typeof window.html2canvas !== "function" || !window.jspdf?.jsPDF) {
@@ -1357,50 +1395,53 @@ async function saveAsPdf() {
   }
 
   btn.disabled = true;
+  pngBtn.disabled = true;
   setStatus("جاري تجهيز ملف PDF الملوّن في صفحة واحدة...");
 
   try {
-    await waitForAssets();
-
-    const canvas = await window.html2canvas(sheet, {
-      scale: 2.5,
-      useCORS: true,
-      allowTaint: false,
-      backgroundColor: "#ffffff",
-      width: 794,
-      height: 1123,
-      windowWidth: 1000,
-      windowHeight: 1200,
-      logging: false,
-      onclone: (clonedDoc) => {
-        const clonedSheet = clonedDoc.getElementById("visitSheet");
-        if (clonedSheet) {
-          clonedSheet.style.display = "flex";
-          clonedSheet.style.width = "794px";
-          clonedSheet.style.minWidth = "794px";
-          clonedSheet.style.height = "1123px";
-          clonedSheet.style.maxHeight = "1123px";
-          clonedSheet.style.margin = "0";
-          clonedSheet.style.boxShadow = "none";
-          clonedSheet.style.borderRadius = "0";
-        }
-        const bar = clonedDoc.getElementById("af-unified-bar");
-        if (bar) bar.style.display = "none";
-      }
-    });
-
+    const canvas = await renderSheetCanvas(sheet);
     const imgData = canvas.toDataURL("image/jpeg", 0.96);
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
     pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
-    pdf.save(buildPdfFilename(currentVisit));
-
+    pdf.save(`${buildBaseFilename(currentVisit)}.pdf`);
     setStatus("✓ تم حفظ ملف PDF الملوّن (صفحة واحدة)");
   } catch (err) {
     console.error("PDF export failed:", err);
     setStatus("تعذر إنشاء ملف PDF. حاول مرة أخرى.", true);
   } finally {
     btn.disabled = false;
+    pngBtn.disabled = false;
+  }
+}
+
+async function saveAsImage() {
+  const btn = el("pngBtn");
+  const pdfBtn = el("pdfBtn");
+  const sheet = el("visitSheet");
+  if (!sheet || !currentVisit) return;
+  if (typeof window.html2canvas !== "function") {
+    setStatus("تعذر تحميل مكتبة حفظ الصورة. تأكد من الاتصال بالإنترنت.", true);
+    return;
+  }
+
+  btn.disabled = true;
+  pdfBtn.disabled = true;
+  setStatus("جاري تجهيز الصورة الملوّنة...");
+
+  try {
+    const canvas = await renderSheetCanvas(sheet);
+    const link = document.createElement("a");
+    link.download = `${buildBaseFilename(currentVisit)}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    setStatus("✓ تم حفظ الصورة الملوّنة بنجاح");
+  } catch (err) {
+    console.error("PNG export failed:", err);
+    setStatus("تعذر حفظ الصورة. حاول مرة أخرى.", true);
+  } finally {
+    btn.disabled = false;
+    pdfBtn.disabled = false;
   }
 }
 
@@ -1424,6 +1465,7 @@ function showError(message) {
 }
 
 el("pdfBtn").addEventListener("click", saveAsPdf);
+el("pngBtn").addEventListener("click", saveAsImage);
 el("printBtn").addEventListener("click", () => window.print());
 el("backBtn").addEventListener("click", () => {
   if (history.length > 1) history.back();

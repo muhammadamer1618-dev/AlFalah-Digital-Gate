@@ -82,8 +82,33 @@
       font-weight:900;
     }
 
+    .view-toolbar{
+      max-width:1000px;
+      margin:0 auto 12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .view-toolbar a, .view-toolbar button{
+      border:0;
+      border-radius:9px;
+      padding:8px 14px;
+      font:700 13px Cairo, Arial, sans-serif;
+      text-decoration:none;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+    }
+    .vt-back{background:#fff;color:#0b4a3f;border:1px solid #b8c9c2!important;}
+    .vt-pdf{background:#b91c1c;color:#fff;}
+    .vt-print{background:#0b5d4e;color:#fff;}
+
     @media print{
       body{ background:#fff; }
+      .view-toolbar{ display:none !important; }
     }
   </style>
   <link rel="stylesheet" href="mobile.css?v=20261012-4">
@@ -106,6 +131,14 @@
 </head>
 
 <body>
+
+<div class="view-toolbar">
+  <button type="button" class="vt-back" onclick="history.length>1?history.back():location.href='teacher-visits.html'">← رجوع</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a id="viewSavePdfBtn" class="vt-pdf" href="#" target="_blank">📄 حفظ PDF (ملوّن)</a>
+    <a id="viewPrintBtn" class="vt-print" href="#" target="_blank">🖨️ طباعة (أبيض وأسود)</a>
+  </div>
+</div>
 
 <div class="container">
 
@@ -210,6 +243,10 @@ async function loadVisit(){
     document.body.innerHTML = "لا يوجد تقرير";
     return;
   }
+  const pdfLink = document.getElementById("viewSavePdfBtn");
+  const printLink = document.getElementById("viewPrintBtn");
+  if (pdfLink) pdfLink.href = `print-visit.html?id=${encodeURIComponent(visitId)}&download=pdf&v=20261224-save`;
+  if (printLink) printLink.href = `print-visit.html?id=${encodeURIComponent(visitId)}&v=20261224-save`;
 
   const ref = doc(db, "visits", visitId);
   const snap = await getDoc(ref);
