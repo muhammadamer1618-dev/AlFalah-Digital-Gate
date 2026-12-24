@@ -170,6 +170,63 @@ body, button, input, select, textarea, h1, h2, h3, h4, table, th, td {
 .tp-float-pdf{background:#004c3f;color:#fff}
 .tp-float-print{background:#fff;color:#00332b}
 
+/* ==================== REAL LIVE .RUI-READY WORKSPACE OVERHAUL ==================== */
+body.rui-ready, body.rui-ready * {
+  font-family:"Cairo","Tajawal",Tahoma,Arial,sans-serif !important;
+}
+.rui-ready .rui-quick-bar{
+  background:#fff;
+  border:1.5px solid #d1e0da;
+  border-right:5px solid #c9972c;
+  border-radius:16px;
+  padding:13px 16px;
+  margin:0 0 18px;
+  box-shadow:0 8px 22px rgba(0,51,43,.07);
+}
+.rui-ready .rui-quick-label{
+  font-size:13px;font-weight:900;color:#00332b;margin-bottom:9px;
+}
+.rui-ready .rui-quick-pills{
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.rui-ready .rui-quick-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:999px;
+  background:#edf6f2;border:1.5px solid #c5dbd2;
+  color:#00332b;font-size:12.5px;font-weight:800;
+  cursor:pointer;white-space:nowrap;
+  transition:all .15s ease;
+}
+.rui-ready .rui-quick-pill:hover{
+  background:linear-gradient(135deg,#004c3f,#0a6d5c);
+  color:#fff;border-color:#c9972c;transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(0,51,43,.16);
+}
+
+/* Harmonize rainbow category/metric accents into cohesive AlFalah Emerald & Gold */
+.rui-ready [data-rui-cat="education"]{--cat:#004c3f;--cat-bg:#e5f3ee;--cat-border:#9ccbbc;--cat-deep:#00332b}
+.rui-ready [data-rui-cat="teaching"]{--cat:#0f6f5c;--cat-bg:#e4f5f0;--cat-border:#92cec0;--cat-deep:#074236}
+.rui-ready [data-rui-cat="followup"]{--cat:#a17516;--cat-bg:#fbf3dc;--cat-border:#e6cb81;--cat-deep:#6e4e0a}
+.rui-ready [data-rui-cat="development"]{--cat:#1d4e68;--cat-bg:#e6f0f5;--cat-border:#a3c3d4;--cat-deep:#0f3042}
+.rui-ready [data-rui-cat="account"]{--cat:#475569;--cat-bg:#eef2f6;--cat-border:#cbd5e1;--cat-deep:#1e293b}
+.rui-ready .rui-metric:nth-child(1){--m-accent:#004c3f;--m-bg:#e5f3ee;--m-num:#00332b}
+.rui-ready .rui-metric:nth-child(2){--m-accent:#c9972c;--m-bg:#fbf3dc;--m-num:#7c5607}
+.rui-ready .rui-metric:nth-child(3){--m-accent:#0a6d5c;--m-bg:#e4f5f0;--m-num:#074d40}
+.rui-ready .rui-metric:nth-child(4){--m-accent:#1d4e68;--m-bg:#e6f0f5;--m-num:#123447}
+
+/* Crisp elevated category & service cards */
+.rui-ready .rui-category-card,
+.rui-ready .rui-service-card{
+  border-top:4px solid var(--cat,#004c3f) !important;
+  border-radius:16px !important;
+  box-shadow:0 8px 20px rgba(0,51,43,.07) !important;
+}
+.rui-ready .rui-category-card:hover,
+.rui-ready .rui-service-card:hover{
+  border-color:#c9972c !important;
+  box-shadow:0 14px 28px rgba(0,51,43,.13) !important;
+}
+
 @media(max-width:1080px){
   .teacher-dashboard .teacher-dashboard-grid,
   .teacher-dashboard .teacher-dashboard-main{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
@@ -183,6 +240,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, table, th, td {
   .teacher-dashboard .teacher-dashboard-main{grid-template-columns:1fr !important}
   .tp-float-bar{bottom:10px;left:10px}
   .tp-float-btn{padding:7px 12px;font-size:11.5px}
+  .rui-ready .rui-quick-pill{padding:6px 11px;font-size:11.5px}
 }
 
 /* ==================== PURE B&W UNIVERSAL PRINT POLISH ==================== */

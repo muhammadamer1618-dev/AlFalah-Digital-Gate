@@ -1,6 +1,48 @@
 /* سلوك التحسين الموحد لصفحة المعلم وصفحاته الفرعية — مدارس الفلاح الأهلية */
 (function () {
+  function initRuiTeacherQuickBar() {
+    const home = document.getElementById("ruiHome");
+    if (!home || document.getElementById("ruiTeacherQuickBar")) return;
+    if (document.body.dataset.rasedWorkspace !== "teacher") return;
+
+    const bar = document.createElement("div");
+    bar.id = "ruiTeacherQuickBar";
+    bar.className = "rui-quick-bar";
+    bar.innerHTML = `
+      <div class="rui-quick-label">⚡ وصول سريع (ضغطة واحدة):</div>
+      <div class="rui-quick-pills">
+        <button type="button" class="rui-quick-pill" data-tp-match="رصد الدرجات">📝 رصد الدرجات</button>
+        <button type="button" class="rui-quick-pill" data-tp-match="الخطة الأسبوعية">📅 الخطة الأسبوعية</button>
+        <button type="button" class="rui-quick-pill" data-tp-match="زياراتي الفنية">📋 زياراتي الفنية</button>
+        <button type="button" class="rui-quick-pill" data-tp-match="تحليل نتائج">📊 تحليل النتائج</button>
+        <button type="button" class="rui-quick-pill" data-tp-match="متابعة الطالب">📌 متابعة الطالب</button>
+        <button type="button" class="rui-quick-pill" data-tp-match="إصدار كشف درجات فارغ">🗒️ كشف فارغ</button>
+        <button type="button" class="rui-quick-pill" data-tp-match="حصر مستحقي إعادة">🔁 إعادة الاختبار</button>
+        <button type="button" class="rui-quick-pill" data-tp-match="الأنشطة والتقارير">🎯 الأنشطة والتقارير</button>
+      </div>
+    `;
+
+    bar.querySelectorAll("[data-tp-match]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-tp-match");
+        const tools = Array.from(document.querySelectorAll("#teacherDashboard .dashboard-tool"));
+        const target = tools.find(t => (t.textContent || "").includes(key));
+        if (target && getComputedStyle(target).display !== "none") {
+          target.click();
+        } else {
+          const search = document.getElementById("ruiSearch");
+          if (search) { search.value = key; search.focus(); search.dispatchEvent(new Event("input", { bubbles: true })); }
+        }
+      });
+    });
+
+    const heading = home.querySelector(".rui-explore-heading");
+    if (heading) home.insertBefore(bar, heading);
+    else home.appendChild(bar);
+  }
+
   function initTeacherDashboardEnhancements() {
+    initRuiTeacherQuickBar();
     const dash = document.getElementById("teacherDashboard");
     if (!dash || document.getElementById("teacherSearchBar")) return;
 
@@ -35,11 +77,7 @@
       const tools = Array.from(dash.querySelectorAll(".dashboard-tool"));
       let visibleCount = 0;
       tools.forEach(btn => {
-        // Respect existing permission-hidden cards
         if (btn.dataset.feature === "followupRegister") return;
-        if (btn.id === "dashboardExamPlatformBtn" && btn.dataset.tpOrigHidden === "1") return;
-        if (btn.id === "englishActivitiesTeacherBtn" && btn.dataset.tpOrigHidden === "1") return;
-
         const txt = (btn.textContent || "").toLowerCase()
           .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
         const match = !q || txt.includes(q);
@@ -163,6 +201,15 @@
   function boot() {
     initTeacherDashboardEnhancements();
     initSubPageFloatingExport();
+    // Ensure .rui-ready bar mounts cleanly even if rased-workspace initializes after us
+    if (document.body.dataset.rasedWorkspace === "teacher" && !document.getElementById("ruiTeacherQuickBar")) {
+      let tries = 0;
+      const t = setInterval(() => {
+        tries++;
+        initRuiTeacherQuickBar();
+        if (document.getElementById("ruiTeacherQuickBar") || tries > 25) clearInterval(t);
+      }, 150);
+    }
   }
 
   if (document.readyState === "loading") {
